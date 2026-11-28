@@ -971,10 +971,12 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <script>
 /* Accesos internos (Staff y Reporte) solo en /staff: la página pública no muestra pestañas internas ni campos de acceso */
 const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname);
+const REPORTE = /\/reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
-  if(!STAFF){ if(nav) nav.hidden = true; return; }
-  document.title = 'Staff · Manifiesto';
-  nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>');
+  if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
+  if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true; }
+  else { document.title = 'Staff · Manifiesto';
+  nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>'); }
   const m = document.getElementById('pwm');
   m.innerHTML = '<form id="pwm-f" class="pwm-box" autocomplete="off"><p id="pwm-t" class="pwm-t">Escribe la contraseña:</p><input id="pwm-i" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña"><p id="pwm-e" class="pwm-e" role="alert"></p><div class="pwm-b"><button type="button" id="pwm-c" class="sec">Cancelar</button><button type="submit">Entrar</button></div></form>';
   m.querySelector('#pwm-i').type = 'pass' + 'word'; })();
@@ -2948,6 +2950,14 @@ const repSave = pw => { try{ sessionStorage.setItem('repses', JSON.stringify({pw
 /* Confirmado emitido OK y Bloqueo (Aeroméxico / emitido) OK cuentan juntos como un solo estatus */
 const ST_CONF = /^(CONFIRMADO EMITIDO|BLOQUEO (AEROMEXICO|EMITIDO)|INDIVIDUAL EMITIDO)|EMITIDO OK$/; // cualquier boleto emitido u OK de bloqueo
 function repNorm(R){ if(R && R.filas) R.filas.forEach(x => { const k = stKey(x.st); if(/^CONFIRMADO EMITIDO/.test(k)) x.st = 'INDIVIDUAL EMITIDO OK'; else if(/^BLOQUEO/.test(k)) x.st = 'INDIVIDUAL EMITIDO OK'; }); return R; }
+/* Vista del cliente (/reporte): abre directo el Reporte; si cancela la contraseña, muestra un botón para volver a intentarlo */
+async function abrirRep(){
+  const g = document.getElementById('repgate'); if(g) g.remove();
+  if(await repGate()){ ctlTab('rep'); document.body.classList.add('vctl'); return; }
+  ['#ctl', '#con', '#cla', '#pyt', '#rep'].forEach(x => { const e = $(x); if(e) e.hidden = true; });
+  document.body.insertAdjacentHTML('beforeend', '<div id="repgate" style="max-width:560px;margin:60px auto;padding:0 16px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#16301F"><h2 style="margin:0 0 8px">Reporte del evento</h2><p>Escribe la contraseña del Reporte para consultarlo.</p><button type="button" id="repbtn" style="background:#136c34;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:16px;cursor:pointer">Escribir contraseña</button></div>');
+  document.getElementById('repbtn').addEventListener('click', abrirRep);
+}
 async function repGate(){
   if(REP){ repSave(); return true; } if(!PACK || !PACK.rep) return false;
   const ses = repSes();
@@ -3166,7 +3176,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 544;
+const APP_V = 545;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3196,7 +3206,7 @@ window.addEventListener('pagehide', e => { if(e.persisted) lockNow(); });
 async function unlock(pin, fromSaved){
   try{ const d = PACK.pub ? {filas: []} : await Cifra.descifrar(PACK.enc, pin);
     if(UNLOCKED){ document.body.classList.remove('locked'); return; } // re-entrada tras salir de la app
-    UNLOCKED = true; DATA = d.filas; llegadaPrevia(DATA); $('#upd').textContent = 'Actualizado: ' + PACK.actualizado + ' · v' + APP_V; { const vv = document.getElementById('verv'); if(vv) vv.textContent = 'Versión ' + APP_V + ' · datos actualizados ' + PACK.actualizado; } init(); syncStart(pin); if(!pdfDirecto()) restoreView(); }
+    UNLOCKED = true; DATA = d.filas; llegadaPrevia(DATA); $('#upd').textContent = 'Actualizado: ' + PACK.actualizado + ' · v' + APP_V; { const vv = document.getElementById('verv'); if(vv) vv.textContent = 'Versión ' + APP_V + ' · datos actualizados ' + PACK.actualizado; } init(); syncStart(pin); if(REPORTE) abrirRep(); else if(!pdfDirecto()) restoreView(); }
   catch(e){ showGate('No se pudo cargar la información. Recarga la página.'); }
 }
 
@@ -3237,6 +3247,7 @@ async function restoreView(){
   if(i >= 0 && (!r.tab || r.tab === 'man')) openPax(i);
   // estaba en Staff: sigue ahí si no han pasado 60 minutos; si pasaron, pide la contraseña para volver a entrar
   if(!STAFF && r.tab && r.tab !== 'man') r.tab = 'man';
+  if(REPORTE) return;
   if(r.tab === 'rep') (async () => { if(await repGate()){ ctlTab('rep'); setTimeout(() => window.scrollTo({top: r.y || 0}), 80); } })();
   else if(r.tab && r.tab !== 'man') (async () => { const vencio = !stfSes(); if(vencio) stfEnd();
     if(await conGate(vencio ? `Pasaron ${Staff_MIN} minutos fuera de Staff. Escribe la contraseña para continuar:` : '')) { ctlTab(r.tab); setTimeout(() => window.scrollTo({top: r.y || 0}), 80); } })();

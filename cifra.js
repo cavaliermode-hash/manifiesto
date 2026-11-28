@@ -18,6 +18,12 @@
     const pt = await C.subtle.decrypt({name:'AES-GCM', iv: unb(enc.i)}, await key(pin, unb(enc.s), enc.n), unb(enc.c));
     return JSON.parse(new TextDecoder().decode(pt));
   }
-  const api = {cifrar, descifrar};
+  /* Identificador de un texto (p. ej. nombre completo normalizado) sin revelarlo: PBKDF2-SHA256, 128 bits en hex */
+  async function idDe(txt){
+    const base = await C.subtle.importKey('raw', new TextEncoder().encode(norm(txt)), 'PBKDF2', false, ['deriveBits']);
+    const bits = await C.subtle.deriveBits({name:'PBKDF2', salt: new TextEncoder().encode('mdv-id-v1'), iterations: 30000, hash:'SHA-256'}, base, 128);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const api = {cifrar, descifrar, idDe};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Cifra = api;
 })(typeof window !== 'undefined' ? window : globalThis);

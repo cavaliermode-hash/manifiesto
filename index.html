@@ -2049,7 +2049,7 @@ function pdfDirecto(){
 }
 /* El staff no está en los datos públicos: se toma de la pestaña de Staff que abrió esta página, o de la sesión Staff vigente */
 async function pdfDirecto2(sp, solo, nn){
-  let r = DATA.find(x => x.n === nn);
+  let r = DATA.find(x => x.n === nn) || await pubFind(nn);
   if(!r){ try{ const o = window.opener && window.opener.DATA && window.opener.DATA.find(x => x.n === nn); if(o) r = JSON.parse(JSON.stringify(o)); }catch(e){} }
   if(!r){ const ses = stfSes(); if(ses && ses.pw){ await stfTel(ses.pw); r = DATA.find(x => x.n === nn); } }
   document.title = r ? (solo ? 'Vuelos ' : 'Itinerario ') + tcase(r.n) : 'Itinerario';
@@ -2175,12 +2175,13 @@ async function findKeys(q){
     DATA.forEach(r=>{ if(r.k&&r.k.includes(h)&&!hits.has(r)) hits.set(r,c); }); }
   if(my!==seq) return; state.hits=hits; render();
 }
-$('#q').addEventListener('input', e=>{clearTimeout(t); t=setTimeout(()=>{state.q=e.target.value.trim(); state.hits=new Map(); render();},150)});
+$('#q').addEventListener('input', e=>{clearTimeout(t); t=setTimeout(()=>{ const v = e.target.value.trim(); state.q=v; state.hits=new Map(); render(); pubFind(v).then(r => { if(r && state.q === v){ state.hits = new Map(); render(); } }); },150)});
 /* Enter (o "Ir" en el teclado del celular): abre la reserva que aparece en el resultado */
 $('#q').addEventListener('keydown', e => { if(e.key !== 'Enter' || e.isComposing) return; e.preventDefault();
   const v = e.target.value.trim(); if(!v) return;
   if(v !== state.q){ clearTimeout(t); state.q = v; state.hits = new Map(); render(); }
-  let n = 0; (function abre(){ const o = document.querySelector('#out [data-open]'); if(o){ e.target.blur(); openPax(+o.dataset.open); return; } if(++n < 20) setTimeout(abre, 100); })(); });
+  pubFind(v).then(r => { if(r && state.q === v){ state.hits = new Map(); render(); } });
+  let n = 0; (function abre(){ const o = document.querySelector('#out [data-open]'); if(o){ e.target.blur(); openPax(+o.dataset.open); return; } if(++n < 50) setTimeout(abre, 100); })(); });
 $('#clear').addEventListener('click', ()=>{$('#q').value=''; state.q=''; state.hits=new Map(); seq++; render(); $('#q').focus()});
 $('#fida').addEventListener('change', e=>{state.ida=e.target.value; render()});
 $('#freg').addEventListener('change', e=>{state.reg=e.target.value; render()});
@@ -2924,7 +2925,9 @@ const Staff_MIN = 60, Staff_MS = Staff_MIN * 60000;
 const stfSes = () => { try{ const v = JSON.parse(sessionStorage.getItem('stf') || 'null'); return v && Date.now() - v.t < Staff_MS ? v : null; }catch(e){ return null; } };
 const stfSave = pw => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: pw || (stfSes() || {}).pw || '', t: Date.now()})); }catch(e){} };
 const stfEnd = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} TEL = {}; MAIL = {}; CFG = {}; DATA = DATA.filter(r => !r.staff); };
-async function stfTel(pw){ if(PACK && PACK.tel && !Object.keys(TEL).length){ try{ const c = await Cifra.descifrar(PACK.tel, pw); TEL = c.tel || {}; MAIL = c.mail || {}; CFG = c.cfg || {}; staffAdd(c.staff || []); }catch(e){ TEL = {}; MAIL = {}; } } }
+async function stfTel(pw){ if(PACK && PACK.tel && !Object.keys(TEL).length){ try{ const c = await Cifra.descifrar(PACK.tel, pw); TEL = c.tel || {}; MAIL = c.mail || {}; CFG = c.cfg || {};
+    if(c.filas){ DATA = c.filas; llegadaPrevia(DATA); init(); } // lista completa de invitados: solo con la contraseña Staff
+    staffAdd(c.staff || []); }catch(e){ TEL = {}; MAIL = {}; } } }
 /* Staff: viene protegido con la contraseña Staff y solo se agrega a las pestañas de Staff (no al buscador público ni a Traslados y pernoctas) */
 const stTag = n => { const r = DATA.find(x => x.staff && x.n === n); return r ? rolTag(r.rol || 'STAFF') : ''; }; // staff: mismo formato que los demás roles
 function staffAdd(L){ DATA = DATA.filter(r => !r.staff); L.forEach(r => { r.staff = true; r._w = new Set(norm(r.n).split(/\s+/).filter(Boolean)); r._n = norm(r.n); DATA.push(r); }); }
@@ -3163,12 +3166,23 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 543;
+const APP_V = 544;
 const PIN_KEY = 'manifiesto-pin';
-const OPEN_PIN = 'hermosillo'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
+const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
 function showGate(msg){ const o = $('#out'); if(o) o.innerHTML = `<div class="empty">${esc(msg || 'No se pudo cargar la información. Recarga la página.')}</div>`; } // sin formulario de PIN: la página abre directo
 let PACK = null, UNLOCKED = false;
+/* Búsqueda pública sin lista: cada invitado va cifrado con su propio nombre completo. Solo quien escribe el nombre completo
+   (con o sin acentos, en cualquier orden) puede abrir su reserva; en la página no hay ninguna llave ni la lista de invitados. */
+const canonN = s => [...new Set(norm(s).split(/\s+/).filter(Boolean))].sort().join(' ');
+const PUB_SEEN = new Map();
+async function pubFind(q){
+  if(!PACK || !PACK.pub) return null; const c = canonN(q); if(c.split(' ').length < 2) return null;
+  if(PUB_SEEN.has(c)) return PUB_SEEN.get(c);
+  const pr = (async () => { let r = null; try{ const e = PACK.pub[await Cifra.idDe(c)]; if(e) r = await Cifra.descifrar(e, c); }catch(x){ r = null; }
+    if(r){ const ya = DATA.find(x => x.n === r.n); if(ya) return ya; llegadaPrevia([r]); r._w = new Set(norm(r.n).split(/\s+/).filter(Boolean)); r._n = norm(r.n); DATA.push(r); }
+    return r; })();
+  PUB_SEEN.set(c, pr); return pr; }
 /* El PIN se pide solo al abrir la página. Mientras siga abierta (aunque cambie de app, bloquee el celular o cambie de pestaña) se queda adentro.
    Al cerrar la página o la app, o al recargar, se pierde el acceso y se vuelve a pedir el PIN. */
 function lockNow(){
@@ -3180,7 +3194,7 @@ function lockNow(){
 /* Si el navegador guarda la página al salir de ella (para regresar con "Atrás"), se bloquea para que al volver pida el PIN. */
 window.addEventListener('pagehide', e => { if(e.persisted) lockNow(); });
 async function unlock(pin, fromSaved){
-  try{ const d = await Cifra.descifrar(PACK.enc, pin);
+  try{ const d = PACK.pub ? {filas: []} : await Cifra.descifrar(PACK.enc, pin);
     if(UNLOCKED){ document.body.classList.remove('locked'); return; } // re-entrada tras salir de la app
     UNLOCKED = true; DATA = d.filas; llegadaPrevia(DATA); $('#upd').textContent = 'Actualizado: ' + PACK.actualizado + ' · v' + APP_V; { const vv = document.getElementById('verv'); if(vv) vv.textContent = 'Versión ' + APP_V + ' · datos actualizados ' + PACK.actualizado; } init(); syncStart(pin); if(!pdfDirecto()) restoreView(); }
   catch(e){ showGate('No se pudo cargar la información. Recarga la página.'); }
@@ -3212,9 +3226,10 @@ setInterval(async () => {
   try{ const j = await (await fetch('data.json?v=' + Date.now(), {cache:'no-store'})).json();
     if((j.app && j.app > APP_V) || (j.actualizado && j.actualizado !== PACK.actualizado)) freshReload(); }catch(e){}
 }, 60000);
-function restoreView(){
+async function restoreView(){
   let r = null; try{ r = JSON.parse(sessionStorage.getItem('restore') || 'null'); sessionStorage.removeItem('restore'); }catch(e){}
   if(!r) return;
+  if(r.n) await pubFind(r.n); if(r.q) await pubFind(r.q);
   if(r.ag && AGENDA[r.ag]) renderAgenda(r.ag);
   // Staff: se restaura abajo según la sesión de 60 minutos
   if(r.q){ const q = document.getElementById('q'); if(q){ q.value = r.q; state.q = r.q; render(); } }

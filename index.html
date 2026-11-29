@@ -2376,7 +2376,7 @@ function trLegs(r){ const lle = CTL.tab === 'lle', out = [], val = (R, k) => ((R
   return out; }
 function ctlGroups(){
   const g = {};
-  DATA.forEach(r => { const TR = trLegs(r);
+  DATA.forEach(r => { if(esCancel(r.n)) return; const TR = trLegs(r);
     TR.forEach(l => { const k = l.f + '|' + ctlHora(l) + '|' + l.v + '|' + l.route; (g[k] = g[k] || {l, pax: []}).pax.push(r); });
     let l = ctlLeg(r); if(l && l.terr && TR.length) l = null; // si ya tiene su traslado detallado, no se repite el genérico
     if(!l || !l.f) return;
@@ -2471,7 +2471,7 @@ try{ const m = localStorage.getItem('ctl-modo'); CV.modo = ['all', 'todo', 'vue'
 CV.solo = CV.modo !== 'todo';
 /* Solo conexiones: vuelos de conexión (llegadas: el vuelo de su ciudad a México; salidas: de México a su ciudad), un grupo por vuelo */
 function cxGroups(){ const g = {}, lle = CTL.tab === 'lle';
-  DATA.forEach(r => { const l = lle ? r.c1 : r.c2, base = lle ? r.ida : r.reg; if(!l || !l.f) return;
+  DATA.forEach(r => { if(esCancel(r.n)) return; const l = lle ? r.c1 : r.c2, base = lle ? r.ida : r.reg; if(!l || !l.f) return;
     const k = l.f + '|' + ctlHora(l) + '|' + l.v, dif = base && base.f !== l.f;
     (g[k] = g[k] || {l, pax: [], pe: lle && dif, cl: lle && !dif, cx: lle ? null : (dif ? 'sig' : 'mismo')}).pax.push(r); });
   return Object.keys(g).sort().map(k => { g[k].pax.sort((a, b) => a.n.localeCompare(b.n, 'es')); return g[k]; }); }
@@ -2487,7 +2487,7 @@ function ctlRender(){
   const lle = CTL.tab === 'lle';
   $('#ct-t').textContent = lle ? 'Llegadas' : 'Salidas';
   $('#ct-s').textContent = lle ? 'Vuelos y traslados de llegada en orden de fecha y hora.' : 'Vuelos y traslados de regreso en orden de fecha y hora.';
-  const all = DATA.filter(r => ctlLeg(r)), c = {ok:0, ns:0, pe:0};
+  const all = DATA.filter(r => !esCancel(r.n) && ctlLeg(r)), c = {ok:0, ns:0, pe:0};
   all.forEach(r => c[ctlSt(r.n)]++);
   $('#cs-all').textContent = all.length; $('#cs-ok').textContent = c.ok; $('#cs-ns').textContent = c.ns; $('#cs-pe').textContent = c.pe;
   let html = '', day = '';
@@ -2510,7 +2510,7 @@ function ctlRender(){
         const pern = lle && (r.notas||[]).some(n => n.k === 'pe') ? '<span class="ctag">Hotel NH</span>' : '';
         const sig = (G.pe || G.cl) && r.ida ? `<small class="csig">sigue ${esc(fmtDate(r.ida.f))} · ${esc(r.ida.v)} ${esc(r.ida.o)} ${esc(r.ida.s)} → ${esc(r.ida.d)}</small>`
           : G.cx && r.reg ? `<small class="csig">viene de ${esc(fmtDate(r.reg.f))} · ${esc(r.reg.v)} ${esc(r.reg.o)} → ${esc(r.reg.d)} ${esc(r.reg.l)}</small>` : '';
-        return `<li>${esc(r.n)}${rolTag(r.rol || (r.staff ? 'STAFF' : ''))}${esCancel(r.n) ? ' <small class="ktag">❌ Declina invitación</small>' : ''}${sig}</li>`; }).join('') + '</ul></section>';
+        return `<li>${esc(r.n)}${rolTag(r.rol || (r.staff ? 'STAFF' : ''))}${sig}</li>`; }).join('') + '</ul></section>';
   });
   alUI();
   setTimeout(cvApply, 0);
@@ -3168,7 +3168,7 @@ $('#csum').addEventListener('click', async e => { const b = e.target.closest('.s
   catch(err){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
   $('#cmsg').textContent = 'Resumen del ' + fmtDate(b.dataset.day) + ' copiado. Pégalo en WhatsApp.'; });
 function ctlResumen(){
-  const lle = CTL.tab === 'lle', all = DATA.filter(r => ctlLeg(r)), c = {ok:0, ns:0, pe:0}; all.forEach(r => c[ctlSt(r.n)]++);
+  const lle = CTL.tab === 'lle', all = DATA.filter(r => !esCancel(r.n) && ctlLeg(r)), c = {ok:0, ns:0, pe:0}; all.forEach(r => c[ctlSt(r.n)]++);
   const L = [`*${lle ? 'Llegadas' : 'Salidas'} · ConoceMet*`, '', `Total ${all.length} · Check-in ${c.ok} · No show ${c.ns} · Pendientes ${c.pe}`];
   let day = '';
   ctlGroups().forEach(G => { const l = G.l;
@@ -3196,7 +3196,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 552;
+const APP_V = 553;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

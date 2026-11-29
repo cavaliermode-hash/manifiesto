@@ -2961,6 +2961,7 @@ async function abrirRep(){
 async function repGate(){
   const RP = REPORTE ? PACK && PACK.repc : PACK && PACK.rep; // /reporte (cliente) usa su propia contraseña
   if(REP){ repSave(); return true; } if(!PACK || !RP) return false;
+  if(!REPORTE){ const st = stfSes(); if(st && st.pw){ try{ REP = repNorm((await Cifra.descifrar(RP, st.pw)).rep || null); if(REP){ repSave(st.pw); return true; } }catch(e){} } } // misma contraseña que Staff: no la vuelve a pedir
   const ses = repSes();
   if(ses && ses.pw){ try{ REP = repNorm((await Cifra.descifrar(RP, ses.pw)).rep || null); if(REP){ repSave(); return true; } }catch(e){} }
   const pw = await askPw(ses === null && sessionStorage.getItem('repses') ? `Pasaron ${Staff_MIN} minutos sin actividad en el Reporte. Escribe la contraseña:` : 'Para abrir el Reporte escribe la contraseña:'); if(pw === null) return false;
@@ -3177,7 +3178,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 546;
+const APP_V = 547;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

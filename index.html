@@ -772,7 +772,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 @media (max-width:560px){.disc{font-size:10px}}
 .h3txt p.h3n{margin-top:10px}
 .ncp{border:0;background:none;cursor:pointer;font-size:12px;padding:0 3px;margin-left:4px;opacity:.65;vertical-align:middle;line-height:1} .ncp:hover{opacity:1}
-.cvchip.on{background:#136c34;color:#fff;border-color:#136c34} #ziproles .zver{background:#fff;color:#136c34;border:1px solid #136c34;margin-right:6px}
+.cvchip.on{background:#136c34;color:#fff;border-color:#136c34} #ziproles .zver{background:#fff;color:#136c34;border:1px solid #136c34;margin-right:6px} .cvchip.cdec.on{background:#b3261e;border-color:#b3261e}
 
 /* Claves: renglones compactos */
 #cla .ktable td{padding:1px 6px!important;line-height:1.15!important}
@@ -2029,7 +2029,7 @@ let ZIPPING = false;
 async function zipTodos(tipo, rol){
   if(ZIPPING) return; ZIPPING = true;
   const msg = rol != null ? $('#ziprmsg') : $('#zipmsg'), bs = [...document.querySelectorAll('#zipv, #zipi, #ziproles button')]; bs.forEach(b => b.disabled = true);
-  const enRol = r => rol === 'VUELO*' ? conVue(r) : rol === 'NOSTAFF*' ? !/^staff/i.test(r.rol || '') : rol === 'STAFF*' ? /^staff/i.test(r.rol || '') : (r.rol || 'SIN ROL').toUpperCase() === rol;
+  const enRol = r => esDec(r) ? false : rol === 'VUELO*' ? conVue(r) : rol === 'NOSTAFF*' ? !/^staff/i.test(r.rol || '') : rol === 'STAFF*' ? /^staff/i.test(r.rol || '') : (r.rol || 'SIN ROL').toUpperCase() === rol;
   const base = rol != null ? DATA.map((r, i) => ({...llegaDe(r), i, r})).filter(x => enRol(x.r)).sort((a, b) => a.ll.localeCompare(b.ll) || a.r.n.localeCompare(b.r.n, 'es')).map(x => x.r) : claRows().map(x => DATA[x.i]);
   const L = base.filter(r => tipo === 'i' || [r.c1, r.ida, r.reg, r.c2].some(Boolean));
   if(!L.length){ msg.textContent = 'No hay PDF para ese grupo.'; ZIPPING = false; bs.forEach(b => b.disabled = false); return; }
@@ -2056,9 +2056,9 @@ document.addEventListener('click', e => { if(e.target.id === 'zipv') zipTodos('v
   const z = e.target.closest('#ziproles [data-zr]'); if(z) zipTodos(z.dataset.zt, z.dataset.zr); });
 /* Al final de Claves: descargas por rol (cada rol por separado: PDF de vuelos o itinerarios) */
 function zipRoles(){ const el = document.getElementById('ziproles'); if(!el) return;
-  const c = {}; DATA.forEach(r => { const k = /^staff/i.test(r.rol || '') ? 'STAFF*' : (r.rol || 'SIN ROL').toUpperCase(); (c[k] = c[k] || []).push(r); });
+  const c = {}; DATA.filter(r => !esDec(r)).forEach(r => { const k = /^staff/i.test(r.rol || '') ? 'STAFF*' : (r.rol || 'SIN ROL').toUpperCase(); (c[k] = c[k] || []).push(r); });
   const ks = Object.keys(c).sort((a, b) => (a === 'STAFF*') - (b === 'STAFF*') || c[b].length - c[a].length);
-  c['NOSTAFF*'] = DATA.filter(r => !/^staff/i.test(r.rol || '')); c['VUELO*'] = DATA.filter(conVue); ks.unshift('NOSTAFF*', 'VUELO*');
+  c['NOSTAFF*'] = DATA.filter(r => !esDec(r) && !/^staff/i.test(r.rol || '')); c['VUELO*'] = DATA.filter(conVue); ks.unshift('NOSTAFF*', 'VUELO*');
   el.innerHTML = `<h3>⬇️ Descargar PDF de vuelos por rol</h3><p class="cs">Cada botón baja un ZIP con los PDF de vuelos de ese rol, uno por persona, ordenados por llegada.</p><table class="ktable"><tbody>${ks.map(k => { const n = c[k].length, nv = c[k].filter(r => [r.c1, r.ida, r.reg, r.c2].some(Boolean)).length, t = k === 'STAFF*' ? 'STAFF' : k === 'NOSTAFF*' ? 'TODOS (SIN STAFF)' : k === 'VUELO*' ? '✈️ SOLO CON VUELO O CLAVE' : k;
     return `<tr${k === 'NOSTAFF*' ? ' class="zall"' : ''}><td class="kn">${esc(t)} <small style="font-weight:500;color:var(--muted)">(${n})</small></td><td class="zrb">${k === 'VUELO*' ? '<button type="button" class="zver" data-zver="1" title="Ver la lista en Claves">👁 Ver lista</button> ' : ''}<button type="button" data-zr="${esc(k)}" data-zt="v"${nv ? '' : ' disabled'}>🎫 Vuelos (${nv})</button></td></tr>`; }).join('')}</tbody></table><p id="ziprmsg" class="kmsg" role="status"></p>`; }
 function pdfDirecto(){
@@ -2581,6 +2581,7 @@ const rolVer = rol => /^staff/i.test(rol || '') ? 'STAFF' + (/INSPECCI/i.test(ro
 const rolTag = rol => rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '';
 document.addEventListener('click', e => { const b = e.target.closest('[data-ncp]'); if(!b) return; e.stopPropagation(); const n = b.dataset.ncp, ok = () => { b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 1400); };
   Promise.resolve().then(() => navigator.clipboard.writeText(n)).then(ok).catch(() => { const ta = document.createElement('textarea'); ta.value = n; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(err){} ta.remove(); }); });
+const esDec = r => /CANCEL/i.test(r.st || ''); // declinan invitación (cancelado / no asiste)
 const conVue = r => !/CANCEL/i.test(r.st || '') && ([r.c1, r.ida, r.reg, r.c2].some(Boolean) || !!(r.ci || r.cr || r.cl)); // activos con vuelo o clave (sin cancelados / no show)
 function claRows(){
   const rows = DATA.map((r, i) => ({i, n:r.n, ci:r.ci || (!r.cr ? r.cl || '' : ''), cr:r.cr || '', ...llegaDe(r), rol:r.rol || ''}));
@@ -2588,6 +2589,7 @@ function claRows(){
   rows.sort((a,b) => { const v = x => k==='ci' ? (x.ci || x.cr) : x[k]; let c = (k==='n' ? 0 : (!v(a)) - (!v(b))) || String(v(a)).localeCompare(String(v(b)),'es'); if(!c) c = a.n.localeCompare(b.n,'es'); return c * CLA.dir; });
   if(CLA.rol){ const f = CLA.rol === 'STAFF*' ? (x => /^staff/i.test(x.rol)) : (x => x.rol.toUpperCase() === CLA.rol); for(let k = rows.length - 1; k >= 0; k--) if(!f(rows[k])) rows.splice(k, 1); }
   if(CLA.vue) for(let k = rows.length - 1; k >= 0; k--) if(!conVue(DATA[rows[k].i])) rows.splice(k, 1);
+  for(let k = rows.length - 1; k >= 0; k--) if(esDec(DATA[rows[k].i]) !== !!CLA.dec) rows.splice(k, 1); // declinados solo en su rubro
   const q = norm($('#cq') ? $('#cq').value : '').split(/\s+/).filter(Boolean); // buscador: todas las palabras escritas deben aparecer en el nombre o la clave
   return q.length ? rows.filter(x => { const t = norm(x.n + ' ' + x.ci + ' ' + x.cr); return q.every(w => t.includes(w)); }) : rows;
 }
@@ -2616,22 +2618,25 @@ addEventListener('DOMContentLoaded', () => Object.entries(VQ).forEach(([id, sel]
 /* Botones 📄 PDF, 💬 WhatsApp y ✉️ correo de una persona (Claves y Traslados y pernoctas) */
 function accBtns(i, vuelos){ const n = DATA[i].n; return `<td class="cpdf"><div class="cbx">${vuelos && [DATA[i].ida, DATA[i].reg, DATA[i].c1, DATA[i].c2].some(Boolean) ? `<button class="cvue cvf${CLA_VF.has(i) ? ' on' : ''}" data-cvf="${i}" title="Ver los vuelos de ${esc(tcase(n))}" aria-label="Ver los vuelos de ${esc(tcase(n))}" aria-expanded="${CLA_VF.has(i)}">🛫</button><button class="cvue" data-vpdf="${i}" title="Descargar el PDF de vuelos de ${esc(tcase(n))}" aria-label="PDF de vuelos de ${esc(tcase(n))}">🎫</button>` : ''}${TEL[n] ? '' : '<span class="cwa na" title="Sin teléfono registrado">—</span>'}${TEL[n] ? `<a class="cwa cwainv" href="https://wa.me/52${TEL[n]}?text=${encodeURIComponent(invWa(DATA[i]))}" target="_blank" rel="noopener" title="WhatsApp de INVITACIÓN a ${esc(tcase(n))} (${TEL[n]})" aria-label="WhatsApp de invitación a ${esc(tcase(n))}">📲</a>` : ''}<button class="ccopy cinv" type="button" data-cinv="${i}" title="Copiar correo de INVITACIÓN de ${esc(tcase(n))} (con formato y la propuesta de vuelos)" aria-label="Copiar invitación de ${esc(tcase(n))}">📨</button><button class="ccopy" type="button" data-cmail="${i}" title="Copiar correo de CONFIRMACIÓN de ${esc(tcase(n))} (itinerario con claves e información importante)" aria-label="Copiar confirmación de ${esc(tcase(n))}">📋</button></div></td>`; }
 function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
-  const c = {}; DATA.forEach(r => { const k = (r.rol || 'SIN ROL').toUpperCase(); c[k] = (c[k] || 0) + 1; });
+  const A = DATA.filter(r => !esDec(r)), nD = DATA.length - A.length;
+  const c = {}; A.forEach(r => { const k = (r.rol || 'SIN ROL').toUpperCase(); c[k] = (c[k] || 0) + 1; });
   const orden = Object.keys(c).sort((a, b) => (/^STAFF/.test(a) - /^STAFF/.test(b)) || c[b] - c[a] || a.localeCompare(b, 'es'));
-  const nSt = DATA.filter(r => /^staff/i.test(r.rol || '')).length;
-  const chip = (k, t, n) => `<button type="button" data-rol="${esc(k)}" class="${CLA.rol === k ? 'on' : ''}${/^STAFF/.test(k) ? ' st' : ''}" aria-pressed="${CLA.rol === k}">${esc(t)} <b>${n}</b></button>`;
+  const nSt = A.filter(r => /^staff/i.test(r.rol || '')).length;
+  const chip = (k, t, n) => `<button type="button" data-rol="${esc(k)}" class="${!CLA.dec && CLA.rol === k ? 'on' : ''}${/^STAFF/.test(k) ? ' st' : ''}" aria-pressed="${!CLA.dec && CLA.rol === k}">${esc(t)} <b>${n}</b></button>`;
   const nV = DATA.filter(conVue).length;
-  el.innerHTML = chip('', 'Todos', DATA.length) + orden.filter(k => !/^STAFF/.test(k)).map(k => chip(k, k, c[k])).join('') + (nSt ? chip('STAFF*', 'STAFF', nSt) : '')
-    + `<button type="button" data-cvue="1" class="cvchip${CLA.vue ? ' on' : ''}" aria-pressed="${!!CLA.vue}" title="Mostrar solo quienes tienen vuelo o clave de reserva">✈️ CON VUELO O CLAVE <b>${nV}</b></button>`; }
-document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-cvue], #ziproles [data-zver]'); if(!b) return; CLA.vue = b.dataset.zver ? true : !CLA.vue; claRender();
+  el.innerHTML = chip('', 'Todos', A.length) + orden.filter(k => !/^STAFF/.test(k)).map(k => chip(k, k, c[k])).join('') + (nSt ? chip('STAFF*', 'STAFF', nSt) : '')
+    + `<button type="button" data-cvue="1" class="cvchip${CLA.vue ? ' on' : ''}" aria-pressed="${!!CLA.vue}" title="Mostrar solo quienes tienen vuelo o clave de reserva">✈️ CON VUELO O CLAVE <b>${nV}</b></button>`
+    + (nD ? `<button type="button" data-cdec="1" class="cvchip cdec${CLA.dec ? ' on' : ''}" aria-pressed="${!!CLA.dec}" title="Invitados que declinaron la invitación (cancelados / no asisten)">❌ DECLINARON <b>${nD}</b></button>` : ''); }
+document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-cdec]'); if(!b) return; CLA.dec = !CLA.dec; if(CLA.dec){ CLA.rol = ''; CLA.vue = false; } claRender(); });
+document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-cvue], #ziproles [data-zver]'); if(!b) return; CLA.vue = b.dataset.zver ? true : !CLA.vue; CLA.dec = false; claRender();
   if(b.dataset.zver){ const t = document.getElementById('rolbar'); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); } });
-document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-rol]'); if(!b) return; CLA.rol = CLA.rol === b.dataset.rol ? '' : b.dataset.rol; claRender(); });
+document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-rol]'); if(!b) return; CLA.rol = CLA.dec ? b.dataset.rol : CLA.rol === b.dataset.rol ? '' : b.dataset.rol; CLA.dec = false; claRender(); });
 function claRender(){ rolBar(); zipRoles();
   document.querySelectorAll('#cla .ktable th button').forEach(b => { if(b.dataset.sort === CLA.sort){ b.setAttribute('aria-sort', CLA.dir>0?'ascending':'descending'); b.querySelector('span').dataset.a = CLA.dir>0?'▲':'▼'; } else b.removeAttribute('aria-sort'); });
   const btn = c => `<button data-c="${esc(c)}" title="Copiar">${esc(c)}</button>`;
   const cell = x => !x.ci && !x.cr ? '—' : (!x.cr || x.cr === x.ci) ? btn(x.ci) : !x.ci ? `<span class="cl">Regreso</span>${btn(x.cr)}`
     : `<span class="cl">Ida</span>${btn(x.ci)}<br><span class="cl">Regreso</span>${btn(x.cr)}`;
-  const L = claRows(), qn = $('#cqn'); if(qn) qn.textContent = $('#cq').value.trim() ? `${L.length} de ${DATA.length}` : '';
+  const L = claRows(), qn = $('#cqn'); if(qn) qn.textContent = $('#cq').value.trim() ? `${L.length} de ${DATA.filter(r => esDec(r) === !!CLA.dec).length}` : '';
   $('#cbody').innerHTML = (L.length ? '' : '<tr><td colspan="4" class="cnone">Sin resultados para esa búsqueda.</td></tr>') + L.map(x => `<tr data-ci="${x.i}"><td class="kn">${esc(x.n)}<button type="button" class="ncp" data-ncp="${esc(x.n)}" title="Copiar nombre" aria-label="Copiar nombre de ${esc(tcase(x.n))}">📋</button>${rolTag(x.rol)}<small class="kll2">${esc(x.llt)}</small></td><td class="kll">${esc(x.llt)}</td><td class="cc">${cell(x)}</td>
     ${accBtns(x.i, true)}</tr>${CLA_VF.has(x.i) ? `<tr class="cvfrow"><td colspan="4"><div class="cvfbox">${vueloPropHTML(DATA[x.i])}<button type="button" class="cvfx" data-cvf="${x.i}">▲ Ocultar vuelos</button></div></td></tr>` : ''}`).join('');
   paginar($('#cbody'), 'cla');
@@ -3196,7 +3201,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 553;
+const APP_V = 554;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

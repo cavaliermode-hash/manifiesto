@@ -2959,11 +2959,12 @@ async function abrirRep(){
   document.getElementById('repbtn').addEventListener('click', abrirRep);
 }
 async function repGate(){
-  if(REP){ repSave(); return true; } if(!PACK || !PACK.rep) return false;
+  const RP = REPORTE ? PACK && PACK.repc : PACK && PACK.rep; // /reporte (cliente) usa su propia contraseña
+  if(REP){ repSave(); return true; } if(!PACK || !RP) return false;
   const ses = repSes();
-  if(ses && ses.pw){ try{ REP = repNorm((await Cifra.descifrar(PACK.rep, ses.pw)).rep || null); if(REP){ repSave(); return true; } }catch(e){} }
+  if(ses && ses.pw){ try{ REP = repNorm((await Cifra.descifrar(RP, ses.pw)).rep || null); if(REP){ repSave(); return true; } }catch(e){} }
   const pw = await askPw(ses === null && sessionStorage.getItem('repses') ? `Pasaron ${Staff_MIN} minutos sin actividad en el Reporte. Escribe la contraseña:` : 'Para abrir el Reporte escribe la contraseña:'); if(pw === null) return false;
-  try{ const k = pw.trim().toLowerCase(); REP = repNorm((await Cifra.descifrar(PACK.rep, k)).rep || null); if(REP) repSave(k); return !!REP; }
+  try{ const k = pw.trim().toLowerCase(); REP = repNorm((await Cifra.descifrar(RP, k)).rep || null); if(REP) repSave(k); return !!REP; }
   catch(e){ alert('Contraseña incorrecta.'); return false; }
 }
 /* ---------- Reporte de telemarketing y presupuesto (solo Staff) ---------- */
@@ -3176,7 +3177,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 545;
+const APP_V = 546;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

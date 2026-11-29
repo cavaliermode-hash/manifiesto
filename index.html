@@ -663,7 +663,7 @@ button.ptile{font:inherit;cursor:pointer;width:100%;transition:transform .08s,bo
 .ziproles tr.zall td{background:#F0F8F2;font-weight:800}
 .dcierre{margin:18px 0 6px}.dcierre .dimp{margin:0;background:#FFF7E6;border-left:4px solid #E0A100;padding:10px 14px;color:var(--ink);line-height:1.45}.dcierre .dbye{margin:12px 2px 0;color:var(--ink)}.dcierre .dbye i{color:#1C6B2E}
 .itinweb{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;overflow-x:auto}
-.rmode{display:flex;gap:6px;margin:6px 0 10px}.rmode button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 10px;font:600 14px var(--body);cursor:pointer}.rmode button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+.rmode{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.rmode button{flex:1 1 120px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 10px;font:600 14px var(--body);cursor:pointer}.rmode button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
 .rstw{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;margin:4px 0 12px}@media (min-width:760px){.rstw{grid-template-columns:minmax(0,560px);justify-content:start}}
 .rstat{width:100%;border-collapse:collapse;font-size:12.5px}.rstat td{padding:3px 8px;border:1px solid #fff;line-height:1.25}.rstat td.n{text-align:right;font:700 13px var(--mono);width:46px}.rstat td.p{text-align:right;width:54px;font-size:12px}
 .rpie{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}.rpie svg{width:290px;height:290px;max-width:100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.12))}.rpie figcaption{font:600 13px var(--body);color:var(--ink);letter-spacing:.2px}.rpie figcaption b{color:var(--green)}.rstat tr{cursor:pointer}.rstat tr.on td{outline:2px solid var(--ink);outline-offset:-2px}
@@ -847,7 +847,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <section class="wrap ctl" id="rep" hidden>
   <h2 class="ct">Reporte de telemarketing y presupuesto</h2>
   <p class="cs">Datos del Excel de telemarketing (todas las filas: invitados, staff y lugares de relleno del bloqueo). Toca un estatus para filtrar la tabla por nombre.</p>
-  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">POR NOMBRE</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
+  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">POR NOMBRE</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
   <div id="rout"></div>
   <p id="rmsg" class="kmsg" role="status"></p>
 </section>
@@ -3009,7 +3009,9 @@ function repRender(){
     h += repNotaHTML() + `<div class="ctools"><button type="button" class="rdl">⬇️ Descargar reporte en Excel</button></div>`;
   } else {
     const q = norm(RV.q).trim();
-    let L = F.filter(x => (!RV.st || stKey(x.st) === stKey(RV.st)) && (!q || norm(x.n + ' ' + x.rol).includes(q)));
+    const CAT = {vuelo: 'Con vuelo', terrestre: 'Con traslado terrestre', local: 'Locales', cuenta: 'Llegan por su cuenta (sin vuelo ni traslado)'};
+    let L = F.filter(x => (!RV.st || stKey(x.st) === stKey(RV.st)) && (!q || norm(x.n + ' ' + x.rol).includes(q)) && (!CAT[RV.v] || x.cat === RV.v));
+    if(CAT[RV.v]) h += `<p class="cs"><b>${CAT[RV.v]}</b> · ${L.length} ${L.length === 1 ? 'persona activa' : 'personas activas'} (no incluye a quienes declinan la invitación).</p>`;
     const k = RV.sort; L = L.slice().sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'es')) * RV.dir);
     const t = sumR(L), stc = st => (REP_ST.find(([l]) => stKey(l) === stKey(st)) || ['', '#eee', '#333']);
     const th = (k2, lab, cls = '') => `<th class="${cls}"><button type="button" data-rso="${k2}">${lab}${RV.sort === k2 ? (RV.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
@@ -3027,7 +3029,7 @@ document.addEventListener('click', e => {
   const so = e.target.closest('#rout [data-rso]'); if(so){ if(RV.sort === so.dataset.rso) RV.dir *= -1; else { RV.sort = so.dataset.rso; RV.dir = so.dataset.rso === 'n' ? 1 : -1; } repRender(); return; }
   const cp = e.target.closest('#rcopy, #rxls'); if(!cp || !REP) return;
   let t;
-  if(cp.id === 'rxls'){ const q = norm(RV.q).trim(); const L = REP.filas.filter(x => (!RV.st || stKey(x.st) === stKey(RV.st)) && (!q || norm(x.n + ' ' + x.rol).includes(q)));
+  if(cp.id === 'rxls'){ const q = norm(RV.q).trim(); const L = REP.filas.filter(x => (!RV.st || stKey(x.st) === stKey(RV.st)) && (!q || norm(x.n + ' ' + x.rol).includes(q)) && (!['vuelo','terrestre','local','cuenta'].includes(RV.v) || x.cat === RV.v));
     t = ['Nombre\tRol\tEstatus\tTarifa\tIVA\tOtros impuestos\tTotal'].concat(L.map(x => [tcase(x.n), x.rol, x.st, x.tarifa, x.iva, x.otros, x.total].join('\t'))).join('\n'); }
   else { const F = REP.filas, tot = sumR(F);
     t = ['*Reporte de telemarketing · ConoceMet by MetLife*', ''].concat(REP_ST.map(([l]) => `${l}: ${F.filter(x => stKey(x.st) === stKey(l)).length}`), [`*TOTAL DE INVITADOS: ${F.length}*`, '', '*Presupuesto aéreo*', `Tarifa: ${mxn(tot.tarifa)}`, `IVA: ${mxn(tot.iva)}`, `Otros impuestos: ${mxn(tot.otros)}`, `*Total: ${mxn(tot.total)}*`]).join('\n'); }
@@ -3178,7 +3180,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 547;
+const APP_V = 548;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

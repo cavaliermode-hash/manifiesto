@@ -847,7 +847,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <section class="wrap ctl" id="rep" hidden>
   <h2 class="ct">Reporte de telemarketing y presupuesto</h2>
   <p class="cs">Datos del Excel de telemarketing (todas las filas: invitados, staff y lugares de relleno del bloqueo). Toca un estatus para filtrar la tabla por nombre.</p>
-  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">POR NOMBRE</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
+  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
   <div id="rout"></div>
   <p id="rmsg" class="kmsg" role="status"></p>
 </section>
@@ -3180,7 +3180,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 548;
+const APP_V = 549;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

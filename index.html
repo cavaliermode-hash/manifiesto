@@ -775,7 +775,9 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 .cvchip.on{background:#136c34;color:#fff;border-color:#136c34} #ziproles .zver{background:#fff;color:#136c34;border:1px solid #136c34;margin-right:6px}
 
 /* Claves: renglones compactos */
-#cla .ktable td{padding:1px 8px;line-height:1.2}
+#cla .ktable td{padding:1px 6px!important;line-height:1.15!important}
+#cla .cpdf button, #cla .cpdf .cwa{margin:0!important}
+#cla .cbx{line-height:1}
 #cla .ktable td.kn{font-size:13.5px}
 #cla .ktable td .rtag, #cla .ktable td small{font-size:10px;padding:1px 6px}
 #cla .cpdf button, #cla .cpdf .cwa{width:22px!important;height:20px!important;font-size:11px!important}
@@ -3188,7 +3190,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 550;
+const APP_V = 551;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

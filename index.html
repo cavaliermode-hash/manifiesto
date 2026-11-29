@@ -1334,6 +1334,11 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   catch(er){ msg.textContent = 'No se pudo generar el pase. Revisa tu conexión e inténtalo de nuevo.'; }
   finally{ b.disabled = false; b.textContent = t0; setTimeout(() => { DLG = false; awaySince = 0; }, 1500); } });
 function detailView(r){
+  if(esDec(r) && !VOLVER_A) return `<div class="detail">
+    <button class="back" id="back"><span aria-hidden="true">‹</span> Volver a la búsqueda</button>
+    <div class="dhello"><p class="dname"><span class="est">Estimado(a)</span> <b>${esc(r.n)}</b></p></div>
+    <p class="dbye dfin">Lamentamos no pueda acompañarnos en esta ocasión, seguimos en contacto para futuros eventos.</p>
+  </div>`; // declina invitación: solo la leyenda, sin itinerario ni datos del evento
   const q0 = state.q; state.q = ''; const card = paxCard(r); state.q = q0;
   const first = tcase(splitName(r.n).nom.split(' ')[0] || r.n.split(' ')[0]);
   return `<div class="detail">
@@ -2147,12 +2152,12 @@ function agMover(dentro){ const ag = document.getElementById('agenda'), inf = do
   const tabs = document.querySelector('.ag-tabs'), imp = document.querySelector('section.important');
   if(dentro){ const sl = document.getElementById('agslot'); if(sl){ sl.appendChild(ag); sl.appendChild(inf); }
     // agenda: solo hoy y los días que vienen; si el viaje ya terminó se quita la agenda, la información general y los puntos importantes
-    const r = DATA[state.sel], hoy = hoyISO(), vis = Object.keys(AGENDA).map(Number).filter(d => AGENDA[d].f >= hoy), fin = !r || viajeHecho(r) || !vis.length;
+    const r = DATA[state.sel], hoy = hoyISO(), vis = Object.keys(AGENDA).map(Number).filter(d => AGENDA[d].f >= hoy), fin = !r || viajeHecho(r) || (esDec(r) && !VOLVER_A) || !vis.length;
     tabs.querySelectorAll('[data-day]').forEach(b => b.hidden = !vis.includes(+b.dataset.day)); tabs.style.gridTemplateColumns = `repeat(${Math.max(1, vis.length)},1fr)`;
     if(!fin && !vis.includes(+AG_DAY)) renderAgenda(vis[0]);
-    ag.hidden = fin; inf.hidden = fin; if(imp && r) imp.hidden = viajeHecho(r);
+    ag.hidden = fin; inf.hidden = fin; if(imp && r) imp.hidden = viajeHecho(r) || (esDec(r) && !VOLVER_A);
     { const db = document.getElementById('dbye'); if(db && r) db.innerHTML = esc(despedida(r)).replace('ConoceMet by MetLife', '<b>ConoceMet by MetLife</b>'); }
-    const vh = !!r && viajeHecho(r), ci = document.getElementById('cierre'), fq = document.querySelector('section.faq'); // viaje concluido: sin Importante, despedida ni preguntas
+    const vh = !!r && (viajeHecho(r) || (esDec(r) && !VOLVER_A)), ci = document.getElementById('cierre'), fq = document.querySelector('section.faq'); // viaje concluido: sin Importante, despedida ni preguntas
     if(ci) ci.hidden = vh; if(fq) fq.hidden = vh; }
   else { ag.hidden = false; tabs.querySelectorAll('[data-day]').forEach(b => b.hidden = false); tabs.style.gridTemplateColumns = ''; { const fq = document.querySelector('section.faq'); if(fq) fq.hidden = false; }
     if(ag.parentNode !== sv.parentNode){ sv.after(ag); ag.after(inf); } } }
@@ -3207,7 +3212,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 556;
+const APP_V = 557;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

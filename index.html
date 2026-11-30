@@ -1158,6 +1158,8 @@ function aeroHTML(r){ if(soloTierra(r)) return ''; let x = '';
    (fecha y hora, dónde le recogen, dirección, destino, vuelo). Si un texto no coincide con ningún formato, se muestra tal cual. */
 const rango = (a, b) => { const dia = t => { const f = isoDe(t); return f ? ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][new Date(f + 'T12:00:00').getDay()] + ' ' : ''; };
   const x = a.match(/^(.+?) de (\w+)$/), y = b.match(/^(.+?) de (\w+)$/); return 'Del ' + dia(a) + (x && y && x[2] === y[2] ? x[1] : a) + ' al ' + dia(b) + b; };
+/* Pick up de terrestres (r.pk = {h, dir, map, rh}): hora y punto de recogida a la ida, hora de salida del hotel al regreso */
+const pkDir = (r, html) => { const k = r.pk; if(!k) return ''; return html ? esc(k.dir) + (k.map ? ` · <a href="${esc(k.map)}" target="_blank" rel="noopener">ver ubicación en mapa</a>` : '') : k.dir + (k.map ? ' · ' + k.map : ''); };
 function notaBloques(r){
   const ida = [], pern = [], reg = [], otros = [];
   (r.notas || []).forEach(n => { const t = n.t; let m;
@@ -1167,7 +1169,7 @@ function notaBloques(r){
     if(n.k === 'tr' && (m = t.match(/^Solo regreso por tu cuenta el (.+?) desde (?:el |la )?(.+?) \(/))){ // vuelo solo de ida; regresa por su cuenta
       reg.push({i:'🚙', t:'Regreso por su cuenta', rows:[['Fecha', m[1]], ['Regreso', 'Por su cuenta desde ' + m[2] + ' (no requiere vuelo de regreso)']]}); return; }
     if(n.k === 'tr' && (m = t.match(/^Traslado terrestre desde (.+?) a la sede del evento\. Te compartiremos/))){
-      ida.push({i:'🚐', t:'Traslado terrestre', rows:[['Fecha', 'Jueves 3 de diciembre'], ['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.'], ['Desde', m[1]], ['Hacia', 'Hotel NH T2 Aeropuerto, donde para su mayor comodidad su equipaje será resguardado y se le entregará a su regreso al final del día'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: MetLife Torre Manacar, piso 7']]}); return; }
+      ida.push({i:'🚐', t:'Traslado terrestre', rows:[['Fecha', 'Jueves 3 de diciembre'], ...(r.pk ? [['Hora de recogida', r.pk.h + ' h'], ['Punto de recogida', pkDir(r)]] : [['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.']]), ['Desde', m[1]], ['Hacia', 'Hotel NH T2 Aeropuerto, donde para su mayor comodidad su equipaje será resguardado y se le entregará a su regreso al final del día'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: MetLife Torre Manacar, piso 7']]}); return; }
     if(n.k === 'tr' && r.loc){
       ida.push({i:'🅿️', t:'Asistencia al evento', rows:[['Fecha', 'Jueves 3 de diciembre'], ['Sede', 'MetLife Torre Manacar, piso 7 (Av. Insurgentes Sur 1457, esquina Río Mixcoac)'], ['Cita', '12:00 h'], ['Estacionamiento', 'Aplica en Torre Manacar']]}); return; }
     if(n.k === 'tr' && /por tu cuenta/i.test(t)){
@@ -1251,7 +1253,7 @@ function lineaTiempo(r){
     add(HOTEL.co, '12:00', {tipo: 'info', i: '🛎️', t: 'Check-out del ' + HOTEL.n, text: ''}); }
   /* Terrestres: traslado de regreso a su ciudad, en orden cronológico (después del check-out, o al terminar el evento si no hay hotel) */
   if(r.tc && !legsR.length && !conVueloInv(r)){ const hh = tieneHotel(r);
-    add(hh ? HOTEL.co : HOTEL.ci, hh ? '12:01' : '23:01', {tipo: 'blk', i: '🚐', t: 'Traslado terrestre de regreso', rows: [['Fecha', hh ? 'Viernes 4 de diciembre' : 'Jueves 3 de diciembre'], ['Desde', hh ? HOTEL.n : 'Sede del evento'], ['Hacia', tcase(r.tc)], ['Horario', 'Se le compartirá al finalizar el evento']]}); }
+    add(hh ? HOTEL.co : HOTEL.ci, hh ? '12:01' : '23:01', {tipo: 'blk', i: '🚐', t: 'Traslado terrestre de regreso', rows: [['Fecha', hh ? 'Viernes 4 de diciembre' : 'Jueves 3 de diciembre'], ['Desde', hh ? HOTEL.n : 'Sede del evento'], ['Hacia', r.pk ? 'La misma dirección de recogida (' + tcase(r.tc) + ')' : tcase(r.tc)], ['Horario', r.pk && r.pk.rh ? 'Salida ' + (hh ? 'del hotel' : '') + ' a las ' + r.pk.rh + ' h' : 'Se le compartirá al finalizar el evento']]}); }
   if(!tierra && aplicaRegreso(r) && !regHMO){ const l = legsR.find(x => x.o === EV_AP); add(l.f, minDe(l.s) - 1, {tipo: 'verde', i: '✈️', t: 'Del hotel a tu vuelo de regreso', text: REGRESO_TXT}); }
   { const co = S.find(x => x.tipo === 'info' && /^Check-out/.test(x.t)), sal = S.filter(x => x.f === HOTEL.co && x !== co && (/regreso|aeropuerto/i.test(x.t || '') || x.dir === 'Regreso')).map(x => x.m);
     if(co && sal.length && Math.min(...sal) <= co.m) co.m = Math.min(...sal) - 1; } // el check-out va antes de salir del hotel
@@ -1588,7 +1590,7 @@ function invPartes(r){
     L.push('Su participación como <b>invitado local</b>: llegada por su cuenta a la sede del evento, con cita a las <b>12:00 h</b>.');
     if(r.est) L.push('<b>Estacionamiento</b> considerado para usted en Torre Manacar.');
   } else if(r.tc && !r.vu && !r.ida && !r.reg && !r.c1 && !r.c2){
-    L.push(`<b>Traslado terrestre</b> desde ${esc(tcase(r.tc))} a la sede del evento (punto de encuentro y horario por confirmar).`);
+    L.push(`<b>Traslado terrestre</b> desde ${esc(tcase(r.tc))} a la sede del evento (${r.pk ? 'recogida a las <b>' + esc(r.pk.h) + ' h</b>' : 'punto de encuentro y horario por confirmar'}).`);
   } else {
     L.push(`<b>Vuelo redondo</b>${org ? ' desde ' + esc(org) : ' desde su ciudad de origen'} a la Ciudad de México.` + (ida.length || reg.length ? ' Propuesta de vuelos:<br>&nbsp;<br>&nbsp;' : ' Su vuelo se encuentra en proceso de emisión.'));
     L.push('<b>Boleto de avión</b> en clase turista.', '<b>Equipaje de mano</b> en cabina, máximo 15 kg.', (r.nd ? '<b>Equipaje documentado</b>: N/A.' : '<b>Equipaje documentado</b>, máximo 25 kg.'), '<b>Asientos asignados</b>.');
@@ -1634,7 +1636,7 @@ function invHTML(r, vImg){
   if(cta){
     b += blk('🚙', 'Llegada por su cuenta', [['Fecha', '<b>Jueves 3 de diciembre</b>'], ['Llegada', 'Por su cuenta, directo a la sede del evento (<b>MetLife Torre Manacar, piso 7</b>). <b>No aplica traslado terrestre.</b>']]);
   } else if(tc){
-    b += blk('🚐', 'Traslado terrestre de llegada', [['Fecha', '<b>Jueves 3 de diciembre</b>'], ['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.'], ['Desde', '<b>' + tc + '</b>'], ['Hacia', '<b>Hotel NH T2 Aeropuerto</b>, donde para su mayor comodidad su equipaje será <b>resguardado</b> y se le entregará a su regreso al final del día.'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: <b>MetLife Torre Manacar, piso 7</b>.']]);
+    b += blk('🚐', 'Traslado terrestre de llegada', [['Fecha', '<b>Jueves 3 de diciembre</b>'], ...(r.pk ? [['Hora de recogida', '<b>' + esc(r.pk.h) + ' h</b>'], ['Punto de recogida', pkDir(r, true)]] : [['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.']]), ['Desde', '<b>' + tc + '</b>'], ['Hacia', '<b>Hotel NH T2 Aeropuerto</b>, donde para su mayor comodidad su equipaje será <b>resguardado</b> y se le entregará a su regreso al final del día.'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: <b>MetLife Torre Manacar, piso 7</b>.']]);
   } else {
     const legsP = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(x => x[0]);
     const imgB = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, ''), Tb = (t, w = 'normal') => T(t, '#222222', w);
@@ -1662,7 +1664,7 @@ function invHTML(r, vImg){
   b += blk('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]);
   if(hotel) b += verde('🚐 Traslado al hotel', 'Al terminar la cena, a las <b>23:00 h</b>, traslado al <b>Hotel NH T2 Aeropuerto</b>.');
   if(cta) b += blk('🚙', 'Regreso por su cuenta', [['Fecha', hotel ? '<b>Viernes 4 de diciembre</b>' : '<b>Jueves 3 de diciembre</b>, al terminar el evento'], ['Desde', '<b>' + (hotel ? esc(HOTEL.n) : 'Sede del evento') + '</b>'], ['Regreso', 'Por su cuenta. <b>No aplica traslado terrestre.</b>']]);
-  else if(tc) b += blk('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '<b>Viernes 4 de diciembre</b>' : '<b>Jueves 3 de diciembre</b>'], ['Desde', '<b>' + (hotel ? esc(HOTEL.n) : 'Sede del evento') + '</b>'], ['Hacia', '<b>' + tc + '</b>'], ['Horario', 'Se le compartirá <b>al finalizar el evento</b>']]);
+  else if(tc) b += blk('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '<b>Viernes 4 de diciembre</b>' : '<b>Jueves 3 de diciembre</b>'], ['Desde', '<b>' + (hotel ? esc(HOTEL.n) : 'Sede del evento') + '</b>'], ['Hacia', r.pk ? 'La misma dirección de recogida (<b>' + tc + '</b>)' : '<b>' + tc + '</b>'], ['Horario', r.pk && r.pk.rh ? 'Salida' + (hotel ? ' del hotel' : '') + ' a las <b>' + esc(r.pk.rh) + ' h</b>' : 'Se le compartirá <b>al finalizar el evento</b>']]);
   else if(!r.reg && !r.c2 && /^Solo regreso por tu cuenta/.test(notaDe(r, 'tr'))) b += blk('🚙', 'Regreso por su cuenta', [['Fecha', '<b>Viernes 4 de diciembre</b>'], ['Desde', '<b>' + esc(HOTEL.n) + '</b>'], ['Regreso', 'Por su cuenta. <b>No requiere vuelo de regreso.</b>']]);
   else b += verde('✈️ Vuelo de regreso', 'El <b>Hotel NH T2 Aeropuerto</b> está dentro de la <b>Terminal 2</b> del aeropuerto; si su vuelo sale de la <b>Terminal 1</b>, puede cambiar de terminal en el <b>Aerotrén</b>.');
   if(vuelo){
@@ -1696,7 +1698,7 @@ function invWa(r){
   } else {
     L.push('', SEP, '📋 *PARA SU PARTICIPACIÓN LE ESTAMOS CONSIDERANDO' + (vuelo ? ' - PROPUESTA DE VUELOS' : '') + '*', SEP);
     if(cta) sec('🚙', 'Llegada por su cuenta', [['Fecha', '*Jueves 3 de diciembre*'], ['Llegada', 'Por su cuenta, directo a la sede del evento (*MetLife Torre Manacar, piso 7*). *No aplica traslado terrestre.*']]);
-    else if(tc) sec('🚐', 'Traslado terrestre de llegada', [['Fecha', '*Jueves 3 de diciembre*'], ['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.'], ['Desde', `*${tc}*`], ['Hacia', '*Hotel NH T2 Aeropuerto*, donde para su mayor comodidad su equipaje será *resguardado* y se le entregará a su regreso al final del día.'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: *MetLife Torre Manacar, piso 7*.']]);
+    else if(tc) sec('🚐', 'Traslado terrestre de llegada', [['Fecha', '*Jueves 3 de diciembre*'], ...(r.pk ? [['Hora de recogida', `*${r.pk.h} h*`], ['Punto de recogida', pkDir(r)]] : [['Punto de encuentro y horario', 'Por confirmar. Se lo compartiremos al cierre del registro del evento.']]), ['Desde', `*${tc}*`], ['Hacia', '*Hotel NH T2 Aeropuerto*, donde para su mayor comodidad su equipaje será *resguardado* y se le entregará a su regreso al final del día.'], ['Después', 'Del Hotel NH T2 Aeropuerto continuará el desplazamiento a la sede del evento: *MetLife Torre Manacar, piso 7*.']]);
     else {
       const leg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
       L.push(''); if(leg.length) leg.forEach(x => L.push(...x)); else L.push('Su vuelo se encuentra en proceso de emisión.');
@@ -1711,7 +1713,7 @@ function invWa(r){
     sec('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
     if(hotel) sec('🚐', 'Traslado al hotel', [['', 'Al terminar la cena, a las *23:00 h*, traslado al *Hotel NH T2 Aeropuerto*.']]);
     if(cta) sec('🚙', 'Regreso por su cuenta', [['Fecha', hotel ? '*Viernes 4 de diciembre*' : '*Jueves 3 de diciembre*, al terminar el evento'], ['Desde', `*${hotel ? HOTEL.n : 'Sede del evento'}*`], ['Regreso', 'Por su cuenta. *No aplica traslado terrestre.*']]);
-    else if(tc) sec('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '*Viernes 4 de diciembre*' : '*Jueves 3 de diciembre*'], ['Desde', `*${hotel ? HOTEL.n : 'Sede del evento'}*`], ['Hacia', `*${tc}*`], ['Horario', 'Se le compartirá *al finalizar el evento*']]);
+    else if(tc) sec('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '*Viernes 4 de diciembre*' : '*Jueves 3 de diciembre*'], ['Desde', `*${hotel ? HOTEL.n : 'Sede del evento'}*`], ['Hacia', r.pk ? `La misma dirección de recogida (*${tc}*)` : `*${tc}*`], ['Horario', r.pk && r.pk.rh ? `Salida${hotel ? ' del hotel' : ''} a las *${r.pk.rh} h*` : 'Se le compartirá *al finalizar el evento*']]);
     else if(!r.reg && !r.c2 && /^Solo regreso por tu cuenta/.test(notaDe(r, 'tr'))) sec('🚙', 'Regreso por su cuenta', [['Fecha', '*Viernes 4 de diciembre*'], ['Desde', `*${HOTEL.n}*`], ['Regreso', 'Por su cuenta. *No requiere vuelo de regreso.*']]);
     else sec('✈️', 'Vuelo de regreso', [['', 'El *Hotel NH T2 Aeropuerto* está dentro de la *Terminal 2* del aeropuerto; si su vuelo sale de la *Terminal 1*, puede cambiar de terminal en el *Aerotrén*.']]);
     if(vuelo) L.push('', SEP, '', '*Importante.-* Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un *cargo por cambio* y posiblemente *diferencia de tarifa*, los cuales tendrán que ser cubiertos por su parte.', '',
@@ -2365,9 +2367,9 @@ function trLegs(r){ const lle = CTL.tab === 'lle', out = [], val = (R, k) => ((R
       return [{terr: true, tr: true, cta: true, f, l: '—', s: '—', v: '🚙 Por su cuenta', ini: null, fin: null,
         route: lle ? 'Llega por su cuenta a la sede del evento · no aplica traslado terrestre' : hot ? 'Regresa por su cuenta desde el Hotel NH T2 · no aplica traslado terrestre' : 'Regresa por su cuenta al terminar el evento · no aplica traslado terrestre'}]; }
     if(r.tc && soloTierra(r) && /^(|Traslado terrestre desde.*)$/i.test(((r.notas || []).find(n => n.k === 'tr') || {}).t || '')){
-      const f = lle ? HOTEL.ci : HOTEL.co;
-      return [{terr: true, tr: true, f, l: '—', s: '—', v: '🚐 Traslado terrestre', ini: null, fin: null,
-        route: lle ? `${tcase(r.tc)} → Hotel NH T2 → sede del evento · horario por confirmar` : `Hotel NH T2 → ${tcase(r.tc)} · horario por confirmar`}]; } }
+      const f = lle ? HOTEL.ci : HOTEL.co, hk = r.pk && (lle ? r.pk.h : r.pk.rh), hh = hk ? hk.padStart(5, '0') : '', t = hh ? at(f, hh) : null;
+      return [{terr: true, tr: true, f, l: hh || '—', s: hh || '—', v: '🚐 Traslado terrestre', ini: t, fin: t,
+        route: lle ? `${tcase(r.tc)} → Hotel NH T2 → sede del evento · ${hh ? 'pick up ' + hh + ' h' : 'horario por confirmar'}` : `Hotel NH T2 → ${tcase(r.tc)} · ${hh ? 'salida ' + hh + ' h' : 'horario por confirmar'}`}]; } }
   notaBloques(r).forEach(b => { const R = b.rows || [], txt = R.map(x => x[1]).join(' ');
     let f = '', h = '';
     if(lle && b.t === 'Traslado de ida'){ const fh = val(R, 'Fecha y hora'); f = isoDe(fh); h = (fh.split('·')[1] || '').trim().replace(/\s*h$/, ''); }
@@ -2706,7 +2708,7 @@ function pytData(){
     const cuando = (t.match(/el (\S+ \d+ de \S+) a las ([\d:]+ h)/) || []).slice(1).join(' · ') || (t.match(/a las ([\d:]+ h)/) || [])[1] || '';
     const dest = (t.match(/para llevarte (?:al|a la|a) (.+?)(?:,|\.)/) || [])[1] || '';
     let key, sub, det = '';
-    if(r.tc && (!t || /^Traslado terrestre desde/i.test(t))){ key = 'Traslado terrestre a la sede'; sub = 'Jueves 3 de diciembre · punto de encuentro y horario por confirmar · regreso al finalizar el evento'; }
+    if(r.tc && (!t || /^Traslado terrestre desde/i.test(t))){ key = 'Traslado terrestre a la sede'; sub = r.pk ? `Jueves 3 de diciembre · pick up ${r.pk.h} h desde ${tcase(r.tc)}` + (r.pk.rh ? ` · regreso viernes 4 de diciembre ${r.pk.rh} h` : '') : 'Jueves 3 de diciembre · punto de encuentro y horario por confirmar · regreso al finalizar el evento'; }
     else if(m){ key = 'Punto de encuentro: ' + m[1].split(',')[0]; sub = [cuando, m[1].split(',').slice(1).join(',').trim()].filter(Boolean).join(' · '); }
     else if(/te recogemos en el aeropuerto/i.test(t)){ key = 'Desde el aeropuerto'; sub = 'Se recoge en el aeropuerto y regresa al mismo aeropuerto.'; det = [cuando, dest && '→ ' + dest].filter(Boolean).join(' '); }
     else if(/domicilio/i.test(t)){ key = 'Desde su domicilio'; sub = 'Se recoge en el domicilio registrado y regresa a la misma dirección.'; det = [cuando, dest && '→ ' + dest].filter(Boolean).join(' '); }
@@ -2722,7 +2724,7 @@ function pytData(){
 function rutaDe(r){
   const ev = [], MESN = {noviembre:11, octubre:10, diciembre:12};
   const tc3 = r.tc && conTraslado(r) && /^(|Traslado terrestre desde.*)$/i.test(notaDe(r, 'tr')), tr = conTraslado(r) && !tc3 ? notaDe(r, 'tr') : '', pe = pernoc(r);
-  if(tc3){ ev.push({k: '2026-12-03 06:00', t: `🚐 Jue 3 dic · traslado terrestre desde ${tcase(r.tc)} → Hotel NH T2 (resguardo de equipaje) → sede del evento (horario por confirmar)`}); ev.push({k: '2026-12-04 99', t: `🚐 Regreso · traslado terrestre a ${tcase(r.tc)} (horario por confirmar)`}); }
+  if(tc3){ ev.push({k: '2026-12-03 06:00', t: `🚐 Jue 3 dic · traslado terrestre desde ${tcase(r.tc)} → Hotel NH T2 (resguardo de equipaje) → sede del evento (${r.pk ? 'pick up ' + r.pk.h + ' h' : 'horario por confirmar'})`}); ev.push({k: '2026-12-04 99', t: `🚐 Regreso · traslado terrestre a ${tcase(r.tc)} (${r.pk && r.pk.rh ? 'salida del hotel ' + r.pk.rh + ' h' : 'horario por confirmar'})`}); }
   if(tieneHotel(r)) ev.push({k: (r.pe2 ? '2026-12-02 23:30' : '2026-12-03 23:10'), t: r.pe2 ? '🏨 Hotel NH T2 · check-in 2 dic, check-out 4 dic (2 noches)' : '🏨 Hotel NH T2 · check-in 3 dic, check-out 4 dic'});
   const corto = iso => fmtDate(iso);
   if(tr && !/solo a tu regreso/i.test(tr)){
@@ -2834,7 +2836,7 @@ function kRows(){
     const m = lle ? t.match(/el \S+ (\d+) de (\S+) a las ([\d:]+) h/) : null;
     const f = m ? `2026-${String(MES[m[2]]||11).padStart(2,'0')}-${m[1].padStart(2,'0')} ${m[3].padStart(5,'0')}` : (lle ? HOTEL.ci + ' 99:99' : HOTEL.co + ' 99:99');
     const lab = m ? fmtDate(f.slice(0,10)) : fmtDate(lle ? HOTEL.ci : (r.loc ? HOTEL.ci : HOTEL.co));
-    const det = r.loc ? (lle ? 'Cita 12:00 h · estacionamiento Torre Manacar' : 'Regresa al terminar el evento') : r.tc && tierra && !m ? (lle ? `Traslado terrestre desde ${tcase(r.tc)} · horario por confirmar` : `Traslado terrestre a ${tcase(r.tc)} · horario por confirmar`) : cuenta ? (lle ? (/estacionamiento/i.test(t) ? 'Llega por su cuenta · estacionamiento' : 'Llega por su cuenta') : 'Regresa por su cuenta') : tierra ? (m ? `${m[3]} h · traslado terrestre` : 'Traslado terrestre') : 'Sin vuelo asignado';
+    const det = r.loc ? (lle ? 'Cita 12:00 h · estacionamiento Torre Manacar' : 'Regresa al terminar el evento') : r.tc && tierra && !m ? (lle ? `Traslado terrestre desde ${tcase(r.tc)} · ${r.pk ? 'pick up ' + r.pk.h + ' h' : 'horario por confirmar'}` : `Traslado terrestre a ${tcase(r.tc)} · ${r.pk && r.pk.rh ? 'salida ' + r.pk.rh + ' h' : 'horario por confirmar'}`) : cuenta ? (lle ? (/estacionamiento/i.test(t) ? 'Llega por su cuenta · estacionamiento' : 'Llega por su cuenta') : 'Regresa por su cuenta') : tierra ? (m ? `${m[3]} h · traslado terrestre` : 'Traslado terrestre') : 'Sin vuelo asignado';
     return {r, l:null, n:r.n, f, v, s:kSt(r.n), lab, det}; });
   /* Registros adicionales, cada uno con su propio check-in / no show:
      · traslados terrestres considerados (Metepec, Toluca, Puebla, Cuernavaca, domicilio…) con su hora;
@@ -3212,7 +3214,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 557;
+const APP_V = 558;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -676,6 +676,7 @@ button.ptile{font:inherit;cursor:pointer;width:100%;transition:transform .08s,bo
 .rnota{margin:10px 0 4px;background:#FFF7E6;border-left:4px solid #E0A100;border-radius:6px;padding:8px 12px;font-size:14px;color:var(--ink)}
 .csearch .cx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#E6EAF0;color:#3F4D60;font:700 15px/30px Arial,sans-serif;text-align:center;padding:0;cursor:pointer}.csearch .cx:hover{background:#136c34;color:#fff}.csearch input:placeholder-shown + .cx{display:none}.csearch input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .rtab th,.rtab td{padding:3px 8px;font-size:12.5px;line-height:1.25}.rtab th{font-size:12px}.rtab .rs{font-size:10px;padding:0 6px;margin:0 2px 0 4px;vertical-align:1px}.rtab td small{font-size:11px}
+#rep .tab .tks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 12px}#rep .tk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:1px}#rep .tk b{font:800 22px/1.1 var(--display,inherit);color:var(--green-dark)}#rep .tk span{font-weight:700;font-size:13px}#rep .tk small{color:var(--muted);font-size:11.5px}#rep .tk.ok{border-color:var(--green-line);background:var(--green-soft)}#rep .tk.no b{color:#B3261E}#rep .tk.big{border-color:var(--green);border-width:2px}#rep .tcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}#rep .tb{margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}#rep .tb figcaption{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--green-dark);margin-bottom:6px}#rep .tbr{display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;gap:8px;align-items:center;padding:3px 0;font-size:13px}#rep .tbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rep .tbt{background:#EEF2EF;border-radius:6px;height:14px;overflow:hidden}#rep .tbt i{display:block;height:100%;border-radius:6px}#rep .tbr b{font-size:13px;white-space:nowrap}#rep .tbr small{color:var(--muted);font-weight:600}
 #rep .ct{font-size:clamp(20px,5vw,28px);margin-bottom:2px}#rep .rh{margin:10px 0 4px;font-size:14px}#rep .rkpi{gap:5px;margin:4px 0 8px}#rep .rkpi div{padding:5px 6px;border-radius:8px}#rep .rkpi b{font-size:15px}#rep .rkpi span{font-size:11px}#rep .cs{margin:4px 0}#rep .rmode{margin:4px 0 6px}#rep .rmode button{padding:6px 10px;font-size:13px}#rep .rnota{margin:8px 0 2px;padding:6px 10px;font-size:13px}#rep .ctools{margin-top:8px}
 @media (max-width:560px){.rtab th,.rtab td{padding:3px 4px;font-size:11.5px}}
 .cfh .cpe{display:inline-block;font:700 11px/1.2 var(--body);background:#FFF1D6;color:#7A4E00;border:1px solid #EBCB72;border-radius:999px;padding:3px 9px;margin-left:6px}.cnames .csig{display:inline-block;margin-left:8px;font-size:12px;color:var(--muted)}
@@ -868,7 +869,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <section class="wrap ctl" id="rep" hidden>
   <h2 class="ct">Reporte de telemarketing y presupuesto</h2>
   <p class="cs">Datos del Excel de telemarketing (todas las filas: invitados, staff y lugares de relleno del bloqueo). Toca un estatus para filtrar la tabla por nombre.</p>
-  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
+  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="tab" aria-pressed="true">📊 TABLERO</button><button type="button" data-rv="nom" aria-pressed="false">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
   <div id="rout"></div>
   <p id="rmsg" class="kmsg" role="status"></p>
 </section>
@@ -3003,7 +3004,7 @@ async function repGate(){
 }
 /* ---------- Reporte de telemarketing y presupuesto (solo Staff) ---------- */
 const REP_ST = [['PENDIENTE POR MANDAR LA INFORMACIÓN','#DDEBF7','#16301F'],['PENDIENTE CONFIRMAR PARTICIPANTE O INVITADO','#C9C400','#16301F'],['INDIVIDUAL EMITIDO OK','#70AD47','#0F2A12'],['LOCAL CONFIRMADO','#FFF2CC','#16301F'],['TERRESTRE CONFIRMADO','#9C5B2E','#FFFFFF'],['CANCELADO','#C00000','#FFFFFF']];
-const RV = {v:'nom', st:'', q:'', sort:'n', dir:1}; // sin buscador en el Reporte (q siempre vacío)
+const RV = {v:'tab', st:'', q:'', sort:'n', dir:1}; // sin buscador en el Reporte (q siempre vacío)
 const REP_NOTA = 'Nota: el presupuesto aéreo incluye asientos y pago de equipaje. No incluye los costos de telemarketing ni de emisión.';
 const repNotaHTML = () => `<p class="rnota">📝 <b>Nota:</b> ${esc(REP_NOTA.replace(/^Nota: /, ''))}</p>`;
 const mxn = x => '$' + (Math.round(x * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -3024,6 +3025,42 @@ function pastelSVG(D){ // gráfica de pastel por estatus (SVG): porcentaje y per
     a0 = a1; });
   return `<figure class="rpie"><figcaption>Distribución por estatus · <b>${T} personas</b></figcaption><svg viewBox="0 0 300 300" role="img" aria-label="Gráfica de pastel: distribución por estatus de ${T} personas">${sl}${tx}</svg></figure>`;
 }
+/* ---------- Tablero ejecutivo del Reporte (resumen visual para el cliente) ---------- */
+function tableroHTML(F){
+  const dec = x => /CANCEL/i.test(x.st || ''), A = F.filter(x => !dec(x)), D = F.filter(dec), n = F.length;
+  const catDe = x => x.cat || (/EMITIDO/i.test(x.st) ? 'vuelo' : /TERRESTRE/i.test(x.st) ? 'terrestre' : 'local');
+  const tot = sumR(F), conV = A.filter(x => x.total > 0), pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+  const kpi = (v, l, sub = '', cls = '') => `<div class="tk ${cls}"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const barras = (tit, L, fmt = v => v, color = 'var(--green)') => { const mx = Math.max(1, ...L.map(d => d.v));
+    return `<figure class="tb"><figcaption>${tit}</figcaption>${L.map(d => `<div class="tbr"><span class="tbl">${esc(d.l)}</span><span class="tbt"><i style="width:${Math.max(2, d.v * 100 / mx)}%;background:${d.c || color}"></i></span><b>${fmt(d.v)}</b></div>`).join('')}</figure>`; };
+  const CATS = [['vuelo','✈️ Vuelo','#126B30'],['terrestre','🚐 Terrestre','#2E7D9A'],['local','🏙️ Local','#C2410C'],['cuenta','🚙 Por su cuenta','#7A6A1F']];
+  const porCat = CATS.map(([k, l, c]) => ({l, c, v: A.filter(x => catDe(x) === k).length})).filter(d => d.v);
+  const ZN = {}; A.forEach(x => { const z = x.zn || 'Sin zona'; ZN[z] = (ZN[z] || 0) + 1; });
+  const porZn = Object.entries(ZN).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({l, v}));
+  const costo = conV.slice().sort((a, b) => b.total - a.total).map(x => ({l: (w => { const o = []; for(const t of w){ o.push(t); if(o.length >= 2 && !/^(de|del|la|las|los|y)$/i.test(t)) break; } return o.join(' '); })(tcase(x.n).split(' ')), v: x.total}));
+  const nPern = A.filter(x => x.pern).length, nTras = A.filter(x => x.tras).length;
+  return `<div class="tab">
+    <div class="tks">
+      ${kpi(n, 'Invitados', 'Total en la lista')}
+      ${kpi(A.length, 'Asistirán', pct(A.length, n) + '% de confirmación', 'ok')}
+      ${kpi(D.length, 'Declinaron', D.length ? pct(D.length, n) + '% de la lista' : 'Ninguno', D.length ? 'no' : '')}
+      ${kpi(mxn(tot.total), 'Inversión total', 'Presupuesto aéreo', 'big')}
+      ${kpi(mxn(conV.length ? tot.total / conV.length : 0), 'Promedio por pasajero aéreo', conV.length + ' con vuelo')}
+      ${kpi(mxn(A.length ? tot.total / A.length : 0), 'Promedio por asistente', 'Inversión ÷ ' + A.length + ' asistentes')}
+    </div>
+    <div class="tcol">
+      ${barras('Asistentes por tipo de traslado', porCat.map(d => ({...d, l: d.l})), v => `${v} <small>(${pct(v, A.length)}%)</small>`)}
+      ${barras('Asistentes por zona', porZn, v => v, '#2E7D9A')}
+    </div>
+    ${costo.length ? barras('Inversión aérea por pasajero', costo, v => mxn(v), '#126B30') : ''}
+    <div class="tks t3">
+      ${kpi(nPern, 'Hospedaje', 'Pernoctan en Hotel NH T2')}
+      ${kpi(nTras, 'Traslados', 'Con traslado coordinado')}
+      ${kpi(mxn(tot.tarifa), 'Tarifa aérea', 'IVA ' + mxn(tot.iva) + ' · Otros ' + mxn(tot.otros))}
+    </div>
+    ${repNotaHTML()}
+  </div>`;
+}
 function repRender(){
   const el = $('#rout'); if(!el) return;
   document.querySelectorAll('.rmode [data-rv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rv === RV.v));
@@ -3032,6 +3069,7 @@ function repRender(){
   const stRow = ([lab, bg, fg]) => { const c = F.filter(x => stKey(x.st) === stKey(lab)).length; return `<tr data-rst="${esc(lab)}" class="${RV.st === lab ? 'on' : ''}"><td style="background:${bg};color:${fg}">${esc(lab)}</td><td class="n" style="background:${bg};color:${fg}">${c}</td><td class="p" style="background:${bg};color:${fg}">${n ? (c * 100 / n).toFixed(1) : 0}%</td></tr>`; };
   const otros = F.filter(x => !REP_ST.some(([l]) => stKey(l) === stKey(x.st)));
   let h = RV.v !== 'tot' ? '' : `<h3 class="rh">Estatus de telemarketing</h3><div class="rstw"><table class="rstat"><tbody>${REP_ST.map(stRow).join('')}${otros.length ? `<tr><td>Otro / sin estatus</td><td class="n">${otros.length}</td><td class="p">${(otros.length * 100 / n).toFixed(1)}%</td></tr>` : ''}<tr class="tt"><td>TOTAL DE INVITADOS</td><td class="n">${n}</td><td class="p">100%</td></tr></tbody></table></div>`;
+  if(RV.v === 'tab'){ el.innerHTML = tableroHTML(F); return; }
   if(RV.v === 'tot'){
     const G = ['Invitados', 'Staff', 'Relleno (bloqueo)'].map(g => [g, F.filter(x => grupoRol(x) === g)]).filter(([, L]) => L.length);
     const ep = F.filter(x => /OK/.test(x.ep)).length, inv = F.filter(x => grupoRol(x) === 'Invitados');

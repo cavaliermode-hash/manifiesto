@@ -3046,7 +3046,6 @@ function tableroHTML(F){
       ${kpi(D.length, 'Declinaron', D.length ? pct(D.length, n) + '% de la lista' : 'Ninguno', D.length ? 'no' : '')}
       ${kpi(mxn(tot.total), 'Inversión total', 'Presupuesto aéreo', 'big')}
       ${kpi(mxn(conV.length ? tot.total / conV.length : 0), 'Promedio por pasajero aéreo', conV.length + ' con vuelo')}
-      ${kpi(mxn(A.length ? tot.total / A.length : 0), 'Promedio por asistente', 'Inversión ÷ ' + A.length + ' asistentes')}
     </div>
     <div class="tcol">
       ${barras('Asistentes por tipo de traslado', porCat.map(d => ({...d, l: d.l})), v => `${v} <small>(${pct(v, A.length)}%)</small>`)}
@@ -3251,7 +3250,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 567;
+const APP_V = 568;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

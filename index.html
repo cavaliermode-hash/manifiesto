@@ -512,7 +512,7 @@ body.vctl .cstats{top:0!important}
 header.board{padding-block:8px 8px!important}
 header.board .logos{margin-bottom:4px!important}
 header.board .logo{width:min(180px,42vw)!important}
-header.board .eyebrow{font-size:clamp(15px,3.2vw,19px);font-weight:700;letter-spacing:.08em;color:var(--green-dark);line-height:1.2}
+header.board .eyebrow{font-size:clamp(15px,3.2vw,19px);font-weight:700;letter-spacing:.01em;color:var(--green-dark);line-height:1.2}
 header.board h1{font-size:clamp(20px,4vw,28px)!important;margin:3px 0 2px!important}
 header.board .sub{font-size:12px!important;display:inline}
 header.board #upd:not(:empty)::before{content:" · "}
@@ -3213,7 +3213,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 562;
+const APP_V = 563;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

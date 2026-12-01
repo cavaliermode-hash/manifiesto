@@ -869,7 +869,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <section class="wrap ctl" id="rep" hidden>
   <h2 class="ct">Reporte de telemarketing y presupuesto</h2>
   <p class="cs">Datos del Excel de telemarketing (todas las filas: invitados, staff y lugares de relleno del bloqueo). Toca un estatus para filtrar la tabla por nombre.</p>
-  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="tab" aria-pressed="true">📊 TABLERO</button><button type="button" data-rv="nom" aria-pressed="false">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
+  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button><button type="button" data-rv="tab" aria-pressed="false">📊 TABLERO</button></div>
   <div id="rout"></div>
   <p id="rmsg" class="kmsg" role="status"></p>
 </section>
@@ -3004,7 +3004,7 @@ async function repGate(){
 }
 /* ---------- Reporte de telemarketing y presupuesto (solo Staff) ---------- */
 const REP_ST = [['PENDIENTE POR MANDAR LA INFORMACIÓN','#DDEBF7','#16301F'],['PENDIENTE CONFIRMAR PARTICIPANTE O INVITADO','#C9C400','#16301F'],['INDIVIDUAL EMITIDO OK','#70AD47','#0F2A12'],['LOCAL CONFIRMADO','#FFF2CC','#16301F'],['TERRESTRE CONFIRMADO','#9C5B2E','#FFFFFF'],['CANCELADO','#C00000','#FFFFFF']];
-const RV = {v:'tab', st:'', q:'', sort:'n', dir:1}; // sin buscador en el Reporte (q siempre vacío)
+const RV = {v:'nom', st:'', q:'', sort:'n', dir:1}; // sin buscador en el Reporte (q siempre vacío)
 const REP_NOTA = 'Nota: el presupuesto aéreo incluye asientos y pago de equipaje. No incluye los costos de telemarketing ni de emisión.';
 const repNotaHTML = () => `<p class="rnota">📝 <b>Nota:</b> ${esc(REP_NOTA.replace(/^Nota: /, ''))}</p>`;
 const mxn = x => '$' + (Math.round(x * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -3052,7 +3052,7 @@ function tableroHTML(F){
       ${barras('Asistentes por tipo de traslado', porCat.map(d => ({...d, l: d.l})), v => `${v} <small>(${pct(v, A.length)}%)</small>`)}
       ${barras('Asistentes por zona', porZn, v => v, '#2E7D9A')}
     </div>
-    ${costo.length ? barras('Inversión aérea por pasajero', costo, v => mxn(v), '#126B30') : ''}
+    ${costo.length && !REPORTE ? barras('Inversión aérea por pasajero', costo, v => mxn(v), '#126B30') : ''}
     <div class="tks t3">
       ${kpi(nPern, 'Hospedaje', 'Pernoctan en Hotel NH T2')}
       ${kpi(nTras, 'Traslados', 'Con traslado coordinado')}

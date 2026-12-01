@@ -801,7 +801,6 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 <header class="board">
   <div class="wrap">
     <p class="eyebrow">Itinerarios de viaje de los invitados</p>
-    <h1>CONOCEMET BY METLIFE</h1>
     <p class="disc">Sitio informativo de la agencia de viajes que coordina el evento · No es un sitio oficial de MetLife</p>
     <div class="sub" id="upd" hidden></div>
     <nav class="tabs" role="tablist" aria-label="Apartados">
@@ -3214,7 +3213,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 559;
+const APP_V = 560;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -3422,6 +3422,17 @@ cargaData().then(j=>{
   .catch(()=>{ $('#out').innerHTML='<div class="empty">No se pudo cargar la información. Recarga la página.</div>'; });
 
 
+
+/* ===== Íconos de línea en correo, invitación y PDF (PNG en /i/) y símbolos sobrios en WhatsApp ===== */
+const ICO_E = {'✈':'plane','🛫':'takeoff','🛬':'land','🚐':'bus','🚌':'bus','🚙':'car','🚗':'car','🅿':'park','📅':'cal','🗓':'cal','📍':'pin','🏨':'bed','🛏':'bed','🍽':'food','🧳':'bag','🛎':'bell'};
+const ICO_RE = new RegExp('(' + Object.keys(ICO_E).join('|') + ')\\uFE0F?', 'gu');
+const icoBase = () => (/^https?:/.test(location.origin) ? location.origin : 'https://www.manifiestodevuelos.com') + '/i/';
+const icoHTML = h => h.replace(ICO_RE, (m, e) => `<img src="${icoBase()}${ICO_E[e]}.png" width="18" height="18" alt="" style="width:18px;height:18px;border:0;vertical-align:-3px;display:inline-block">`);
+const WA_RE = /(?:[\u{1F000}-\u{1FAFF}]|[☀-➿])️?\s*/gu;
+const waSobrio = t => t.split('\n').map(l => l.replace(/^(\s*)👋\s*/u, '$1').replace(/^(\s*)(?:[\u{1F000}-\u{1FAFF}]|[☀-➿])️?\s*/u, '$1▸ ').replace(WA_RE, '')).join('\n');
+{ const _m = mailHTML, _i = invHTML, _w = invWa, _t = mailTxt;
+  mailHTML = (...a) => icoHTML(_m(...a)); invHTML = (...a) => icoHTML(_i(...a));
+  invWa = (...a) => waSobrio(_w(...a)); mailTxt = (...a) => waSobrio(_t(...a)); }
 /* ===== Unslop: emojis → íconos de línea y mayúsculas → texto normal, solo en la vista web ===== */
 (() => {
 const P = {

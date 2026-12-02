@@ -3127,8 +3127,6 @@ function tableroHTML(F){
       <section class="ux-card"><p class="ux-lbl">Por zona</p>
         <ul class="ux-rank">${porZn.map(([z, v], i) => `<li><span>${esc(z)}</span><span class="bar"><i style="width:${v * 100 / mxZ}%${i ? '' : ';background:var(--green)'}"></i></span><b>${v}</b></li>`).join('')}</ul></section>
     </div>
-    ${costo.length && !REPORTE ? `<section class="ux-card" style="margin-bottom:16px"><p class="ux-lbl">Inversión aérea por pasajero <span>solo Staff</span></p>
-        <ul class="ux-rank wide">${costo.map((x, i) => `<li><span>${esc(nom(x))}</span><span class="bar"><i style="width:${x.total * 100 / mxC}%${i ? '' : ';background:var(--green)'}"></i></span><b>${mxn(x.total)}</b></li>`).join('')}</ul></section>` : ''}
     <div class="ux-stats">
       <section class="ux-card"><p class="ux-lbl">Hospedaje</p><b>${nPern}</b><small>Pernoctan en Hotel NH T2</small></section>
       <section class="ux-card"><p class="ux-lbl">Traslados coordinados</p><b>${nTras}</b><small>Con traslado coordinado por la agencia</small></section>
@@ -3327,7 +3325,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 571;
+const APP_V = 572;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

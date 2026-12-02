@@ -583,7 +583,7 @@ header.board #upd:not(:empty)::before{content:" · "}
 @media (max-width:560px){#con .kb button{padding:3px 5px;font-size:10.5px}}
 .qhint-w{padding-top:14px}.qhint{margin:0}
 .hero3{display:grid;grid-template-columns:1fr;gap:0;align-items:center;padding:22px 24px;border:1px solid var(--line);border-radius:16px;
-  background:radial-gradient(120% 140% at 100% 0%,#FFF1E8 0%,rgba(255,241,232,0) 45%),linear-gradient(135deg,#E6F2EA 0%,#F7FAF8 70%);box-shadow:0 8px 24px rgba(19,108,52,.07)}
+  background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .h3eye{display:inline-block;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--acc,#C2410C)}
 .h3t{margin:0 0 8px;font:700 clamp(17px,2.2vw,20px)/1.05 var(--display);color:var(--green-dark);letter-spacing:-.01em;text-wrap:balance}
 .hero3 p{margin:0;color:var(--ink);font-size:15.5px;line-height:1.55;max-width:none;text-align:left}
@@ -797,6 +797,66 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 #ctl .cday{margin:10px 0 4px}
 #ctl .cnames li{line-height:1.15;border-bottom:0}
 #ctl .cnames{padding:2px 10px 3px}
+
+#rep .ux{font-variant-numeric:tabular-nums}
+#rep .ux-card{background:#fff;border:1px solid rgba(23,26,23,.09);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#rep .ux-lbl{font:500 14px/20px var(--body);color:#4D534D;margin:0 0 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#rep .ux-lbl span,#rep .ux-meta{font:400 13px/16px var(--body);color:#6F756F}
+#rep .ux-g1{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin:4px 0 16px}
+#rep .ux-g2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+@media (max-width:760px){#rep .ux-g1,#rep .ux-g2{grid-template-columns:1fr}#rep .ux-card{padding:20px}}
+#rep .ux-gauge{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center}
+@media (max-width:520px){#rep .ux-gauge{grid-template-columns:1fr;justify-items:center}#rep .ux-split{width:100%}}
+#rep .ux-gauge svg{width:220px;height:auto;display:block}
+#rep .ux-gauge .big{font:500 56px var(--display);fill:#181B18}#rep .ux-gauge .cap{font:400 13px var(--body);fill:#6F756F}
+#rep .ux-split{display:flex;flex-direction:column;gap:12px}
+#rep .ux-split div{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;border-bottom:1px solid rgba(23,26,23,.09)}
+#rep .ux-split div:last-child{border:0;padding:0}
+#rep .ux-split b{font:500 28px/1 var(--display)}
+#rep .ux-split span{color:#4D534D;font-size:14px;display:flex;align-items:center;gap:8px}
+#rep .ux-split i{width:8px;height:8px;border-radius:4px;display:inline-block}
+#rep .ux-ticket{padding:0;overflow:hidden}
+#rep .ux-ticket .top{padding:24px 24px 20px}
+#rep .ux-ticket .fig{font:500 48px/1 var(--display);margin:4px 0 8px;color:#181B18}
+#rep .ux-ticket .perf{position:relative;border-top:1.5px dashed rgba(23,26,23,.18);margin:0 24px}
+#rep .ux-ticket .perf::before,#rep .ux-ticket .perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:10px;background:var(--bg);border:1px solid rgba(23,26,23,.09)}
+#rep .ux-ticket .perf::before{left:-35px}#rep .ux-ticket .perf::after{right:-35px}
+#rep .ux-ticket dl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 24px;margin:0;padding:20px 24px 24px}
+@media (max-width:520px){#rep .ux-ticket dl{grid-template-columns:1fr 1fr}}
+#rep .ux-ticket dt{font:400 12px/16px var(--body);color:#6F756F}
+#rep .ux-ticket dd{margin:0;font:500 15px/20px var(--body);color:#181B18}#rep .ux-ticket dd.acc{color:var(--green-dark)}
+#rep .ux-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-bottom:12px}
+#rep .ux-stack i{display:block;height:100%}
+#rep .ux-list,#rep .ux-rank{list-style:none;margin:0;padding:0}
+#rep .ux-list li+li{border-top:1px solid rgba(23,26,23,.09)}
+#rep .ux-list button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:18px 1fr auto 40px 16px;gap:10px;align-items:center;height:44px;padding:0 4px;border-radius:8px;transition:background-color .15s;color:#181B18}
+#rep .ux-list button:hover{background:#F1F1EE}#rep .ux-list button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+#rep .ux-list b{font:500 15px var(--body);text-align:right}#rep .ux-list small{font-size:13px;color:#6F756F;text-align:right}
+#rep .ux-i{width:18px;height:18px;fill:none;stroke:#6F756F;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#rep .ux-rank li{display:grid;grid-template-columns:72px 1fr 28px;gap:12px;align-items:center;height:36px}
+#rep .ux-rank.wide li{grid-template-columns:minmax(120px,22%) 1fr 96px}
+#rep .ux-rank .bar{height:6px;background:#F1F1EE;border-radius:3px;overflow:hidden}
+#rep .ux-rank .bar i{display:block;height:100%;background:#9AA39B;border-radius:3px}
+#rep .ux-rank b{text-align:right;font-weight:500}
+#rep .ux-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+@media (max-width:620px){#rep .ux-stats{grid-template-columns:1fr}}
+#rep .ux-stats .ux-card{padding:20px 24px}#rep .ux-stats .ux-lbl{margin:0 0 8px}
+#rep .ux-stats b{font:500 32px/1 var(--display);color:#181B18}
+#rep .ux-stats small{display:block;margin-top:8px;color:#6F756F;font-size:13px;line-height:20px}
+/* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
+:root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
+body{background:#F7F7F5}
+:where(body *):not([data-noul],[data-noul] *){text-transform:none!important}
+.ul-i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;display:inline-block;flex:none}
+h1,h2,.h3t,.cday{letter-spacing:0!important}
+h2,.cday{font-weight:600!important}
+.eyebrow,th,th *,figcaption,.svc-k,.rtag,.ktag{letter-spacing:0!important}
+.svc-k{font-weight:600}
+.svc-i{background:#EEF2EF!important;color:#126B30!important}
+.rtag{background:none!important;border:0!important;color:#6F756F!important;font-weight:400!important;font-size:12.5px!important;padding:0 0 0 6px!important}
+#cbody .cpdf button,#cbody .cpdf .cwa{background:#fff!important;border:1px solid rgba(23,26,23,.14)!important;color:#4D534D!important}
+#ctl .cfl{background:#fff!important;border-color:rgba(23,26,23,.10)!important;border-left:3px solid var(--green)!important}
+#ctl .cfh{background:#fff!important}
 </style>
 </head>
 <body>
@@ -1806,7 +1866,7 @@ function loadH2C(){
 async function itinPDF(r){
   const [{ jsPDF }, h2c] = await Promise.all([loadJsPDF(), loadH2C()]);
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;left:-10000px;top:0;width:640px;background:#fff;padding:0';
+  box.dataset.noul = '1'; box.style.cssText = 'position:fixed;left:-10000px;top:0;width:640px;background:#fff;padding:0';
   box.innerHTML = mailHTML(r, true); document.body.appendChild(box);
   // Ancho de la hoja: se prueba el ancho de diseño más angosto con el que todo cabe en una hoja carta a lo ancho completo
   { const ratio = (792 - 2*24) / (612 - 2*24); for(let w = 640; w <= 980; w += 20){ box.style.width = w + 'px'; if(box.offsetHeight <= w * ratio) break; } }
@@ -1998,7 +2058,7 @@ function vueloPropHTML(r){
 async function vueloPropPNG(r){
   if(![r.c1, r.ida, r.reg, r.c2].some(Boolean)) return '';
   const h2c = await loadH2C();
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
+  const box = document.createElement('div'); box.dataset.noul = '1'; box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
   box.innerHTML = vueloPropHTML(r); document.body.appendChild(box);
   try{
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
@@ -2008,7 +2068,7 @@ async function vueloPropPNG(r){
 }
 async function vueloCanvas(r, pie){
   const h2c = await loadH2C();
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
+  const box = document.createElement('div'); box.dataset.noul = '1'; box.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff';
   box.innerHTML = vueloHTML(r, pie); document.body.appendChild(box);
   try{
     await Promise.all([...box.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(ok => { im.onload = im.onerror = ok; })));
@@ -3031,41 +3091,48 @@ function tableroHTML(F){
   const dec = x => /CANCEL/i.test(x.st || ''), A = F.filter(x => !dec(x)), D = F.filter(dec), n = F.length;
   const catDe = x => x.cat || (/EMITIDO/i.test(x.st) ? 'vuelo' : /TERRESTRE/i.test(x.st) ? 'terrestre' : 'local');
   const tot = sumR(F), conV = A.filter(x => x.total > 0), pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
-  const kpi = (v, l, sub = '', cls = '') => `<div class="tk ${cls}"><b>${v}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  const barras = (tit, L, fmt = v => v, color = 'var(--green)') => { const mx = Math.max(1, ...L.map(d => d.v));
-    return `<figure class="tb"><figcaption>${tit}</figcaption>${L.map(d => `<div class="tbr"><span class="tbl">${esc(d.l)}</span><span class="tbt"><i style="width:${Math.max(2, d.v * 100 / mx)}%;background:${d.c || color}"></i></span><b>${fmt(d.v)}</b></div>`).join('')}</figure>`; };
-  const CATS = [['vuelo','✈️ Vuelos','#126B30','✈️'],['terrestre','🚐 Terrestres','#2E7D9A','🚐'],['local','🏙️ Locales','#C2410C','🏙️'],['cuenta','🚙 Por su cuenta','#7A6A1F','🚙']];
-  const pc = pct(A.length, n), R = 80, L = Math.PI * R * 1.5, arc = `M ${100 - R * Math.cos(Math.PI / 4)} ${100 + R * Math.sin(Math.PI / 4)} A ${R} ${R} 0 1 1 ${100 + R * Math.cos(Math.PI / 4)} ${100 + R * Math.sin(Math.PI / 4)}`;
-  const gauge = `<figure class="tgauge"><figcaption>Confirmación de asistencia</figcaption>
-    <svg viewBox="0 0 200 175" role="img" aria-label="${pc}% de confirmación"><defs><linearGradient id="tgg" x1="0" x2="1"><stop offset="0" stop-color="#7BC47F"/><stop offset="1" stop-color="#126B30"/></linearGradient></defs>
-      <path d="${arc}" fill="none" stroke="#E4ECE6" stroke-width="16" stroke-linecap="round"/>
-      <path d="${arc}" fill="none" stroke="url(#tgg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L * pc / 100} ${L}"/>
-      <text x="100" y="98" text-anchor="middle" class="gv">${pc}%</text><text x="100" y="124" text-anchor="middle" class="gl">${A.length} de ${n} invitados</text></svg>
-    <div class="gleg"><span><i style="background:#126B30"></i>Asistirán ${A.length}</span><span><i style="background:#B3261E"></i>Declinaron ${D.length}</span></div></figure>`;
-  const porCat = CATS.map(([k, l, c]) => ({l, c, v: A.filter(x => catDe(x) === k).length})).filter(d => d.v);
+  const I = {vuelo:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    terrestre:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+    local:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
+    cuenta:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>'};
+  const ic = k => `<svg class="ux-i" viewBox="0 0 24 24" aria-hidden="true">${I[k] || '<path d="m9 18 6-6-6-6"/>'}</svg>`;
+  const CATS = [['vuelo','Vuelo','var(--green)'],['terrestre','Traslado terrestre','#7E8A80'],['local','Local','#B9C0B9'],['cuenta','Por su cuenta','#DADDD8']].map(([k, l, c]) => ({k, l, c, v: A.filter(x => catDe(x) === k).length}));
   const ZN = {}; A.forEach(x => { const z = x.zn || 'Sin zona'; ZN[z] = (ZN[z] || 0) + 1; });
-  const porZn = Object.entries(ZN).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({l, v}));
-  const costo = conV.slice().sort((a, b) => b.total - a.total).map(x => ({l: (w => { const o = []; for(const t of w){ o.push(t); if(o.length >= 2 && !/^(de|del|la|las|los|y)$/i.test(t)) break; } return o.join(' '); })(tcase(x.n).split(' ')), v: x.total}));
+  const porZn = Object.entries(ZN).sort((a, b) => b[1] - a[1]), mxZ = Math.max(1, ...porZn.map(z => z[1]));
+  const nom = x => (w => { const o = []; for(const t of w){ o.push(t); if(o.length >= 2 && !/^(de|del|la|las|los|y)$/i.test(t)) break; } return o.join(' '); })(tcase(x.n).split(' '));
+  const costo = conV.slice().sort((a, b) => b.total - a.total), mxC = Math.max(1, ...costo.map(x => x.total));
   const nPern = A.filter(x => x.pern).length, nTras = A.filter(x => x.tras).length;
-  return `<div class="tab">
-    <div class="thero">
-      ${gauge}
-      <div class="tside">
-        <div class="tinv"><span>Inversión total</span><b>${mxn(tot.total)}</b><small>Presupuesto aéreo · ${conV.length} pasajeros con vuelo</small></div>
-        <div class="tks t2">
-          ${kpi(mxn(conV.length ? tot.total / conV.length : 0), 'Promedio por pasajero aéreo', conV.length + ' con vuelo')}
-          ${kpi(D.length, 'Declinaron', D.length ? pct(D.length, n) + '% de la lista' : 'Ninguno', D.length ? 'no' : '')}
-        </div>
-      </div>
+  const pc = pct(A.length, n), L = 376.99;
+  return `<div class="ux">
+    <div class="ux-g1">
+      <section class="ux-card"><p class="ux-lbl">Confirmación de asistencia <span>${n} invitados</span></p>
+        <div class="ux-gauge">
+          <svg viewBox="0 0 200 172" role="img" aria-label="${pc}% de confirmación">
+            <path d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6" fill="none" stroke="#ECEDEA" stroke-width="14" stroke-linecap="round"/>
+            <path d="M 43.4 156.6 A 80 80 0 1 1 156.6 156.6" fill="none" stroke="#126B30" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(L * pc / 100).toFixed(1)} ${L}"/>
+            <text x="100" y="104" text-anchor="middle" class="big">${pc}%</text><text x="100" y="130" text-anchor="middle" class="cap">confirmados</text></svg>
+          <div class="ux-split">
+            <div><span><i style="background:var(--green)"></i>Asistirán</span><b>${A.length}</b></div>
+            <div><span><i style="background:#B42318"></i>Declinaron</span><b>${D.length}</b></div>
+          </div></div></section>
+      <section class="ux-card ux-ticket"><div class="top"><p class="ux-lbl" style="margin:0">Inversión aérea total <span>${conV.length} pasajeros</span></p>
+        <div class="fig">${mxn(tot.total)}</div><p class="ux-meta">Incluye asientos y equipaje · sin telemarketing ni emisión</p></div>
+        <div class="perf" aria-hidden="true"></div>
+        <dl><div><dt>Tarifa</dt><dd>${mxn(tot.tarifa)}</dd></div><div><dt>IVA</dt><dd>${mxn(tot.iva)}</dd></div><div><dt>Otros</dt><dd>${mxn(tot.otros)}</dd></div><div><dt>Promedio por pasajero</dt><dd class="acc">${mxn(conV.length ? tot.total / conV.length : 0)}</dd></div></dl></section>
     </div>
-    <div class="tcats">${CATS.map(([k, l, c, ic]) => { const v = A.filter(x => catDe(x) === k).length;
-      return `<button type="button" class="tcat" data-rv="${k}" style="--c:${c}"><i>${ic}</i><b>${v}</b><span>${l.replace(/^\S+ /, '')}</span><small>${pct(v, A.length)}% · ver lista ›</small></button>`; }).join('')}</div>
-    ${barras('Asistentes por zona', porZn, v => v, '#2E7D9A')}
-    ${costo.length && !REPORTE ? barras('Inversión aérea por pasajero', costo, v => mxn(v), '#126B30') : ''}
-    <div class="tks t3">
-      ${kpi(nPern, 'Hospedaje', 'Pernoctan en Hotel NH T2')}
-      ${kpi(nTras, 'Traslados', 'Con traslado coordinado')}
-      ${kpi(mxn(tot.tarifa), 'Tarifa aérea', 'IVA ' + mxn(tot.iva) + ' · Otros ' + mxn(tot.otros))}
+    <div class="ux-g2">
+      <section class="ux-card"><p class="ux-lbl">Cómo llegan los ${A.length} asistentes <span>toca para ver la lista</span></p>
+        <div class="ux-stack" aria-hidden="true">${CATS.filter(c => c.v).map(c => `<i style="flex:${c.v};background:${c.c}"></i>`).join('')}</div>
+        <ul class="ux-list">${CATS.map(c => `<li><button type="button" class="tcat" data-rv="${c.k}">${ic(c.k)}<span>${c.l}</span><b>${c.v}</b><small>${pct(c.v, A.length)}%</small>${ic('')}</button></li>`).join('')}</ul></section>
+      <section class="ux-card"><p class="ux-lbl">Por zona</p>
+        <ul class="ux-rank">${porZn.map(([z, v], i) => `<li><span>${esc(z)}</span><span class="bar"><i style="width:${v * 100 / mxZ}%${i ? '' : ';background:var(--green)'}"></i></span><b>${v}</b></li>`).join('')}</ul></section>
+    </div>
+    ${costo.length && !REPORTE ? `<section class="ux-card" style="margin-bottom:16px"><p class="ux-lbl">Inversión aérea por pasajero <span>solo Staff</span></p>
+        <ul class="ux-rank wide">${costo.map((x, i) => `<li><span>${esc(nom(x))}</span><span class="bar"><i style="width:${x.total * 100 / mxC}%${i ? '' : ';background:var(--green)'}"></i></span><b>${mxn(x.total)}</b></li>`).join('')}</ul></section>` : ''}
+    <div class="ux-stats">
+      <section class="ux-card"><p class="ux-lbl">Hospedaje</p><b>${nPern}</b><small>Pernoctan en Hotel NH T2</small></section>
+      <section class="ux-card"><p class="ux-lbl">Traslados coordinados</p><b>${nTras}</b><small>Con traslado coordinado por la agencia</small></section>
+      <section class="ux-card"><p class="ux-lbl">Declinaron</p><b style="color:#B42318">${D.length}</b><small>${pct(D.length, n)}% de la lista · fuera de promedios</small></section>
     </div>
     ${repNotaHTML()}
   </div>`;
@@ -3260,7 +3327,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 569;
+const APP_V = 570;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3354,6 +3421,59 @@ cargaData().then(j=>{
   PACK = j; if(OPEN_PIN) unlock(OPEN_PIN); else showGate(''); })
   .catch(()=>{ $('#out').innerHTML='<div class="empty">No se pudo cargar la información. Recarga la página.</div>'; });
 
+
+/* ===== Unslop: emojis → íconos de línea y mayúsculas → texto normal, solo en la vista web ===== */
+(() => {
+const P = {
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  land:'<path d="M2 22h20"/><path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z"/>',
+  bus:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  park:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  belloff:'<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  bld:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
+  cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>',
+  bag:'<path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 20h4"/><circle cx="16" cy="20" r="2"/><circle cx="8" cy="20" r="2"/>',
+};
+const MAP = [['🔍','search'],['🔎','search'],['✈','plane'],['🛬','land'],['🛫','plane'],['🚐','bus'],['🚌','bus'],['🅿','park'],['🕒','clock'],['🕐','clock'],['⏰','clock'],['👥','users'],['🔁','repeat'],['🔄','repeat'],['🔔','bell'],['🔕','belloff'],['📋','copy'],['📲','phone'],['📱','phone'],['✉','mail'],['📨','mail'],['📧','mail'],['🎫','ticket'],['❌','x'],['🚙','car'],['🚗','car'],['🏙','bld'],['🏢','bld'],['📅','cal'],['🗓','cal'],['🛏','bed'],['🏨','bed'],['🍽','food'],['📍','pin'],['📝','info'],['ℹ','info'],['📊','chart'],['✅','check'],['🌦','sun'],['⛅','sun'],['🌤','sun'],['☀','sun'],['🧳','bag'],['✓','check'],['✔','check']];
+
+const K = Object.fromEntries(MAP), re = new RegExp('(' + MAP.map(m => m[0]).join('|') + ')\\uFE0F?', 'gu'), anyE = /(?:[\u{1F000}-\u{1FAFF}]|[\u2600-\u27BF]|\u2139)\uFE0F?/gu;
+const svg = k => `<svg class="ul-i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+const escH = t => t.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sc = s => s.toLowerCase().replace(/^(\s*)(\S)/, (m, a, b) => a + b.toUpperCase()).replace(/metlife/gi, 'MetLife').replace(/\bnh t2\b/gi, 'NH T2').replace(/\bcdmx\b/gi, 'CDMX').replace(/\b(aicm|iva|vip)\b/gi, w => w.toUpperCase());
+const tc = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|Las|Los|Y)(?= )/g, w => w.toLowerCase());
+const skip = el => !el || el.closest('[data-noul],script,style,textarea,svg,.cc,.kclave,code');
+let busy = false;
+const pase = root => { if(busy) return; busy = true;
+  try{
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => (anyE.lastIndex = 0, anyE.test(n.nodeValue)) && !skip(n.parentElement) ? 1 : 2});
+    const L = []; while(tw.nextNode()) L.push(tw.currentNode);
+    L.forEach(n => { const sp = document.createElement('span'); sp.innerHTML = escH(n.nodeValue).replace(re, (m, e) => svg(K[e])).replace(anyE, ''); n.replaceWith(...sp.childNodes); });
+    document.querySelectorAll('h1,h2,.cday,.h3t,th,figcaption,#rolbar button,.rmode button,.rtag').forEach(el => { if(skip(el)) return;
+      el.childNodes.forEach(c => { if(c.nodeType === 3 && /[A-ZÁÉÍÓÚÑ]{3}/.test(c.nodeValue) && c.nodeValue === c.nodeValue.toUpperCase()) c.nodeValue = sc(c.nodeValue); }); });
+    document.querySelectorAll('td.kn, #ctl .cnames li').forEach(el => { const c = el.firstChild; if(c && c.nodeType === 3 && /[A-Z]{2}/.test(c.nodeValue) && c.nodeValue === c.nodeValue.toUpperCase()) c.nodeValue = tc(c.nodeValue); });
+    document.querySelectorAll('input[placeholder]').forEach(i => { const v = i.placeholder.replace(anyE, '').trim(); if(v !== i.placeholder) i.placeholder = v; });
+  } finally { busy = false; } };
+const go = () => { pase(document.body); new MutationObserver(ms => { if(busy) return; ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) pase(n); else if(n.nodeType === 3 && n.parentElement) pase(n.parentElement); })); }).observe(document.body, {childList:true, subtree:true}); };
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+})();
 </script>
 </body>
 </html>

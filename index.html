@@ -1531,7 +1531,7 @@ function mailHTML(r, enPDF){
   // Además del estilo, cada texto va dentro de <font color/face/size>: Outlook conserva esas etiquetas al pegar aunque quite los estilos.
   const fsz = px => px >= 20 ? 5 : px >= 17 ? 4 : px >= 14 ? 3 : px >= 12 ? 2 : 1;
   const MAIL11 = !C && !WEB; // Correo (Outlook): todo el texto en Calibri 11 pt, como el resto del correo
-  const T = (t, sz = fs, c = INK, w = 'normal', fam = 'Arial,sans-serif', extra = '') => { if(MAIL11) fam = 'Calibri,Arial,sans-serif'; let x = `<font color="${c}" face="${fam.split(',')[0].replace(/'/g, '')}" size="${MAIL11 ? 2 : fsz(sz)}"><span style="font-family:${fam};font-size:${MAIL11 ? '11pt' : sz + 'px'};font-weight:${w};color:${c};${extra}">${t}</span></font>`; return w === 'bold' ? `<b>${x}</b>` : x; };
+  const T = (t, sz = fs, c = INK, w = 'normal', fam = 'Arial,sans-serif', extra = '') => { if(!C && sz < fs) sz = fs; /* tamaño estándar: nada menor a 14 px en web y correo */ if(MAIL11) fam = 'Calibri,Arial,sans-serif'; let x = `<font color="${c}" face="${fam.split(',')[0].replace(/'/g, '')}" size="${MAIL11 ? 2 : fsz(sz)}"><span style="font-family:${fam};font-size:${MAIL11 ? '11pt' : sz + 'px'};font-weight:${w};color:${c};${extra}">${t}</span></font>`; return w === 'bold' ? `<b>${x}</b>` : x; };
   const W = (t, sz = 13, w = 'normal', extra = '') => T(t, sz, ON, w, 'Arial,sans-serif', extra); // texto sobre fondo verde
   const M = (t, sz = 22) => T(t, sz, INK, 'bold', "'Courier New',monospace");
   const h2 = t => `<tr data-h="1"><td style="padding:${C ? '9px 0 2px' : '16px 0 6px'}"><table cellpadding="0" cellspacing="0"><tr><td width="4" bgcolor="${G}" style="background:${G};width:4px">&nbsp;</td><td style="padding-left:8px">${T(t.toUpperCase(), C ? 12 : 14, G, 'bold', 'Arial,sans-serif', 'letter-spacing:.5px')}</td></tr></table></td></tr>`;
@@ -3326,7 +3326,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 574;
+const APP_V = 575;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

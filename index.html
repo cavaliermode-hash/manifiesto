@@ -799,6 +799,7 @@ main a:not([class]):hover,.foot a:hover{color:var(--acc)!important;text-decorati
 #ctl .cnames{padding:2px 10px 3px}
 
 #rep .ux{font-variant-numeric:tabular-nums}
+#rep .ux-sep{margin-top:28px;padding-top:20px;border-top:1px solid rgba(23,26,23,.10)}
 #rep .ux-card{background:#fff;border:1px solid rgba(23,26,23,.09);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 #rep .ux-lbl{font:500 14px/20px var(--body);color:#4D534D;margin:0 0 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #rep .ux-lbl span,#rep .ux-meta{font:400 13px/16px var(--body);color:#6F756F}
@@ -930,7 +931,7 @@ h2,.cday{font-weight:600!important}
 <section class="wrap ctl" id="rep" hidden>
   <h2 class="ct">Reporte de telemarketing y presupuesto</h2>
   <p class="cs">Datos del Excel de telemarketing (todas las filas: invitados, staff y lugares de relleno del bloqueo). Toca un estatus para filtrar la tabla por nombre.</p>
-  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button><button type="button" data-rv="tab" aria-pressed="false">📊 TABLERO</button></div>
+  <div class="rmode" role="group" aria-label="Vista"><button type="button" data-rv="nom" aria-pressed="true">NOMBRES</button><button type="button" data-rv="vuelo" aria-pressed="false">VUELOS</button><button type="button" data-rv="terrestre" aria-pressed="false">TERRESTRES</button><button type="button" data-rv="local" aria-pressed="false">LOCALES</button><button type="button" data-rv="cuenta" aria-pressed="false">POR SU CUENTA</button><button type="button" data-rv="tot" aria-pressed="false">TOTALES</button></div>
   <div id="rout"></div>
   <p id="rmsg" class="kmsg" role="status"></p>
 </section>
@@ -3087,7 +3088,7 @@ function pastelSVG(D){ // gráfica de pastel por estatus (SVG): porcentaje y per
   return `<figure class="rpie"><figcaption>Distribución por estatus · <b>${T} personas</b></figcaption><svg viewBox="0 0 300 300" role="img" aria-label="Gráfica de pastel: distribución por estatus de ${T} personas">${sl}${tx}</svg></figure>`;
 }
 /* ---------- Tablero ejecutivo del Reporte (resumen visual para el cliente) ---------- */
-function tableroHTML(F){
+function tableroHTML(F, sinNota){
   const dec = x => /CANCEL/i.test(x.st || ''), A = F.filter(x => !dec(x)), D = F.filter(dec), n = F.length;
   const catDe = x => x.cat || (/EMITIDO/i.test(x.st) ? 'vuelo' : /TERRESTRE/i.test(x.st) ? 'terrestre' : 'local');
   const tot = sumR(F), conV = A.filter(x => x.total > 0), pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
@@ -3132,7 +3133,7 @@ function tableroHTML(F){
       <section class="ux-card"><p class="ux-lbl">Traslados coordinados</p><b>${nTras}</b><small>Con traslado coordinado por la agencia</small></section>
       <section class="ux-card"><p class="ux-lbl">Declinaron</p><b style="color:#B42318">${D.length}</b><small>${pct(D.length, n)}% de la lista · fuera de promedios</small></section>
     </div>
-    ${repNotaHTML()}
+    ${sinNota ? '' : repNotaHTML()}
   </div>`;
 }
 function repRender(){
@@ -3143,13 +3144,13 @@ function repRender(){
   const stRow = ([lab, bg, fg]) => { const c = F.filter(x => stKey(x.st) === stKey(lab)).length; return `<tr data-rst="${esc(lab)}" class="${RV.st === lab ? 'on' : ''}"><td style="background:${bg};color:${fg}">${esc(lab)}</td><td class="n" style="background:${bg};color:${fg}">${c}</td><td class="p" style="background:${bg};color:${fg}">${n ? (c * 100 / n).toFixed(1) : 0}%</td></tr>`; };
   const otros = F.filter(x => !REP_ST.some(([l]) => stKey(l) === stKey(x.st)));
   let h = RV.v !== 'tot' ? '' : `<h3 class="rh">Estatus de telemarketing</h3><div class="rstw"><table class="rstat"><tbody>${REP_ST.map(stRow).join('')}${otros.length ? `<tr><td>Otro / sin estatus</td><td class="n">${otros.length}</td><td class="p">${(otros.length * 100 / n).toFixed(1)}%</td></tr>` : ''}<tr class="tt"><td>TOTAL DE INVITADOS</td><td class="n">${n}</td><td class="p">100%</td></tr></tbody></table></div>`;
-  if(RV.v === 'tab'){ el.innerHTML = tableroHTML(F); return; }
+  if(RV.v === 'tab') RV.v = 'tot';
   if(RV.v === 'tot'){
+    h = tableroHTML(F, true) + h.replace('<h3 class="rh">Estatus de telemarketing</h3>', '<h3 class="rh ux-sep">Estatus de telemarketing</h3>');
     const G = ['Invitados', 'Staff', 'Relleno (bloqueo)'].map(g => [g, F.filter(x => grupoRol(x) === g)]).filter(([, L]) => L.length);
     const ep = F.filter(x => /OK/.test(x.ep)).length, inv = F.filter(x => grupoRol(x) === 'Invitados');
     const tabla = (tit, rows) => `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp.</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${mxn(t.tarifa)}</td><td class="hm">${mxn(t.iva)}</td><td class="hm">${mxn(t.otros)}</td><td>${mxn(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${n}</td><td class="hm">${mxn(tot.tarifa)}</td><td class="hm">${mxn(tot.iva)}</td><td class="hm">${mxn(tot.otros)}</td><td>${mxn(tot.total)}</td><td>${F.filter(x => x.total > 0).length ? mxn(tot.total / F.filter(x => x.total > 0).length) : '—'}</td></tr></tfoot></table></div>`;
     h += tabla('Por estatus', REP_ST.map(([l]) => [l, F.filter(x => stKey(x.st) === stKey(l))]).filter(([, L]) => L.length));
-    h += `<h3 class="rh">Presupuesto aéreo · totales</h3><div class="rkpi"><div><b>${mxn(tot.tarifa)}</b><span>Tarifa</span></div><div><b>${mxn(tot.iva)}</b><span>IVA</span></div><div><b>${mxn(tot.otros)}</b><span>Otros impuestos</span></div><div><b>${mxn(tot.total)}</b><span>Total</span></div></div>`;
     if(REP.totXls && Math.abs(REP.totXls.total - tot.total) > 0.5) h += `<p class="cs">⚠️ El total del Excel (${mxn(REP.totXls.total)}) no coincide con la suma por nombre (${mxn(tot.total)}).</p>`;
     h += repNotaHTML() + `<div class="ctools"><button type="button" class="rdl">⬇️ Descargar reporte en Excel</button></div>`;
   } else {

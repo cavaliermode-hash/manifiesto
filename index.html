@@ -954,6 +954,11 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 .koev .kobye{margin:14px 0 0;color:#4D534D}
 @media (max-width:760px){#kosel .kob dl,.koev .kob dl{grid-template-columns:1fr;gap:0}#kosel .kob dd,.koev .kob dd{margin-bottom:6px}}
 .koev{margin:10px 0 18px}.koevt{font:600 13px var(--body);color:var(--green);text-transform:uppercase!important;letter-spacing:.06em!important;margin:0}.koev .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#kosel .koagn{margin-top:24px}
+#kosel .koagn .ag-btns .ag-pdf{border:0!important;background:#fff!important;color:#126B30!important;font:600 14px/1.2 inherit;padding:11px 14px;border-radius:8px;cursor:pointer}
+#kosel .koagd2{padding:16px 18px 4px}
+#kosel .kosub{margin:0;padding:0 18px 14px;font-size:13px;color:#6F756F}
+#kosel .koinfo{margin-top:16px}#kosel .kofaq{margin-top:20px}#kosel .kofoot{margin-top:18px}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3438,7 +3443,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 584;
+const APP_V = 585;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3646,7 +3651,25 @@ const elegir = () => { w.innerHTML = hero('Kick Off 2027', 'Tu viaje <span>despe
   + `<div class="evs">${EVK.map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc();
   w.querySelectorAll('.ev').forEach(b => { const st = on => w.querySelectorAll('.kostep').forEach((s, i) => s.classList.toggle('on', i < (on ? 2 : 1)));
     b.addEventListener('mouseenter', () => st(1)); b.addEventListener('mouseleave', () => st(0)); b.addEventListener('focus', () => st(1)); b.addEventListener('blur', () => st(0)); }); };
-const agHTML = e => e.ag ? `<section class="koag fade" style="animation-delay:.55s"><div class="koagh"><h3>Programa del evento</h3><span>Agenda sujeta a cambios</span></div>${e.sede ? `<p class="kosede">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}<span><b>Sede: ${e.sede}</b><br>${e.dir}${e.clima ? ` · Clima ${e.clima}` : ''}</span></p>` : ''}<div class="koagd">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div></section>` : '';
+const agHTML = e => { if(!e.ag) return '';
+  const x = KOX[e.k], dcs = e.ag.map(d => d[2]).filter(Boolean);
+  const img = e.k === 'agentes' ? 'agenda-ko-agentes.png' : 'agenda-ko-promotores.png';
+  const faq = [['No encuentro mi nombre, ¿qué hago?', 'Escribe tu <b>nombre completo: todos tus nombres y tus dos apellidos</b>. Los acentos y el orden no importan. Revisa también que estés en el evento correcto (KO Promotores o KO Agentes). Si aun así no apareces o algún dato está mal, contacta a la <b>agencia de viajes</b>.'],
+    ['¿Qué pasa si llego antes o me voy después de las fechas del evento?', `MetLife cubre únicamente <b>las noches de hotel dentro de las fechas del evento (check-in ${x.ci.toLowerCase()} · check-out ${x.co.toLowerCase()})</b>. Las noches adicionales <b>corren por tu cuenta</b>.`],
+    ['¿Cuándo recibo mi clave de reserva?', 'Tu itinerario de vuelo es una <b>propuesta</b> hasta que se emita tu boleto. Al confirmarse la emisión te compartiremos tu <b>clave de reserva</b>, y también aparecerá aquí al consultar tu nombre.'],
+    ['¿Cuándo y cómo hago el check-in de mis vuelos?', 'Puedes hacerlo desde <b>24 horas antes</b> de tu vuelo en la app o en la página de la aerolínea, con tu <b>clave de reserva de 6 letras</b>. Si no es posible hacerlo en línea, preséntate en el mostrador de la aerolínea <b>2 horas antes</b> de tu vuelo.'],
+    ['¿Dónde y a qué hora es el registro?', `${x.reg}, en el <b>${e.sede}</b> (${e.dir}). Revisa el programa del evento para el resto de las actividades.`],
+    ['Tengo traslado terrestre, ¿cuál es mi punto de salida?', 'El <b>punto de salida y el horario</b> de tu traslado terrestre se te proporcionarán <b>más adelante, al cierre del registro</b>.']];
+  return `<section class="agenda koagn fade" style="animation-delay:.55s"><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" target="_blank" rel="noopener">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
+    <div class="koagd koagd2">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="kosub">Agenda sujeta a cambios.</p></section>
+  <section class="info koinfo" hidden><h2>Información general</h2><div class="info-grid">
+    <div class="icard"><span class="ii" aria-hidden="true">📍</span><div><p class="ik">Sede y hotel</p><p class="iv">${e.sede} · ${e.dir}</p></div></div>
+    <div class="icard"><span class="ii" aria-hidden="true">🏨</span><div><p class="ik">Hospedaje foráneos</p><p class="iv">Check-in ${x.ci.toLowerCase()} · Check-out ${x.co.toLowerCase()} · ${x.noches} ${x.noches === 1 ? 'noche' : 'noches'}. Locales: no aplica hospedaje.</p></div></div>
+    ${e.clima ? `<div class="icard"><span class="ii" aria-hidden="true">🌦️</span><div><p class="ik">Clima</p><p class="iv">${e.clima}</p></div></div>` : ''}
+    <div class="icard dress"><span class="ii" aria-hidden="true">🧳</span><div><p class="ik">Código de vestimenta</p><p class="iv">${dcs.length ? e.ag.filter(d => d[2]).map(([dia, , dc]) => `<b>${dia}:</b> ${dc.replace(/^Dress code:\s*/i, '')}`).join('<br>') : 'Se compartirá más adelante.'}</p></div></div>
+  </div></section>
+  <section class="faq kofaq"><h2>Preguntas frecuentes</h2>${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</section>
+  <p class="foot kofoot">Sitio informativo operado por la agencia de viajes que coordina el evento ${e.n} 2027 para que sus invitados consulten su itinerario. No es un sitio oficial de MetLife ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a></p>`; };
 /* Datos de cada KO para el itinerario del invitado */
 const KOX = {promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de enero', co:'Miércoles 20 de enero', noches:2, reg:'Lunes 18 de enero, de 10:00 a 13:00 h'},
              agentes:{ini:'2027-01-20', fin:'2027-01-21', ci:'Miércoles 20 de enero', co:'Jueves 21 de enero', noches:1, reg:'Miércoles 20 de enero, a partir de las 11:00 h'}};
@@ -3688,7 +3711,7 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   const evs = r.ev || [];
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
   out.innerHTML = koItin(r, e); out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
-if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
+if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1); h ? evento(h) : elegir(); }
 /* ---------- .com: todo lo del evento es KO (Staff, invitaciones, confirmaciones y WhatsApp) ---------- */

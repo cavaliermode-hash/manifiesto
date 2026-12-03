@@ -928,6 +928,22 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .koagd li:last-child{border-bottom:0}
 #kosel .koagd li b{font-weight:600;font-variant-numeric:tabular-nums;color:#181B18}
 @media (max-width:760px){#kosel .koagd{grid-template-columns:1fr}#kosel .koag{padding:18px}#kosel .koagd li{grid-template-columns:104px 1fr;font-size:14px}}
+#kosel .kosrch{display:flex;gap:8px;margin-top:14px}
+#kosel .kosrch input{flex:1;min-width:0;height:48px;padding:0 14px;border:1px solid rgba(23,26,23,.18);border-radius:12px;font:400 16px var(--body);background:#fff}
+#kosel .kosrch input:focus{outline:2px solid var(--green);outline-offset:1px}
+#kosel .kosrch button,#kosel .kolink{all:unset;cursor:pointer;height:48px;padding:0 20px;border-radius:12px;background:var(--green);color:#fff;font:600 15px var(--body);display:inline-flex;align-items:center}
+#kosel .kolink{height:auto;padding:6px 12px;margin-left:6px;font-size:14px}
+#kosel .komsg{margin:14px 0 0;color:#4D534D}
+#kosel .koit{margin-top:18px;border-top:1px solid rgba(23,26,23,.10);padding-top:18px}
+#kosel .kohola{font-size:17px;margin:0 0 4px}#kosel .kointro{margin:0 0 14px;color:#4D534D}
+#kosel .kob{border:1px solid rgba(23,26,23,.10);border-left:4px solid var(--green);border-radius:12px;padding:12px 16px;margin:0 0 10px}
+#kosel .kobt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 15px var(--body);color:var(--green-dark,#0C4F23)}
+#kosel .kob dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0;font-size:14.5px}
+#kosel .kob dt{color:#6F756F}#kosel .kob dd{margin:0;color:#181B18}#kosel .kob small{color:#6F756F}
+#kosel .konota{display:flex;gap:8px;align-items:flex-start;background:#F1F3F0;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:14px;color:#4D534D}
+#kosel .konota .ic{color:var(--green);width:18px;height:18px;margin-top:1px}
+#kosel .kobye{margin:14px 0 0;color:#4D534D}
+@media (max-width:760px){#kosel .kob dl{grid-template-columns:1fr;gap:0}#kosel .kob dd{margin-bottom:6px}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3620,9 +3636,48 @@ const elegir = () => { w.innerHTML = hero('Kick Off 2027', 'Tu viaje <span>despe
   + `<div class="evs">${EVK.map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc();
   w.querySelectorAll('.ev').forEach(b => { const st = on => w.querySelectorAll('.kostep').forEach((s, i) => s.classList.toggle('on', i < (on ? 2 : 1)));
     b.addEventListener('mouseenter', () => st(1)); b.addEventListener('mouseleave', () => st(0)); b.addEventListener('focus', () => st(1)); b.addEventListener('blur', () => st(0)); }); };
+const agHTML = e => e.ag ? `<section class="koag fade" style="animation-delay:.55s"><div class="koagh"><h3>Programa del evento</h3><span>Agenda sujeta a cambios</span></div>${e.sede ? `<p class="kosede">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}<span><b>Sede: ${e.sede}</b><br>${e.dir}${e.clima ? ` · Clima ${e.clima}` : ''}</span></p>` : ''}<div class="koagd">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div></section>` : '';
+/* Datos de cada KO para el itinerario del invitado */
+const KOX = {promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de enero', co:'Miércoles 20 de enero', noches:2, reg:'Lunes 18 de enero, de 10:00 a 13:00 h'},
+             agentes:{ini:'2027-01-20', fin:'2027-01-21', ci:'Miércoles 20 de enero', co:'Jueves 21 de enero', noches:1, reg:'Miércoles 20 de enero, a partir de las 11:00 h'}};
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
-  w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span><h3>Itinerarios disponibles próximamente</h3><p>Estamos preparando los itinerarios de este evento. En cuanto estén listos podrás consultar aquí tus vuelos, traslados y hospedaje con tu nombre.</p></div>`
-  + (e.ag ? `<section class="koag fade" style="animation-delay:.55s"><div class="koagh"><h3>Programa del evento</h3><span>Agenda sujeta a cambios</span></div>${e.sede ? `<p class="kosede">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}<span><b>Sede: ${e.sede}</b><br>${e.dir}${e.clima ? ` · Clima ${e.clima}` : ''}</span></p>` : ''}<div class="koagd">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div></section>` : inc()); };
+  w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span>
+    <h3>Consulta tu itinerario</h3><p>Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
+    <form class="kosrch" data-kev="${e.k}" autocomplete="off"><input type="search" name="q" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button type="submit">Buscar</button></form><div class="kores" aria-live="polite"></div></div>` + agHTML(e); };
+const esc2 = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fK = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); const t = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getUTCDay()] + ' ' + (+m[3]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m[2] - 1]; return t.charAt(0).toUpperCase() + t.slice(1); };
+const ciudad = k => { try{ const t = String(AERO_N[k] || k); const i = t.indexOf(', ('); return i < 0 ? t : t.slice(0, i); }catch(x){ return k; } };
+const koItin = (r, e) => { const x = KOX[e.k], tit = t => String(t || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).replace(/ (De|Del|La|Las|Los|Y) /g, m => m.toLowerCase());
+  const B = (ic, t, rows, extra) => `<div class="kob"><p class="kobt">${SV(ic)}${t}</p><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>${extra || ''}</div>`;
+  const IC = {plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>', bus:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+    cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>', park:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>', info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'};
+  let h = `<div class="koit"><p class="kohola">Estimado(a) <b>${esc2(tit(r.n))}</b></p><p class="kointro">Nos complace compartirle los detalles de su itinerario y asistencia a <b>${e.n} 2027</b>, ${e.d.charAt(0).toLowerCase() + e.d.slice(1)}, con sede en el <b>${e.sede}</b>.</p>`;
+  const legs = [['Vuelo de ida', [r.c1, r.ida].filter(Boolean)], ['Vuelo de regreso', [r.reg, r.c2].filter(Boolean)]];
+  if(legs.some(([, L]) => L.length)){
+    legs.forEach(([t, L]) => L.forEach(l => { h += B(IC.plane, t, [['Fecha', fK(l.f)], ['Vuelo', esc2(l.v)], ['Salida', `${l.s} h · ${esc2(ciudad(l.o))}`], ['Llegada', `${l.l} h · ${esc2(ciudad(l.d))}`]]); }));
+    if(!r.k || !r.k.length) h += `<p class="konota">${SV(IC.info)}<span>Itinerario de vuelo propuesto. Su clave de reserva se le compartirá al confirmar la emisión de su boleto.</span></p>`;
+  }
+  if(r.loc){
+    h += B(IC.cal, 'Registro', [['Fecha y hora', x.reg], ['Lugar', `${e.sede}<br><small>${e.dir}</small>`]]);
+    h += B(IC.park, 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '<b>Los días del evento</b>' : 'No aplica'], ['Hospedaje', 'No aplica (participante local)']]);
+  } else {
+    if(r.tc != null) h += B(IC.bus, 'Traslado terrestre', [['Punto de salida', 'Se le proporcionará más adelante, al cierre del registro.'], ['Destino', e.sede]]);
+    if(r.pe || r.vu || r.tc != null) h += B(IC.bed, 'Hospedaje', [['Hotel', `<b>${e.sede}</b><br><small>${e.dir}</small>`], ['Check-in', x.ci], ['Check-out', x.co], ['Noches', String(x.noches)]], r.hs ? `<p class="konota">${SV(IC.info)}<span>${esc2(r.hs)}</span></p>` : '');
+  }
+  (r.notas || []).filter(n => n.k === 'ko').forEach(n => { h += `<p class="konota">${SV(IC.info)}<span>${esc2(n.t)}</span></p>`; });
+  h += `<p class="kobye">Quedamos a sus órdenes para cualquier duda sobre su itinerario. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.</p></div>`;
+  return h; };
+w.addEventListener('submit', async ev => { const f = ev.target.closest('.kosrch'); if(!f) return; ev.preventDefault();
+  const e = EVK.find(x => x.k === f.dataset.kev), out = w.querySelector('.kores'), q = f.q.value.trim(); if(!e || !q) return;
+  out.innerHTML = '<p class="komsg">Buscando…</p>';
+  for(let i = 0; i < 40 && !(PACK && PACK.pub); i++) await new Promise(r => setTimeout(r, 150));
+  let r = null; try{ r = await pubFind(q); }catch(x){}
+  if(!r){ out.innerHTML = '<p class="komsg">No encontramos ese nombre. Escriba su <b>nombre completo</b> (nombre y apellidos) tal como aparece en su invitación.</p>'; return; }
+  if(/CANCEL/i.test(r.st || '')){ out.innerHTML = '<p class="komsg">Lamentamos no pueda acompañarnos en esta ocasión, seguimos en contacto para futuros eventos.</p>'; return; }
+  const evs = r.ev || [];
+  if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
+  out.innerHTML = koItin(r, e); out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 w.addEventListener('click', ev => { const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 document.body.classList.add('kosel');

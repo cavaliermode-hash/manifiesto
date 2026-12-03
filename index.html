@@ -954,6 +954,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 .koev .kobye{margin:14px 0 0;color:#4D534D}
 @media (max-width:760px){#kosel .kob dl,.koev .kob dl{grid-template-columns:1fr;gap:0}#kosel .kob dd,.koev .kob dd{margin-bottom:6px}}
 .koev{margin:10px 0 18px}.koevt{font:600 13px var(--body);color:var(--green);text-transform:uppercase!important;letter-spacing:.06em!important;margin:0}.koev .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#kosel .kopx{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#kosel .kopx .prow{border-top:0;padding:14px 16px}#kosel .kovolver{margin:14px 0 4px}
 #kosel .koagn{margin-top:24px}#kosel .koagn[hidden]{display:none!important}
 #kosel .koagn .ag-btns .ag-pdf{border:0!important;background:#fff!important;color:#126B30!important;font:600 14px/1.2 inherit;padding:11px 14px;border-radius:8px;cursor:pointer}
 #kosel .koagd2{padding:16px 18px 4px}
@@ -3444,7 +3445,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 587;
+const APP_V = 588;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3712,7 +3713,12 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   if(/CANCEL/i.test(r.st || '')){ out.innerHTML = '<p class="komsg">Lamentamos no pueda acompañarnos en esta ocasión, seguimos en contacto para futuros eventos.</p>'; return; }
   const evs = r.ev || [];
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
-  out.innerHTML = koItin(r, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  KOR = r; out.innerHTML = `<div class="kopx"><button type="button" class="prow" data-kop="${e.k}" aria-label="Ver la reserva de ${esc2(r.n)}"><span class="prow-t"><span class="prow-n">${esc2(tcase(r.n))}</span></span><span class="prow-b">Ver mi reserva <span aria-hidden="true">›</span></span></button></div>`; });
+let KOR = null;
+if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koagn');
+  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koagn'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
+  out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); } });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1); h ? evento(h) : elegir(); }

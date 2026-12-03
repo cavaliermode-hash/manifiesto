@@ -954,7 +954,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 .koev .kobye{margin:14px 0 0;color:#4D534D}
 @media (max-width:760px){#kosel .kob dl,.koev .kob dl{grid-template-columns:1fr;gap:0}#kosel .kob dd,.koev .kob dd{margin-bottom:6px}}
 .koev{margin:10px 0 18px}.koevt{font:600 13px var(--body);color:var(--green);text-transform:uppercase!important;letter-spacing:.06em!important;margin:0}.koev .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#kosel .koagn{margin-top:24px}
+#kosel .koagn{margin-top:24px}#kosel .koagn[hidden]{display:none!important}
 #kosel .koagn .ag-btns .ag-pdf{border:0!important;background:#fff!important;color:#126B30!important;font:600 14px/1.2 inherit;padding:11px 14px;border-radius:8px;cursor:pointer}
 #kosel .koagd2{padding:16px 18px 4px}
 #kosel .kosub{margin:0;padding:0 18px 14px;font-size:13px;color:#6F756F}
@@ -3444,7 +3444,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 586;
+const APP_V = 587;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3661,7 +3661,7 @@ const agHTML = e => { if(!e.ag) return '';
     ['¿Cuándo y cómo hago el check-in de mis vuelos?', 'Puedes hacerlo desde <b>24 horas antes</b> de tu vuelo en la app o en la página de la aerolínea, con tu <b>clave de reserva de 6 letras</b>. Si no es posible hacerlo en línea, preséntate en el mostrador de la aerolínea <b>2 horas antes</b> de tu vuelo.'],
     ['¿Dónde y a qué hora es el registro?', `${x.reg}, en el <b>${e.sede}</b> (${e.dir}). Revisa el programa del evento para el resto de las actividades.`],
     ['Tengo traslado terrestre, ¿cuál es mi punto de salida?', 'El <b>punto de salida y el horario</b> de tu traslado terrestre se te proporcionarán <b>más adelante, al cierre del registro</b>.']];
-  return `<section class="agenda koagn fade" style="animation-delay:.55s"><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" data-agv="ko" data-alt="Agenda de ${e.n} 2027">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
+  return `<section class="agenda koagn fade" style="animation-delay:.55s" hidden><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" data-agv="ko" data-alt="Agenda de ${e.n} 2027">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
     <div class="koagd koagd2">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="kosub">Agenda sujeta a cambios.</p></section>
   <section class="info koinfo" hidden><h2>Información general</h2><div class="info-grid">
     <div class="icard"><span class="ii" aria-hidden="true">📍</span><div><p class="ik">Sede y hotel</p><p class="iv">${e.sede} · ${e.dir}</p></div></div>
@@ -3704,6 +3704,7 @@ const koItin = (r, e) => { const x = KOX[e.k], tit = t => String(t || '').toLowe
   return h; };
 if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('.kosrch'); if(!f) return; ev.preventDefault();
   const e = EVK.find(x => x.k === f.dataset.kev), out = w.querySelector('.kores'), q = f.q.value.trim(); if(!e || !q) return;
+  const agS = w.querySelector('.koagn'), agI = w.querySelector('.koinfo'); if(agS) agS.hidden = true; if(agI) agI.hidden = true;
   out.innerHTML = '<p class="komsg">Buscando…</p>';
   for(let i = 0; i < 40 && !(PACK && PACK.pub); i++) await new Promise(r => setTimeout(r, 150));
   let r = null; try{ r = await pubFind(q); }catch(x){}
@@ -3711,7 +3712,7 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   if(/CANCEL/i.test(r.st || '')){ out.innerHTML = '<p class="komsg">Lamentamos no pueda acompañarnos en esta ocasión, seguimos en contacto para futuros eventos.</p>'; return; }
   const evs = r.ev || [];
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
-  out.innerHTML = koItin(r, e); out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  out.innerHTML = koItin(r, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1); h ? evento(h) : elegir(); }

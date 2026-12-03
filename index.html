@@ -3445,7 +3445,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 589;
+const APP_V = 590;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3711,6 +3711,7 @@ const koItin = (r, e) => { const x = KOX[e.k], tit = t => String(t || '').toLowe
   return h; };
 if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('.kosrch'); if(!f) return; ev.preventDefault();
   const e = EVK.find(x => x.k === f.dataset.kev), out = w.querySelector('.kores'), q = f.q.value.trim(); if(!e || !q) return;
+  const ent = KOENT; KOENT = false;
   const agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'); if(agS) agS.hidden = true; if(agI) agI.hidden = true;
   out.innerHTML = '<p class="komsg">Buscando…</p>';
   for(let i = 0; i < 40 && !(PACK && PACK.pub); i++) await new Promise(r => setTimeout(r, 150));
@@ -3719,7 +3720,9 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   if(/CANCEL/i.test(r.st || '')){ out.innerHTML = '<p class="komsg">Lamentamos no pueda acompañarnos en esta ocasión, seguimos en contacto para futuros eventos.</p>'; return; }
   const evs = r.ev || [];
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
-  KOR = r; out.innerHTML = `<div class="kopx"><button type="button" class="prow" data-kop="${e.k}" aria-label="Ver la reserva de ${esc2(r.n)}"><span class="prow-t"><span class="prow-n">${esc2(tcase(r.n))}</span></span><span class="prow-b">Ver mi reserva <span aria-hidden="true">›</span></span></button></div>`; });
+  KOR = r; out.innerHTML = `<div class="kopx"><button type="button" class="prow" data-kop="${e.k}" aria-label="Ver la reserva de ${esc2(r.n)}"><span class="prow-t"><span class="prow-n">${esc2(tcase(r.n))}</span></span><span class="prow-b">Ver mi reserva <span aria-hidden="true">›</span></span></button></div>`; if(ent){ const kb = out.querySelector('[data-kop]'); if(kb) kb.click(); } });
+let KOENT = false;
+if(SEL) w.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.closest('.kosrch input')) KOENT = true; });
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
   out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });

@@ -916,6 +916,16 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
   #kosel .evs{grid-template-columns:1fr;margin:-56px 10px 0}#kosel .prox{margin:-56px 10px 0}
   #kosel .inc{grid-template-columns:1fr 1fr}
 }
+#kosel .koag{margin-top:24px;background:#fff;border:1px solid rgba(23,26,23,.10);border-radius:18px;padding:22px 24px}
+#kosel .koagh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+#kosel .koagh h3{font:600 26px/1.1 var(--display);margin:0}#kosel .koagh span{font-size:13px;color:#6F756F}
+#kosel .koagd{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#kosel .koagd h4{font:600 15px var(--body);color:var(--green);margin:0 0 8px;padding-bottom:8px;border-bottom:2px solid #E8F1EB}
+#kosel .koagd ul{list-style:none;margin:0;padding:0}
+#kosel .koagd li{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid rgba(23,26,23,.07);font-size:14.5px}
+#kosel .koagd li:last-child{border-bottom:0}
+#kosel .koagd li b{font-weight:600;font-variant-numeric:tabular-nums;color:#181B18}
+@media (max-width:760px){#kosel .koagd{grid-template-columns:1fr}#kosel .koag{padding:18px}#kosel .koagd li{grid-template-columns:104px 1fr;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3400,7 +3410,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 580;
+const APP_V = 581;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3586,7 +3596,9 @@ document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : g
 const ES_COM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
 if(!ES_COM || STAFF || REPORTE) return;
 const EVK = [
-  {k:'promotores', n:'KO Promotores', d:'Lunes 18 y martes 19 de enero de 2027', c:'#126B30'},
+  {k:'promotores', n:'KO Promotores', d:'Lunes 18 y martes 19 de enero de 2027', c:'#126B30', ag:[
+    ['Lunes 18 de enero', [['10:00 – 13:00','Llegadas y registro'],['12:30 – 13:30','Comida'],['13:30 – 15:30','Sesión plenaria'],['15:30 – 18:00','Breakouts por LoB'],['18:00 – 19:00','Tiempo libre'],['19:00 – 21:00','Cena por línea de negocio']]],
+    ['Martes 19 de enero', [['07:00 – 09:00','Desayuno en el hotel'],['09:00 – 10:00','Sesión plenaria'],['10:00 – 13:00','Foto grupal por LoB · Breakouts por LoB'],['13:00 – 14:00','Comida'],['14:00 – 16:00','Breakouts por LoB'],['16:15 – 18:30','Sesión plenaria'],['18:30 – 19:30','Tiempo libre'],['19:30 – 23:00','Cena Hall de la Fama']]]]},
   {k:'agentes', n:'KO Agentes', d:'Miércoles 20 y jueves 21 de enero de 2027', c:'#1F4E8C'}];
 const SV = p => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const C = SV('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>');
@@ -3605,7 +3617,8 @@ const elegir = () => { w.innerHTML = hero('Kick Off 2027', 'Tu viaje <span>despe
   w.querySelectorAll('.ev').forEach(b => { const st = on => w.querySelectorAll('.kostep').forEach((s, i) => s.classList.toggle('on', i < (on ? 2 : 1)));
     b.addEventListener('mouseenter', () => st(1)); b.addEventListener('mouseleave', () => st(0)); b.addEventListener('focus', () => st(1)); b.addEventListener('blur', () => st(0)); }); };
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
-  w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span><h3>Itinerarios disponibles próximamente</h3><p>Estamos preparando los itinerarios de este evento. En cuanto estén listos podrás consultar aquí tus vuelos, traslados y hospedaje con tu nombre.</p></div>` + inc(); };
+  w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span><h3>Itinerarios disponibles próximamente</h3><p>Estamos preparando los itinerarios de este evento. En cuanto estén listos podrás consultar aquí tus vuelos, traslados y hospedaje con tu nombre.</p></div>`
+  + (e.ag ? `<section class="koag fade" style="animation-delay:.55s"><div class="koagh"><h3>Programa del evento</h3><span>Agenda sujeta a cambios</span></div><div class="koagd">${e.ag.map(([dia, L]) => `<div><h4>${dia}</h4><ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div></section>` : inc()); };
 w.addEventListener('click', ev => { const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 document.body.classList.add('kosel');

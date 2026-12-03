@@ -937,7 +937,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .kolink{height:auto;padding:6px 12px;margin-left:6px;font-size:14px}
 #kosel .komsg{margin:14px 0 0;color:#4D534D}
 #kosel .koit{margin-top:18px;border-top:1px solid rgba(23,26,23,.10);padding-top:18px}
-#kosel .kohola{font-size:17px;margin:0 0 4px}#kosel .kointro{margin:0 0 14px;color:#4D534D}
+#kosel .kohola{font-size:18px;line-height:1.4;margin:6px 0 12px!important}#kosel .kointro{margin:0 0 22px!important;color:#4D534D;line-height:1.7;max-width:860px}
 #kosel .kob{border:1px solid rgba(23,26,23,.10);border-left:4px solid var(--green);border-radius:12px;padding:12px 16px;margin:0 0 10px}
 #kosel .kobt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 15px var(--body);color:var(--green-dark,#0C4F23)}
 #kosel .kob dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0;font-size:14.5px}
@@ -946,7 +946,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .konota .ic{color:var(--green);width:18px;height:18px;margin-top:1px}
 #kosel .kobye{margin:14px 0 0;color:#4D534D}
 .koev .koit{margin-top:18px;border-top:1px solid rgba(23,26,23,.10);padding-top:18px}
-.koev .kohola{font-size:17px;margin:0 0 4px}.koev .kointro{margin:0 0 14px;color:#4D534D}
+.koev .kohola{font-size:18px;line-height:1.4;margin:6px 0 12px!important}.koev .kointro{margin:0 0 22px!important;color:#4D534D;line-height:1.7;max-width:860px}
 .koev .kob{border:1px solid rgba(23,26,23,.10);border-left:4px solid var(--green);border-radius:12px;padding:12px 16px;margin:0 0 10px}
 .koev .kobt{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:600 15px var(--body);color:var(--green-dark,#0C4F23)}
 .koev .kob dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0;font-size:14.5px}
@@ -3447,7 +3447,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 591;
+const APP_V = 592;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

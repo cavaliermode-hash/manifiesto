@@ -929,6 +929,8 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .koagd li b{font-weight:600;font-variant-numeric:tabular-nums;color:#181B18}
 @media (max-width:760px){#kosel .koagd{grid-template-columns:1fr}#kosel .koag{padding:18px}#kosel .koagd li{grid-template-columns:104px 1fr;font-size:14px}}
 #kosel .kosrch{display:flex;gap:8px;margin-top:14px}
+#kosel .koin{position:relative;flex:1;min-width:0;display:flex}#kosel .koin input{padding-right:46px}#kosel .koin input::-webkit-search-cancel-button{display:none}
+#kosel .kosrch .kox{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#ECEDEA;color:#181B18;font:600 18px/32px var(--body);justify-content:center}#kosel .kosrch .kox[hidden]{display:none}
 #kosel .kosrch input{flex:1;min-width:0;height:48px;padding:0 14px;border:1px solid rgba(23,26,23,.18);border-radius:12px;font:400 16px var(--body);background:#fff}
 #kosel .kosrch input:focus{outline:2px solid var(--green);outline-offset:1px}
 #kosel .kosrch button,#kosel .kolink{all:unset;cursor:pointer;height:48px;padding:0 20px;border-radius:12px;background:var(--green);color:#fff;font:600 15px var(--body);display:inline-flex;align-items:center}
@@ -3445,7 +3447,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 590;
+const APP_V = 591;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3684,7 +3686,7 @@ const KOX = {promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de ene
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
   w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span>
     <h3>Consulta tu itinerario</h3><p>Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
-    <form class="kosrch" data-kev="${e.k}" autocomplete="off"><input type="search" name="q" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button type="submit">Buscar</button></form><div class="kores" aria-live="polite"></div></div>` + agHTML(e); };
+    <form class="kosrch" data-kev="${e.k}" autocomplete="off"><span class="koin"><input type="search" name="q" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button type="button" class="kox" aria-label="Borrar" hidden>×</button></span><button type="submit">Buscar</button></form><div class="kores" aria-live="polite"></div></div>` + agHTML(e); };
 const esc2 = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fK = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); const t = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getUTCDay()] + ' ' + (+m[3]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m[2] - 1]; return t.charAt(0).toUpperCase() + t.slice(1); };
 const ciudad = k => { try{ const t = String(AERO_N[k] || k); const i = t.indexOf(', ('); return i < 0 ? t : t.slice(0, i); }catch(x){ return k; } };
@@ -3722,12 +3724,18 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
   KOR = r; out.innerHTML = `<div class="kopx"><button type="button" class="prow" data-kop="${e.k}" aria-label="Ver la reserva de ${esc2(r.n)}"><span class="prow-t"><span class="prow-n">${esc2(tcase(r.n))}</span></span><span class="prow-b">Ver mi reserva <span aria-hidden="true">›</span></span></button></div>`; if(ent){ const kb = out.querySelector('[data-kop]'); if(kb) kb.click(); } });
 let KOENT = false;
+let KOT = 0, KOQ = '';
+const koLive = async f => { const q = f.q.value.trim(), out = w.querySelector('.kores'); f.querySelector('.kox').hidden = !f.q.value; if(q.split(/\s+/).length < 2 || q === KOQ) return; KOQ = q;
+  if(!(PACK && PACK.pub)) return; let r = null; try{ r = await pubFind(q); }catch(x){} if(!r || f.q.value.trim() !== q || w.querySelector('.kovolver')) return; f.requestSubmit(); };
+if(SEL) w.addEventListener('input', ev => { const f = ev.target.closest('.kosrch'); if(!f) return; f.querySelector('.kox').hidden = !f.q.value; KOQ = KOQ && f.q.value.trim() === KOQ ? KOQ : ''; clearTimeout(KOT); KOT = setTimeout(() => koLive(f), 350); });
+if(SEL) w.addEventListener('click', ev => { const x = ev.target.closest('.kox'); if(!x) return; const f = x.closest('.kosrch'), out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo');
+  f.q.value = ''; x.hidden = true; KOQ = ''; KOR = null; out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; f.q.focus(); });
 if(SEL) w.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.closest('.kosrch input')) KOENT = true; });
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
   out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
-  out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); } });
+  out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); const kx = w.querySelector('.kox'); if(kx) kx.hidden = true; } KOQ = ''; });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });
 if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1); h ? evento(h) : elegir(); }

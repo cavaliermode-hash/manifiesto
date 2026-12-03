@@ -2439,6 +2439,7 @@ $('#agv-dl').addEventListener('click', async () => { const r = AGV_R, b = $('#ag
 function agvClose(){ AGV_R = null; $('#agv').classList.remove('vue'); $('#agv').hidden = true; $('#agv-dl').hidden = true; $('#agv-wait').hidden = true; $('#agv-img').hidden = false; document.body.style.overflow = ''; const o = $('#ag-open'); if(o) o.focus({preventScroll:true}); }
 document.addEventListener('click', e => { const a = e.target.closest('#ag-open, [data-agv]'); if(!a) return; e.preventDefault();
   const img = $('#agv-img'), dc = a.dataset.agv === 'dc'; AGV_R = null; $('#agv').classList.remove('vue'); $('#agv-dl').hidden = true; $('#agv-wait').hidden = true; img.hidden = false;
+  if(a.dataset.agv === 'ko'){ img.alt = a.dataset.alt || 'Agenda del evento'; img.src = a.getAttribute('href'); agvShow('Agenda del evento'); return; }
   img.alt = dc ? 'Dress code y recomendaciones de ConoceMet by MetLife' : 'Agenda de ConoceMet by MetLife, jueves 3 de diciembre';
   img.src = dc ? 'dresscode-conocemet.jpg?v=410' : 'agenda-conocemet.jpg?v=410';
   agvShow(dc ? 'Información general y dress code' : 'Agenda del evento'); });
@@ -3443,7 +3444,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 585;
+const APP_V = 586;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3660,7 +3661,7 @@ const agHTML = e => { if(!e.ag) return '';
     ['¿Cuándo y cómo hago el check-in de mis vuelos?', 'Puedes hacerlo desde <b>24 horas antes</b> de tu vuelo en la app o en la página de la aerolínea, con tu <b>clave de reserva de 6 letras</b>. Si no es posible hacerlo en línea, preséntate en el mostrador de la aerolínea <b>2 horas antes</b> de tu vuelo.'],
     ['¿Dónde y a qué hora es el registro?', `${x.reg}, en el <b>${e.sede}</b> (${e.dir}). Revisa el programa del evento para el resto de las actividades.`],
     ['Tengo traslado terrestre, ¿cuál es mi punto de salida?', 'El <b>punto de salida y el horario</b> de tu traslado terrestre se te proporcionarán <b>más adelante, al cierre del registro</b>.']];
-  return `<section class="agenda koagn fade" style="animation-delay:.55s"><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" target="_blank" rel="noopener">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
+  return `<section class="agenda koagn fade" style="animation-delay:.55s"><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" data-agv="ko" data-alt="Agenda de ${e.n} 2027">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
     <div class="koagd koagd2">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="kosub">Agenda sujeta a cambios.</p></section>
   <section class="info koinfo" hidden><h2>Información general</h2><div class="info-grid">
     <div class="icard"><span class="ii" aria-hidden="true">📍</span><div><p class="ik">Sede y hotel</p><p class="iv">${e.sede} · ${e.dir}</p></div></div>

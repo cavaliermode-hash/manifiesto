@@ -955,7 +955,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 @media (max-width:760px){#kosel .kob dl,.koev .kob dl{grid-template-columns:1fr;gap:0}#kosel .kob dd,.koev .kob dd{margin-bottom:6px}}
 .koev{margin:10px 0 18px}.koevt{font:600 13px var(--body);color:var(--green);text-transform:uppercase!important;letter-spacing:.06em!important;margin:0}.koev .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #kosel .kopx{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}#kosel .kopx .prow{border-top:0;padding:14px 16px}#kosel .kovolver{margin:14px 0 4px}
-#kosel .koagn{margin-top:24px}#kosel .koagn[hidden]{display:none!important}
+#kosel .koagn{margin-top:14px}#kosel .koprog[hidden]{display:none!important}#kosel .kosvc{margin-top:24px}#kosel .koagn[hidden]{display:none!important}
 #kosel .koagn .ag-btns .ag-pdf{border:0!important;background:#fff!important;color:#126B30!important;font:600 14px/1.2 inherit;padding:11px 14px;border-radius:8px;cursor:pointer}
 #kosel .koagd2{padding:16px 18px 4px}
 #kosel .kosub{margin:0;padding:0 18px 14px;font-size:13px;color:#6F756F}
@@ -3445,7 +3445,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 588;
+const APP_V = 589;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3662,8 +3662,14 @@ const agHTML = e => { if(!e.ag) return '';
     ['¿Cuándo y cómo hago el check-in de mis vuelos?', 'Puedes hacerlo desde <b>24 horas antes</b> de tu vuelo en la app o en la página de la aerolínea, con tu <b>clave de reserva de 6 letras</b>. Si no es posible hacerlo en línea, preséntate en el mostrador de la aerolínea <b>2 horas antes</b> de tu vuelo.'],
     ['¿Dónde y a qué hora es el registro?', `${x.reg}, en el <b>${e.sede}</b> (${e.dir}). Revisa el programa del evento para el resto de las actividades.`],
     ['Tengo traslado terrestre, ¿cuál es mi punto de salida?', 'El <b>punto de salida y el horario</b> de tu traslado terrestre se te proporcionarán <b>más adelante, al cierre del registro</b>.']];
-  return `<section class="agenda koagn fade" style="animation-delay:.55s" hidden><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" data-agv="ko" data-alt="Agenda de ${e.n} 2027">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
-    <div class="koagd koagd2">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="kosub">Agenda sujeta a cambios.</p></section>
+  const SV = (ico, k, h, body) => `<div class="svc"><span class="svc-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico}</svg></span><div><p class="svc-k">${k}</p><h3>${h}</h3>${body}</div></div>`;
+  const svcs = `<section class="services kosvc fade" style="animation-delay:.5s" aria-label="Servicios de su viaje">`
+    + SV('<path d="M2 22h20"/><path d="M6.4 17.5 3 14l2-1 3 1.5 3.5-2-5-5 2-1 7 3.5 4-2.2a2 2 0 0 1 2 3.4L7.8 17.9a1.4 1.4 0 0 1-1.4-.4z"/>', 'Vuelos', 'Itinerario a su medida', '<p class="svc-d">Desde su ciudad de origen o aeropuerto más cercano.</p><p class="svc-d">Su itinerario es una <b>propuesta</b> hasta la emisión del boleto; al confirmarse le compartiremos su clave de reserva.</p>')
+    + SV('<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><path d="M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r=".6" fill="currentColor"/><circle cx="16" cy="14.5" r=".6" fill="currentColor"/>', 'Traslados', 'Traslado terrestre', `<p class="svc-d">Para invitados con traslado terrestre desde su ciudad.</p><p class="svc-n">*El <b>punto de salida</b> y el horario se le proporcionarán al cierre del registro.</p>`)
+    + SV('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/><path d="M11 21v-3h2v3"/>', 'Hospedaje', 'Hospedaje coordinado por nuestro equipo.', `<p class="svc-sede"><span>Sede del evento y hotel</span>${e.sede}</p><p class="svc-sede"><span>Foráneos</span>Check-in ${x.ci.toLowerCase()} · check-out ${x.co.toLowerCase()} (${x.noches} ${x.noches === 1 ? 'noche' : 'noches'})</p><p class="svc-n">*MetLife cubre únicamente las noches dentro de las fechas del evento. Locales: no aplica hospedaje.</p>`)
+    + `</section>`;
+  return svcs + `<section class="agenda koagn fade" style="animation-delay:.55s"><div class="ag-head"><div><h2>Agenda del evento</h2><p>${e.n} 2027 · ${e.sede}, CDMX · Horarios en hora del centro de México${e.clima ? ' · Clima ' + e.clima : ''}${dcs.length ? ' · Dress code: ' + [...new Set(dcs.map(d => d.replace(/^Dress code:\s*/i, '')))].join(' / ') : ''}</p></div><div class="ag-btns"><a class="ag-pdf" href="${img}?v=${APP_V}" data-agv="ko" data-alt="Agenda de ${e.n} 2027">Ver agenda completa</a><button type="button" class="ag-pdf kotinf">Información general y dress code</button></div></div>
+    <div class="koprog" hidden><div class="koagd koagd2">${e.ag.map(([dia, L, dc]) => `<div><h4>${dia}</h4>${dc ? `<p class="kodc">${dc}</p>` : ''}<ul>${L.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="kosub">Agenda sujeta a cambios.</p></div></section>
   <section class="info koinfo" hidden><h2>Información general</h2><div class="info-grid">
     <div class="icard"><span class="ii" aria-hidden="true">📍</span><div><p class="ik">Sede y hotel</p><p class="iv">${e.sede} · ${e.dir}</p></div></div>
     <div class="icard"><span class="ii" aria-hidden="true">🏨</span><div><p class="ik">Hospedaje foráneos</p><p class="iv">Check-in ${x.ci.toLowerCase()} · Check-out ${x.co.toLowerCase()} · ${x.noches} ${x.noches === 1 ? 'noche' : 'noches'}. Locales: no aplica hospedaje.</p></div></div>
@@ -3705,7 +3711,7 @@ const koItin = (r, e) => { const x = KOX[e.k], tit = t => String(t || '').toLowe
   return h; };
 if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('.kosrch'); if(!f) return; ev.preventDefault();
   const e = EVK.find(x => x.k === f.dataset.kev), out = w.querySelector('.kores'), q = f.q.value.trim(); if(!e || !q) return;
-  const agS = w.querySelector('.koagn'), agI = w.querySelector('.koinfo'); if(agS) agS.hidden = true; if(agI) agI.hidden = true;
+  const agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'); if(agS) agS.hidden = true; if(agI) agI.hidden = true;
   out.innerHTML = '<p class="komsg">Buscando…</p>';
   for(let i = 0; i < 40 && !(PACK && PACK.pub); i++) await new Promise(r => setTimeout(r, 150));
   let r = null; try{ r = await pubFind(q); }catch(x){}
@@ -3715,9 +3721,9 @@ if(SEL) w.addEventListener('submit', async ev => { const f = ev.target.closest('
   if(!evs.includes(e.k)){ const o = EVK.find(x => evs.includes(x.k)); out.innerHTML = `<p class="komsg">Su registro corresponde a <b>${o ? o.n : 'otro evento'}</b>.${o ? ` <button type="button" class="kolink" data-ev="${o.k}">Ir a ${o.n}</button>` : ''}</p>`; return; }
   KOR = r; out.innerHTML = `<div class="kopx"><button type="button" class="prow" data-kop="${e.k}" aria-label="Ver la reserva de ${esc2(r.n)}"><span class="prow-t"><span class="prow-n">${esc2(tcase(r.n))}</span></span><span class="prow-b">Ver mi reserva <span aria-hidden="true">›</span></span></button></div>`; });
 let KOR = null;
-if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koagn');
+if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
   out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
-if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koagn'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
+if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
   out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); } });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
   if(ev.target.closest('[data-cambiar]')){ history.replaceState(null, '', location.pathname + location.search); elegir(); } });

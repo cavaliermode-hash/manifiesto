@@ -864,7 +864,7 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 /* ===== Selector de eventos (solo .com): fondo completo en computadora, banner + tarjetas en celular ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
-body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not(.vctl) .qhint-w{display:none!important}
+body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not(.vctl) .qhint-w, body.kosel:not(.vctl) #qhint{display:none!important}
 #kosel .kw{max-width:1040px;margin:0 auto;padding:28px 24px 56px}
 #kosel .hero{position:relative;border-radius:20px;overflow:hidden;min-height:300px;background:#0d2b4a url(ko-fondo.jpg) center 30%/cover no-repeat;display:flex;align-items:flex-end;margin-bottom:16px}
 #kosel .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,35,0) 35%,rgba(8,20,35,.8) 100%)}
@@ -889,12 +889,14 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .chip button{all:unset;cursor:pointer;color:#5F665F;font-weight:500;text-decoration:underline;text-underline-offset:2px;margin-left:4px}
 #kosel .prox h3{font:600 26px/1.1 var(--display);margin:0 0 6px}#kosel .prox p{margin:0;color:#4D534D}
 @media (min-width:761px){
-  body.kosel:not(.vctl){background:#0d2b4a url(ko-fondo.jpg) center 20%/cover no-repeat fixed}
-  body.kosel:not(.vctl)::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,20,35,.10) 0%,rgba(8,20,35,.55) 55%,rgba(8,20,35,.82) 100%);pointer-events:none}
-  body.kosel:not(.vctl) header.board, body.kosel:not(.vctl) #kosel{position:relative;z-index:1}
-  body.kosel:not(.vctl) header.board{background:rgba(255,255,255,.94)}
-  #kosel .hero{display:none}#kosel .ttl{display:block;padding-top:min(22vh,200px)}
-  #kosel .ev{background:rgba(255,255,255,.95)}
+  #kosel .kw{max-width:1180px;padding-top:24px}
+  #kosel .hero{display:none}
+  #kosel .ttl{display:flex;flex-direction:column;justify-content:center;position:relative;border-radius:22px;overflow:hidden;height:440px;padding:0 48px 60px;background:#c7d2df url(ko-fondo.jpg) right 22%/cover no-repeat}
+  #kosel .ttl::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,22,40,.92) 0%,rgba(7,22,40,.78) 32%,rgba(7,22,40,.15) 62%,rgba(7,22,40,0) 100%)}
+  #kosel .ttl h2,#kosel .ttl p{position:relative;z-index:1;max-width:460px}
+  #kosel .ttl h2{font-size:46px}
+  #kosel .evs{position:relative;z-index:2;margin:-56px 32px 0}
+  #kosel .ev{box-shadow:0 10px 30px rgba(7,22,40,.18)}
 }
 @media (max-width:760px){ #kosel .evs{grid-template-columns:1fr} #kosel .kw{padding:20px 16px 40px} }
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
@@ -3380,7 +3382,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 578;
+const APP_V = 579;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

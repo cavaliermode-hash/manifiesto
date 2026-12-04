@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 617;
+const APP_V = 618;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3902,7 +3902,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
     else { const L = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
       b += L.length ? L.map(([l, d]) => card(d, l)).join('') + p(T('Horarios en hora local de cada aeropuerto.', MUT), 'font-size:9pt;padding-bottom:4px') : p(T('Su vuelo se encuentra en proceso de emisión.'));
       b += blk('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase <b>turista</b>'], ['Equipaje de mano', 'En cabina, máximo <b>15 kg</b>'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta <b>25 kg</b>; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
-      b += verde('🚐 Traslado aeropuerto – hotel incluido', 'Le esperaremos en la <b>salida de vuelos nacionales</b> con una pancarta con el logotipo del evento. El horario del traslado de regreso al aeropuerto se dará a conocer al concluir las sesiones del evento.'); }
+      b += verde('🚐 Traslado aeropuerto – hotel incluido', 'Le esperaremos en la <b>salida de vuelos nacionales</b> con una <b>pancarta con el logotipo del evento</b>. El horario del <b>traslado de regreso al aeropuerto</b> se dará a conocer <b>al concluir las sesiones del evento</b>.'); }
     b += blk('🏨', 'Hospedaje', kHosp(r, e, x));
     if(kHsAmt(r)) b += blk('🛏️', 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
@@ -3935,8 +3935,8 @@ const koConf = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, dia, key, c
     if(t === 'ter'){ add(x.ini, 1, verde('🚐 Traslado terrestre de llegada', `Desde su ciudad a <b>${e.sede}</b>. El <b>punto de salida y el horario</b> se le compartirán al cierre del registro.`));
       add(x.fin, 5, verde('🚐 Traslado terrestre de regreso', `De <b>${e.sede}</b> a su ciudad. El horario se le compartirá al cierre del registro.`)); }
     if(t === 'vue' && legs.length){ const li = [r.ida, r.c1].find(Boolean), lr = [r.reg, r.c2].find(Boolean);
-      if(li) add(li.f, 1.5, verde('🚐 Traslado aeropuerto – hotel', `A su llegada le esperaremos en la <b>salida de vuelos nacionales</b> con una pancarta con el logotipo del evento, para trasladarle al <b>${e.sede}</b>.`));
-      if(lr) add(lr.f, 4.5, verde('🚐 Traslado hotel – aeropuerto', `Del <b>${e.sede}</b> al aeropuerto. El horario se dará a conocer al concluir las sesiones del evento.`)); }
+      if(li) add(li.f, 1.5, verde('🚐 Traslado aeropuerto – hotel', `A su llegada le esperaremos en la <b>salida de vuelos nacionales</b> con una <b>pancarta con el logotipo del evento</b>, para trasladarle al <b>${e.sede}</b>.`));
+      if(lr) add(lr.f, 4.5, verde('🚐 Traslado hotel – aeropuerto', `Del <b>${e.sede}</b> al aeropuerto. El horario se dará a conocer <b>al concluir las sesiones del evento</b>.`)); }
     add(x.ini, 2, blk('🏨', 'Hospedaje', kHosp(r, e, x).concat(kHsAmt(r) ? [['Habitación sencilla', `Opcional, ${kMx(kHsAmt(r))} por noche a cubrir por su parte (solo si la solicitó).`]] : [])));
     add(x.fin, 4, blk('🛎️', 'Check-out del ' + e.sede, [['Fecha', `<b>${x.co}</b>`]])); }
   add(x.ini, 2.5, blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]));
@@ -3972,7 +3972,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
     else { const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
       L.push(''); if(seg && lg.length) L.push('✈️ *PROPUESTA DE VUELOS*', ''); if(lg.length) lg.forEach((y, j) => L.push(...(j ? [''] : []), ...y)); else L.push('Su vuelo se encuentra en proceso de emisión.');
       sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta *25 kg*; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
-      L.push('', '🚐 *TRASLADO AEROPUERTO – HOTEL INCLUIDO*', '', 'Le esperaremos en la *salida de vuelos nacionales* con una pancarta con el logotipo del evento. El horario del traslado de regreso al aeropuerto se dará a conocer al concluir las sesiones del evento.'); }
+      L.push('', '🚐 *TRASLADO AEROPUERTO – HOTEL INCLUIDO*', '', 'Le esperaremos en la *salida de vuelos nacionales* con una *pancarta con el logotipo del evento*. El horario del *traslado de regreso al aeropuerto* se dará a conocer *al concluir las sesiones del evento*.'); }
     sec('🏨', 'Hospedaje', [[e.sede, `*Check in ${kCorto(x.ini)}* · *Check out ${kCorto(x.fin)}* · ${kNoches(x)}`]].concat(kHab(r, true) ? [['Habitación', kHab(r, true)]] : []));
     if(kHsAmt(r)) sec('🛏️', 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);

@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 613;
+const APP_V = 614;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3954,7 +3954,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
   const sec = (ic, tt, R) => { L.push('', `${ic} *${tt.toUpperCase()}*`, ''); R.forEach(([k, v]) => L.push(k ? `• *${k}:* ${v}` : `• ${v}`)); };
   const fl = (lab, l) => [`${lab === 'IDA' ? '🛫' : '🛬'} *${lab} · ${l.v}*`, '', `• ${fmtDate(l.f)} · ${cityOf(l.o)} ${l.s} h → ${cityOf(l.d)} ${l.l} h`];
   const ev = `*Durante el evento · ${kFechas(e).replace(/ de 2027$/, '')}*`;
-  if(seg) L.push(`Le comparto las fechas y la sede del evento: *${kFechas(e)}*, en el *${e.sede}* (${e.dir}).`);
+  if(seg) L.push(`Como complemento, le confirmo que el evento tendrá lugar el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`);
   else L.push(`👋 Estimado(a) *${r.n.toUpperCase()}*`, '', 'Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es *${CFG.yo}*.` : '.'), '',
     (CFG.ag ? `Le escribo de *${CFG.ag}* en representación de *MetLife*` : 'Le escribimos en representación de *MetLife*') + ` para dar seguimiento a su participación al evento *${e.n} 2027*, que se llevará a cabo el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`);
   if(t === 'loc'){

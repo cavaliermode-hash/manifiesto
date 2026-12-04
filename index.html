@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 602;
+const APP_V = 603;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3665,7 +3665,8 @@ const hero = (ey, t, p, paso) => `<section class="hero"><div class="bg" aria-hid
   <div class="kosteps fade" style="animation-delay:.35s">${['Elige tu evento','Escribe tu nombre','Consulta tu itinerario'].map((x, i) => `<span class="kostep${i < paso ? ' on' : ''}"><b>${i + 1}</b>${x}</span>`).join('')}</div></div></section>`;
 const inc = () => `<p class="ttl2 fade" style="animation-delay:.65s">En tu itinerario encontrarás</p><div class="inc fade" style="animation-delay:.7s">${INC.map(([ic, t, d]) => `<div>${SV(ic)}<p><b>${t}</b><span>${d}</span></p></div>`).join('')}</div>`;
 const elegir = () => { w.innerHTML = hero('Kick Off 2027', 'Tu viaje <span>despega</span> aquí', 'Elige tu evento y consulta tus vuelos, traslados y hospedaje con tu nombre.', 1)
-  + `<div class="evs">${EVK.map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc();
+  + `<div class="evs">${EVK.map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc()
+    + `<p class="foot kofoot fade" style="animation-delay:.75s">Sitio informativo operado por la agencia de viajes que coordina el evento Kick Off 2027 (KO Promotores y KO Agentes) para que sus invitados consulten su itinerario. No es un sitio oficial de MetLife ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a></p>`;
   w.querySelectorAll('.ev').forEach(b => { const st = on => w.querySelectorAll('.kostep').forEach((s, i) => s.classList.toggle('on', i < (on ? 2 : 1)));
     b.addEventListener('mouseenter', () => st(1)); b.addEventListener('mouseleave', () => st(0)); b.addEventListener('focus', () => st(1)); b.addEventListener('blur', () => st(0)); }); };
 const agHTML = e => { if(!e.ag) return '';

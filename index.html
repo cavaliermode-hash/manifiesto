@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 604;
+const APP_V = 605;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3875,7 +3875,12 @@ const kHsAmt = r => { const m = String(r.hs || '').match(/\$\s?([\d,]+(?:\.\d+)?
 const kMx = n => '$' + n.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const kHsTxt = (r, x, md) => { const a = kHsAmt(r), B = t => md ? `*${t}*` : `<b>${t}</b>`; if(!a) return '';
   return `Su hospedaje está considerado en habitación compartida. Si prefiere una ${B('habitación sencilla')} (sin compartir), esta tiene un costo de ${B(kMx(a) + ' por noche')}` + (x.noches > 1 ? ` (${kMx(a * x.noches)} por las ${x.noches} noches del evento)` : '') + `, no incluye desayuno y sería cubierta por su parte. ${B('Le agradeceremos confirmarnos si desea solicitarla')}, para gestionarla con anticipación con el hotel.`; };
-const kHosp = (r, e, x) => [[e.sede, `<b>Check in ${kCorto(x.ini)}</b> · <b>Check out ${kCorto(x.fin)}</b> · ${kNoches(x)}`]];
+const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
+  if(r.hab === 'sencilla') return `${B('Sencilla')} (sin compartir), reservada a su nombre para su estancia durante el evento.`;
+  if(r.hab === 'compartida') return `${B('Compartida')}, de acuerdo con su registro.`;
+  if(r.hab === 'nocomp' || kHsAmt(r)) return `${B('Compartida')}, de acuerdo con el esquema del evento.`;
+  return ''; };
+const kHosp = (r, e, x) => [[e.sede, `<b>Check in ${kCorto(x.ini)}</b> · <b>Check out ${kCorto(x.fin)}</b> · ${kNoches(x)}`]].concat(kHab(r) ? [['Habitación', kHab(r)]] : []);
 const kNotas = r => (r.notas || []).filter(n => n.k === 'ko').map(n => n.t);
 /* INVITACIÓN (correo) */
 const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} = H, x = KOX[e.k], t = kTipo(r), INK = H.INK, MUT = H.MUT;
@@ -3959,7 +3964,7 @@ const koInvWa = (r, e) => { const base = location.origin + location.pathname.rep
     else { const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
       L.push(''); if(lg.length) lg.forEach((y, j) => L.push(...(j ? [''] : []), ...y)); else L.push('Su vuelo se encuentra en proceso de emisión.');
       sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta *25 kg*; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]); }
-    sec('🏨', 'Hospedaje', [[e.sede, `*Check in ${kCorto(x.ini)}* · *Check out ${kCorto(x.fin)}* · ${kNoches(x)}`]]);
+    sec('🏨', 'Hospedaje', [[e.sede, `*Check in ${kCorto(x.ini)}* · *Check out ${kCorto(x.fin)}* · ${kNoches(x)}`]].concat(kHab(r, true) ? [['Habitación', kHab(r, true)]] : []));
     if(kHsAmt(r)) sec('🛏️', 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
     if(t === 'ter') sec('🚐', 'Traslado terrestre de regreso', [['Fecha', `*${x.co}*`], ['Desde', `*${e.sede}*`], ['Horario', 'Se le compartirá *al cierre del registro*']]);
@@ -3980,7 +3985,7 @@ const koConfTxt = (r, e) => { const L = [], x = KOX[e.k], t = kTipo(r), legs = [
   if(t === 'loc') add(x.ini, 1, ['📅 REGISTRO', `${x.reg} · ${e.sede}, ${e.dir}.`, `Estacionamiento: ${r.est ? 'los días del evento' : 'no aplica'} · Hospedaje: no aplica (participante local)`]);
   else { legs.forEach(([l, d]) => add(l.f, d === 'Ida' ? 1 : 5, [`✈️ Vuelo de ${d.toLowerCase()}: ${l.v} · ${l.o} ${l.s} > ${l.d} ${l.l} (hora local)`]));
     if(t === 'ter'){ add(x.ini, 1, ['🚐 TRASLADO TERRESTRE DE LLEGADA', `Desde su ciudad a ${e.sede}. El punto de salida y el horario se le compartirán al cierre del registro.`]); add(x.fin, 5, ['🚐 TRASLADO TERRESTRE DE REGRESO', `De ${e.sede} a su ciudad. El horario se le compartirá al cierre del registro.`]); }
-    add(x.ini, 2, ['🏨 HOSPEDAJE', `- ${e.sede}: Check in ${kCorto(x.ini)} · Check out ${kCorto(x.fin)} · ${kNoches(x)}`].concat(kHsAmt(r) ? [`- Habitación sencilla: opcional, ${kMx(kHsAmt(r))} por noche a cubrir por su parte (solo si la solicitó).`] : []));
+    add(x.ini, 2, ['🏨 HOSPEDAJE', `- ${e.sede}: Check in ${kCorto(x.ini)} · Check out ${kCorto(x.fin)} · ${kNoches(x)}`].concat(kHab(r, true) ? ['- Habitación: ' + kHab(r, true).replace(/\*/g, '')] : []).concat(kHsAmt(r) ? [`- Habitación sencilla: opcional, ${kMx(kHsAmt(r))} por noche a cubrir por su parte (solo si la solicitó).`] : []));
     add(x.fin, 4, ['🛎️ CHECK-OUT DEL ' + e.sede.toUpperCase(), x.co]); }
   add(x.ini, 2.5, ['🍽️ DURANTE EL EVENTO', '- Incluye: Alimentos programados de acuerdo con la agenda del evento.']);
   kNotas(r).forEach(n => add(x.ini, 2.8, ['📍 OBSERVACIÓN', n]));

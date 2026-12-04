@@ -1936,9 +1936,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-cinv
 });
 /* Copiar el texto del WhatsApp de invitación (el mismo que abre el botón de WhatsApp) sin abrir WhatsApp */
 document.addEventListener('click', e => { const b = e.target.closest('[data-cwac]'); if(!b) return; e.preventDefault();
-  const r = DATA[+b.dataset.cwac], msg = $('#cmsg2'), t = invWa(r), h0 = b.innerHTML;
+  const r = DATA[+b.dataset.cwac], msg = $('#cmsg2'), t = window.KO && KO.waSeg ? KO.waSeg(r) : invWa(r), h0 = b.innerHTML;
   const ok = () => { b.innerHTML = '✓'; setTimeout(() => { b.innerHTML = h0; }, 1800);
-    if(msg) msg.innerHTML = `<b>WhatsApp de invitación de ${esc(tcase(r.n))} copiado.</b> Pégalo (Ctrl+V, ⌘V o mantén presionado › Pegar) en el chat de WhatsApp.`; };
+    if(msg) msg.innerHTML = `<b>${window.KO ? 'Información de participación (sin saludo)' : 'WhatsApp de invitación'} de ${esc(tcase(r.n))} copiada.</b> Pégalo (Ctrl+V, ⌘V o mantén presionado › Pegar) en el chat de WhatsApp.`; };
   const txt = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(err){} a.remove(); };
   try{ navigator.clipboard.writeText(t).then(ok, txt); }catch(err){ txt(); }
 });
@@ -2824,7 +2824,7 @@ function vFiltra(id){
 document.addEventListener('input', e => { if(VQ[e.target.id]) vFiltra(e.target.id); });
 addEventListener('DOMContentLoaded', () => Object.entries(VQ).forEach(([id, sel]) => { const c = $(sel); if(c) new MutationObserver(() => vFiltra(id)).observe(c, {childList:true, subtree:true}); }));
 /* Botones 📄 PDF, 💬 WhatsApp y ✉️ correo de una persona (Claves y Traslados y pernoctas) */
-function accBtns(i, vuelos){ const n = DATA[i].n; return `<td class="cpdf"><div class="cbx">${vuelos && [DATA[i].ida, DATA[i].reg, DATA[i].c1, DATA[i].c2].some(Boolean) ? `<button class="cvue cvf${CLA_VF.has(i) ? ' on' : ''}" data-cvf="${i}" title="Ver los vuelos de ${esc(tcase(n))}" aria-label="Ver los vuelos de ${esc(tcase(n))}" aria-expanded="${CLA_VF.has(i)}">🛫</button><button class="cvue" data-vpdf="${i}" title="Descargar el PDF de vuelos de ${esc(tcase(n))}" aria-label="PDF de vuelos de ${esc(tcase(n))}">🎫</button>` : ''}${TEL[n] ? '' : '<span class="cwa na" title="Sin teléfono registrado">—</span>'}${TEL[n] ? `<a class="cwa cwainv" href="https://wa.me/52${TEL[n]}?text=${encodeURIComponent(invWa(DATA[i]))}" target="_blank" rel="noopener" title="WhatsApp de INVITACIÓN a ${esc(tcase(n))} (${TEL[n]})" aria-label="WhatsApp de invitación a ${esc(tcase(n))}">📲</a>` : ''}<button class="ccopy cwacp" type="button" data-cwac="${i}" title="Copiar el texto del WhatsApp de INVITACIÓN de ${esc(tcase(n))} (sin abrir WhatsApp)" aria-label="Copiar WhatsApp de invitación de ${esc(tcase(n))}">💬</button><button class="ccopy cinv" type="button" data-cinv="${i}" title="Copiar correo de INVITACIÓN de ${esc(tcase(n))} (con formato y la propuesta de vuelos)" aria-label="Copiar invitación de ${esc(tcase(n))}">📨</button><button class="ccopy" type="button" data-cmail="${i}" title="Copiar correo de CONFIRMACIÓN de ${esc(tcase(n))} (itinerario con claves e información importante)" aria-label="Copiar confirmación de ${esc(tcase(n))}">📋</button></div></td>`; }
+function accBtns(i, vuelos){ const n = DATA[i].n; return `<td class="cpdf"><div class="cbx">${vuelos && [DATA[i].ida, DATA[i].reg, DATA[i].c1, DATA[i].c2].some(Boolean) ? `<button class="cvue cvf${CLA_VF.has(i) ? ' on' : ''}" data-cvf="${i}" title="Ver los vuelos de ${esc(tcase(n))}" aria-label="Ver los vuelos de ${esc(tcase(n))}" aria-expanded="${CLA_VF.has(i)}">🛫</button><button class="cvue" data-vpdf="${i}" title="Descargar el PDF de vuelos de ${esc(tcase(n))}" aria-label="PDF de vuelos de ${esc(tcase(n))}">🎫</button>` : ''}${TEL[n] ? '' : '<span class="cwa na" title="Sin teléfono registrado">—</span>'}${TEL[n] ? `<a class="cwa cwainv" href="https://wa.me/52${TEL[n]}?text=${encodeURIComponent(invWa(DATA[i]))}" target="_blank" rel="noopener" title="WhatsApp de INVITACIÓN a ${esc(tcase(n))} (${TEL[n]})" aria-label="WhatsApp de invitación a ${esc(tcase(n))}">📲</a>` : ''}<button class="ccopy cwacp" type="button" data-cwac="${i}" title="${window.KO ? `Copiar la información de participación de ${esc(tcase(n))} para WhatsApp (sin saludo, para después de la plantilla de bienvenida)` : `Copiar el texto del WhatsApp de INVITACIÓN de ${esc(tcase(n))} (sin abrir WhatsApp)`}" aria-label="Copiar WhatsApp de invitación de ${esc(tcase(n))}">💬</button><button class="ccopy cinv" type="button" data-cinv="${i}" title="Copiar correo de INVITACIÓN de ${esc(tcase(n))} (con formato y la propuesta de vuelos)" aria-label="Copiar invitación de ${esc(tcase(n))}">📨</button><button class="ccopy" type="button" data-cmail="${i}" title="Copiar correo de CONFIRMACIÓN de ${esc(tcase(n))} (itinerario con claves e información importante)" aria-label="Copiar confirmación de ${esc(tcase(n))}">📋</button></div></td>`; }
 function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
   const A = DATA.filter(r => !esDec(r)), nD = DATA.length - A.length;
   const c = {}; A.forEach(r => { const k = (r.rol || 'SIN ROL').toUpperCase(); c[k] = (c[k] || 0) + 1; });
@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 607;
+const APP_V = 608;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3950,11 +3950,12 @@ const koConf = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, dia, key, c
   b += p(T(esc2(KBYE(r, e)).replace(e.n + ' 2027', `<b>${e.n} 2027</b>`))) + (CFG.firma ? p(T(esc2(CFG.firma), G, 'bold', 'font-style:italic'), 'padding-top:6px;padding-bottom:10px') : '');
   return H.wrap(b); };
 /* WhatsApp de INVITACIÓN (mismo formato que el .net) */
-const koInvWa = (r, e) => { const base = location.origin + location.pathname.replace(/[^\/]*$/, ''), SEP = '━━━━━━━━━━━━━━', L = [], x = KOX[e.k], t = kTipo(r);
+const koInvWa = (r, e, seg) => { const base = location.origin + location.pathname.replace(/[^\/]*$/, ''), SEP = '━━━━━━━━━━━━━━', L = [], x = KOX[e.k], t = kTipo(r);
   const sec = (ic, tt, R) => { L.push('', `${ic} *${tt.toUpperCase()}*`, ''); R.forEach(([k, v]) => L.push(k ? `• *${k}:* ${v}` : `• ${v}`)); };
   const fl = (lab, l) => [`${lab === 'IDA' ? '🛫' : '🛬'} *${lab} · ${l.v}*`, '', `• ${fmtDate(l.f)} · ${cityOf(l.o)} ${l.s} h → ${cityOf(l.d)} ${l.l} h`];
   const ev = `*Durante el evento · ${kFechas(e).replace(/ de 2027$/, '')}*`;
-  L.push(`👋 Estimado(a) *${r.n.toUpperCase()}*`, '', 'Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es *${CFG.yo}*.` : '.'), '',
+  if(seg) L.push(`Le comparto la información de su participación en *${e.n} 2027*, que se llevará a cabo el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`);
+  else L.push(`👋 Estimado(a) *${r.n.toUpperCase()}*`, '', 'Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es *${CFG.yo}*.` : '.'), '',
     (CFG.ag ? `Le escribo de *${CFG.ag}* en representación de *MetLife*` : 'Le escribimos en representación de *MetLife*') + ` para dar seguimiento a su participación al evento *${e.n} 2027*, que se llevará a cabo el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`);
   if(t === 'loc'){
     L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda del evento.');
@@ -4018,6 +4019,7 @@ const kEvs = r => evsDe(r).length ? evsDe(r) : [EVK[0]];
 invHTML = r => icoHTML(kEvs(r).map(e => koInv(r, e)).join('<br><hr><br>'));
 mailHTML = r => icoHTML(kEvs(r).map(e => koConf(r, e)).join('<br><hr><br>'));
 invWa = r => waSobrio(kEvs(r).map(e => koInvWa(r, e)).join('\n\n— — —\n\n'));
+window.KO.waSeg = r => waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n'));
 mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */
 const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; while(tw.nextNode()) if(/ConoceMet/.test(tw.currentNode.nodeValue)) L.push(tw.currentNode);

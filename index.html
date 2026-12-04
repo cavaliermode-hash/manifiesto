@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 620;
+const APP_V = 621;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4022,7 +4022,20 @@ const kEvs = r => evsDe(r).length ? evsDe(r) : [EVK[0]];
 invHTML = r => icoHTML(kEvs(r).map(e => koInv(r, e)).join('<br><hr><br>'));
 mailHTML = r => icoHTML(kEvs(r).map(e => koConf(r, e)).join('<br><hr><br>'));
 invWa = r => waSobrio(kEvs(r).map(e => koInvWa(r, e)).join('\n\n— — —\n\n'));
-window.KO.waSeg = r => waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n'));
+/* Versión para copiar (plantillas de WhatsApp con límite de 2,000 caracteres): mismo contenido, redacción compacta */
+const kCorta = t => t
+  .replace("Con gusto le comparto las fechas y la sede del evento: ", 'Con gusto le comparto fechas y sede: ')
+  .replace("Con base en su registro y alineado a la agenda del evento, *MetLife* tiene considerados para usted los siguientes servicios:", 'Con base en su registro, *MetLife* tiene considerado para usted:')
+  .replace("Con base en su registro y alineado a la agenda del evento, *MetLife* estará cubriendo lo siguiente:", 'Con base en su registro, *MetLife* cubrirá lo siguiente:')
+  .replace("Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta *25 kg*; confírmenos si desea incluir este servicio para gestionarlo con anticipación.", 'Opcional, maleta de hasta *25 kg*; confírmenos si desea agregarla.')
+  .replace("El horario del *traslado de regreso al aeropuerto* se dará a conocer *al concluir las sesiones del evento*.", 'El horario de regreso al aeropuerto se dará a conocer *al concluir las sesiones*.')
+  .replace(/, reservada a su nombre para su estancia durante el evento\./, '.')
+  .replace(/\*Esta invitación corresponde únicamente a (KO [A-Za-z]+ 2027) \([^)]*\)\. En caso de que usted califique para (KO [A-Za-z]+ 2027) \([^)]*\), nos pondremos en contacto con usted para ajustar su itinerario de vuelo de acuerdo con la agenda de dicho evento\.\*/, '*Esta invitación corresponde únicamente a $1. Si califica para $2, le contactaremos para ajustar su vuelo a esa agenda.*')
+  .replace(/\n\n━+\n/g, '\n')
+  .replace("*Importante.-* Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un *cargo por cambio* y posiblemente *diferencia de tarifa*, los cuales tendrán que ser cubiertos por su parte.", '*Importante.-* Cambios posteriores a su confirmación generan *cargo por cambio* y posible *diferencia de tarifa*, a cubrir por su parte.')
+  .replace("Esperamos su validación respondiendo con la siguiente leyenda:", 'Para proceder, responda con la leyenda:')
+  .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.\n\nSaludos cordiales,');
+window.KO.waSeg = r => kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n')));
 mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */
 const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; while(tw.nextNode()) if(/ConoceMet/.test(tw.currentNode.nodeValue)) L.push(tw.currentNode);

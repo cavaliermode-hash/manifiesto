@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 616;
+const APP_V = 617;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3847,7 +3847,7 @@ const kFechas = e => e.d.charAt(0).toLowerCase() + e.d.slice(1);
 const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches');
 const KBYE = (r, e) => (kTipo(r) === 'loc' ? 'Quedamos a sus órdenes para cualquier duda sobre su participación.' : 'Le deseamos un excelente viaje y quedamos a sus órdenes para cualquier duda sobre su itinerario.') + ` Será un gusto contar con su presencia en ${e.n} 2027.`;
 window.KO.bye = r => KBYE(r, evDe(r));
-const KMET = x => `Le recordamos que MetLife cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento (check in ${x.ci.toLowerCase()} · check out ${x.co.toLowerCase()}).`;
+const KMET = x => `Le recordamos que MetLife cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento.`;
 const kHtml = () => { const MUT = '#5C6B80', INK = '#16301F', G = '#136c34';
   const T = (t, c = INK, w = 'normal', extra = '') => { const x = `<font color="${c}" face="Calibri" size="2"><span style="font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:${w};color:${c};${extra}">${t}</span></font>`; return w === 'bold' ? `<b>${x}</b>` : x; };
   const p = (t, st = '') => `<tr><td style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:${INK};${st}">${t}</td></tr>`;

@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 618;
+const APP_V = 619;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3691,7 +3691,7 @@ const agHTML = e => { if(!e.ag) return '';
     <div class="icard"><span class="ii" aria-hidden="true">📍</span><div><p class="ik">Sede y hotel</p><p class="iv">${e.sede} · ${e.dir}</p></div></div>
     <div class="icard"><span class="ii" aria-hidden="true">🏨</span><div><p class="ik">Hospedaje foráneos</p><p class="iv">Check-in ${x.ci.toLowerCase()} · Check-out ${x.co.toLowerCase()} · ${x.noches} ${x.noches === 1 ? 'noche' : 'noches'}. Locales: no aplica hospedaje.</p></div></div>
     ${e.clima ? `<div class="icard"><span class="ii" aria-hidden="true">🌦️</span><div><p class="ik">Clima</p><p class="iv">${e.clima}</p></div></div>` : ''}
-    <div class="icard dress"><span class="ii" aria-hidden="true">🧳</span><div><p class="ik">Código de vestimenta</p><p class="iv">${dcs.length ? e.ag.filter(d => d[2]).map(([dia, , dc]) => `<b>${dia}:</b> ${dc.replace(/^Dress code:\s*/i, '')}`).join('<br>') : 'Se compartirá más adelante.'}</p></div></div>
+    <div class="icard dress"><span class="ii" aria-hidden="true">🧳</span><div><p class="ik">Código de vestimenta</p><p class="iv">${!dcs.length ? 'Se compartirá más adelante.' : new Set(dcs).size === 1 ? `<b>${dcs[0].replace(/^Dress code:\s*/i, '')}</b>` : e.ag.filter(d => d[2]).map(([dia, , dc]) => `<b>${dia}:</b> ${dc.replace(/^Dress code:\s*/i, '')}`).join('<br>')}</p></div></div>
   </div></section>
   <section class="faq kofaq"><h2>Preguntas frecuentes</h2>${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</section>
   <p class="foot kofoot">Sitio informativo operado por la agencia de viajes que coordina el evento ${e.n} 2027 para que sus invitados consulten su itinerario. No es un sitio oficial de MetLife ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a></p>`; };

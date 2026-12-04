@@ -3017,9 +3017,9 @@ function kRows(){
     const cuenta = !!r.loc || /por tu cuenta/i.test(t), tierra = !cuenta && (soloTierra(r) || !!t);
     const v = r.loc ? 'Local' : cuenta ? 'Por su cuenta' : tierra ? 'Terrestre' : r.vu ? 'Vuelo en emisión' : 'Sin vuelo asignado';
     const m = lle ? t.match(/el \S+ (\d+) de (\S+) a las ([\d:]+) h/) : null;
-    const f = m ? `2026-${String(MES[m[2]]||11).padStart(2,'0')}-${m[1].padStart(2,'0')} ${m[3].padStart(5,'0')}` : (lle ? HOTEL.ci + ' 99:99' : HOTEL.co + ' 99:99');
-    const lab = m ? fmtDate(f.slice(0,10)) : fmtDate(lle ? HOTEL.ci : (r.loc ? HOTEL.ci : HOTEL.co));
-    const det = r.loc ? (lle ? 'Cita 12:00 h · estacionamiento Torre Manacar' : 'Regresa al terminar el evento') : r.tc && tierra && !m ? (lle ? `Traslado terrestre desde ${tcase(r.tc)} · ${r.pk ? 'pick up ' + r.pk.h + ' h' : 'horario por confirmar'}` : `Traslado terrestre a ${tcase(r.tc)} · ${r.pk && r.pk.rh ? 'salida ' + r.pk.rh + ' h' : 'horario por confirmar'}`) : cuenta ? (lle ? (/estacionamiento/i.test(t) ? 'Llega por su cuenta · estacionamiento' : 'Llega por su cuenta') : 'Regresa por su cuenta') : tierra ? (m ? `${m[3]} h · traslado terrestre` : 'Traslado terrestre') : 'Sin vuelo asignado';
+    const f = m ? `2026-${String(MES[m[2]]||11).padStart(2,'0')}-${m[1].padStart(2,'0')} ${m[3].padStart(5,'0')}` : window.KOH ? KOH.f(r, lle) + ' ' + (r.loc ? KOH.h(r)[lle ? 0 : 1] : '99:99') : (lle ? HOTEL.ci + ' 99:99' : HOTEL.co + ' 99:99');
+    const lab = m ? fmtDate(f.slice(0,10)) : fmtDate(window.KOH ? KOH.f(r, lle) : lle ? HOTEL.ci : (r.loc ? HOTEL.ci : HOTEL.co));
+    const det = r.loc ? (window.KOH ? KOH.det(r, lle) : lle ? 'Cita 12:00 h · estacionamiento Torre Manacar' : 'Regresa al terminar el evento') : r.tc && tierra && !m ? (lle ? `Traslado terrestre desde ${tcase(r.tc)} · ${r.pk ? 'pick up ' + r.pk.h + ' h' : 'horario por confirmar'}` : `Traslado terrestre a ${tcase(r.tc)} · ${r.pk && r.pk.rh ? 'salida ' + r.pk.rh + ' h' : 'horario por confirmar'}`) : cuenta ? (lle ? (/estacionamiento/i.test(t) ? 'Llega por su cuenta · estacionamiento' : 'Llega por su cuenta') : 'Regresa por su cuenta') : tierra ? (m ? `${m[3]} h · traslado terrestre` : 'Traslado terrestre') : 'Sin vuelo asignado';
     return {r, l:null, n:r.n, f, v, s:kSt(r.n), lab, det}; });
   /* Registros adicionales, cada uno con su propio check-in / no show:
      · traslados terrestres considerados (Metepec, Toluca, Puebla, Cuernavaca, domicilio…) con su hora;
@@ -3036,7 +3036,7 @@ function kRows(){
   rows.forEach(x => { if(!x.k){ x.k = x.n; } if(x.k === x.n) x.s = kSt(x.n); });
   /* Llegadas: el check-in es automático al aterrizar el vuelo o llegar el traslado (según horario); solo el No show se marca a mano */
   { CTL.tab = KON.m; // llegadas y regresos: check-in automático al aterrizar o llegar
-    try{ rows.forEach(x => { const l = (!x.l && !x.tl && porCuentaR(x.r)) ? {terr:true, f: lle || x.r.loc || !tieneHotel(x.r) ? HOTEL.ci : HOTEL.co, l:'12:00', s: x.r.loc || !tieneHotel(x.r) ? '23:00' : '12:00'} : (x.l || x.tl || tierraLeg(x.r, lle)); x.fase = l && l.f ? faseVuelo(l) : 'prog';
+    try{ rows.forEach(x => { const l = (!x.l && !x.tl && porCuentaR(x.r)) ? (window.KOH ? {terr:true, f: KOH.f(x.r, lle), l: KOH.h(x.r)[0], s: KOH.h(x.r)[1]} : {terr:true, f: lle || x.r.loc || !tieneHotel(x.r) ? HOTEL.ci : HOTEL.co, l:'12:00', s: x.r.loc || !tieneHotel(x.r) ? '23:00' : '12:00'}) : (x.l || x.tl || tierraLeg(x.r, lle)); x.fase = l && l.f ? faseVuelo(l) : 'prog';
       x.s = esCancel(x.n) || (CTL.marks[KON.m] || {})[x.k] === 'ns' ? 'ns' : x.fase === 'ater' ? 'ok' : 'pe'; }); }
     finally{ CTL.tab = t0; } }
   const k = KON.sort;
@@ -3447,7 +3447,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 592;
+const APP_V = 593;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3631,7 +3631,7 @@ document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : g
 /* ===== Selector de eventos del .com (KO Promotores / KO Agentes) ===== */
 (() => {
 const ES_COM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
-if(!ES_COM) return; const SEL = !STAFF && !REPORTE;
+if(!ES_COM) return; const SEL = !REPORTE;
 const EVK = [
   {k:'promotores', n:'KO Promotores', d:'Lunes 18 y martes 19 de enero de 2027', c:'#126B30', sede:'Hotel Hyatt Regency Ciudad de México', dir:'Campos Elíseos 204, Polanco, Miguel Hidalgo, CDMX', ag:[
     ['Lunes 18 de enero', [['10:00 – 13:00','Llegadas y registro'],['12:30 – 13:30','Comida'],['13:30 – 15:30','Sesión plenaria'],['15:30 – 18:00','Breakouts por LoB'],['18:00 – 19:00','Tiempo libre'],['19:00 – 21:00','Cena por línea de negocio']]],
@@ -3742,6 +3742,51 @@ if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1);
 /* ---------- .com: todo lo del evento es KO (Staff, invitaciones, confirmaciones y WhatsApp) ---------- */
 const evDe = r => EVK.find(e => (r.ev || []).includes(e.k)) || EVK[0];
 const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
+/* Llegadas/Salidas en .com: locales y traslados terrestres con las fechas y la sede de su evento KO (no las de ConoceMet) */
+{ const KOL = {promotores:{ent:'10:00', ult:'2027-01-19', sal:'23:00'}, agentes:{ent:'11:00', ult:'2027-01-21', sal:'15:30'}};
+  const at = (f, h) => { const [y, mo, d] = f.split('-').map(Number), [H, M] = h.split(':').map(Number); return new Date(Date.UTC(y, mo - 1, d, H + 6, M)); };
+  const trLegs0 = trLegs;
+  trLegs = function(r){ const lle = CTL.tab === 'lle', e = evDe(r), x = KOX[e.k], L = KOL[e.k];
+    if(r.loc){ const f = lle ? x.ini : L.ult, h = lle ? L.ent : L.sal, t = at(f, h);
+      return [{terr: true, tr: true, loc: true, f, l: h, s: h, v: '🅿️ Local · por su cuenta', ini: t, fin: t,
+        route: lle ? `Registro ${L.ent} h · ${e.sede}${r.est ? ' · estacionamiento' : ''}` : 'Regresa por su cuenta al terminar el evento'}]; }
+    if(r.tc !== undefined && !r.vu && !(lle ? [r.c1, r.ida] : [r.reg, r.c2]).some(Boolean)){ const f = lle ? x.ini : x.fin;
+      return [{terr: true, tr: true, f, l: '—', s: '—', v: '🚐 Traslado terrestre', ini: null, fin: null,
+        route: lle ? `${r.tc ? tcase(r.tc) + ' → ' : ''}${e.sede} · punto de salida y horario por confirmar` : `${e.sede} → ${r.tc ? tcase(r.tc) : 'su ciudad'} · horario por confirmar`}]; }
+    return trLegs0(r); };
+  window.KOH = {f: (r, lle) => { const e = evDe(r), x = KOX[e.k]; return lle ? x.ini : r.loc ? KOL[e.k].ult : x.fin; },
+    h: r => { const L = KOL[evDe(r).k]; return [L.ent, L.sal]; },
+    det: (r, lle) => { const e = evDe(r), L = KOL[evDe(r).k]; return lle ? `Registro ${L.ent} h · ${e.sede}${r.est ? ' · estacionamiento' : ''}` : 'Regresa al terminar el evento'; }};
+}
+/* Traslados y hospedaje (Staff) del evento KO */
+{ const ps = document.querySelector('#pyt .cs, #pout') && [...document.querySelectorAll('p.cs')].find(p => /Hotel NH/.test(p.textContent)); if(ps) ps.textContent = 'Hospedaje en el hotel sede de cada evento, traslados terrestres y locales, por evento.';
+  const dec = r => /CANCEL/i.test(r.st || ''), terr = r => !r.loc && !dec(r) && r.tc !== undefined && !tieneVuelo(r), vue = r => !r.loc && !dec(r) && !terr(r), loc = r => !!r.loc && !dec(r);
+  const KPF = {vue:['✈️+🏨 Vuelo + hospedaje', vue], ter:['🚐+🏨 Traslado terrestre + hospedaje', terr], loc:['🅿️ Locales (solo invitación, sin hospedaje)', loc], dec:['❌ Declinan invitación', dec]};
+  const nOrd = L => L.sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  pytRender = function(){ if(PYT_F && !KPF[PYT_F]) PYT_F = '';
+    const tabla = L => `<div class="ktable-wrap"><table class="ktable"><tbody>${L.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`).join('')}</tbody></table></div>`;
+    const N = k => INV().filter(KPF[k][1]).length, suma = Object.keys(KPF).reduce((a, k) => a + N(k), 0);
+    let h = `<div class="pdesg"><b>Desglose exacto (cada persona una sola vez) · toca para ver la lista:</b>
+      ${Object.keys(KPF).map(k => `<button type="button" class="pchip${PYT_F === k ? ' on' : ''}" data-pf="${k}" aria-pressed="${PYT_F === k}">${KPF[k][0]} <b>${N(k)}</b></button>`).join('')}
+      <span class="tot">Total <b>${suma}</b>${suma === INV().length ? ' ✔' : ' ⚠ no cuadra con ' + INV().length}</span></div>`;
+    if(PYT_F){ const L = nOrd(INV().filter(KPF[PYT_F][1]));
+      h += `<div class="pgrp pres"><h3>${KPF[PYT_F][0]}</h3><p class="pw"><span class="pc">${L.length} ${L.length===1?'persona':'personas'}</span> · <button type="button" class="pver" data-pf="${PYT_F}">✕ Ver todo</button></p>` + tabla(L) + '</div>';
+      $('#pout').innerHTML = h; return; }
+    EVK.forEach(e => { const G = INV().filter(r => evsDe(r).includes(e) || (!evsDe(r).length && e === EVK[0])); if(!G.length) return; const x = KOX[e.k];
+      const hos = nOrd(G.filter(r => vue(r) || terr(r))), tr = nOrd(G.filter(terr)), lo = nOrd(G.filter(loc));
+      h += `<div class="pgrp"><h3>${e.n} · ${e.d}</h3></div>`;
+      h += `<div class="pgrp"><h3>🏨 Hospedaje · ${e.sede}</h3><p class="pw"><span class="pc">${hos.length} ${hos.length===1?'persona':'personas'}</span> · check-in ${x.ci.toLowerCase()} · check-out ${x.co.toLowerCase()} (${x.noches} ${x.noches === 1 ? 'noche' : 'noches'})</p>` + tabla(hos) + '</div>';
+      h += `<div class="pgrp"><h3>🚐 Traslado terrestre</h3><p class="pw"><span class="pc">${tr.length} ${tr.length===1?'persona':'personas'}</span> · punto de salida y horario se proporcionan al cierre del registro</p>` + tabla(tr) + '</div>';
+      h += `<div class="pgrp"><h3>🅿️ Locales</h3><p class="pw"><span class="pc">${lo.length} ${lo.length===1?'persona':'personas'}</span> · solo invitación, no aplica hospedaje · registro ${x.reg.replace(/^\S+ /, '').replace(/^(\d+ de \S+), /, '$1, ')}</p>` + tabla(lo) + '</div>'; });
+    $('#pout').innerHTML = h; };
+  pytTxt = function(){ const L = ['*Traslados y hospedaje · Kick Off 2027*'];
+    EVK.forEach(e => { const G = INV().filter(r => evsDe(r).includes(e)); if(!G.length) return; const x = KOX[e.k];
+      const hos = nOrd(G.filter(r => vue(r) || terr(r))), tr = nOrd(G.filter(terr)), lo = nOrd(G.filter(loc));
+      L.push('', `*${e.n}* · ${e.d}`, `🏨 *Hospedaje ${e.sede}* (${hos.length}) · check-in ${x.ci.toLowerCase()}, check-out ${x.co.toLowerCase()}`); hos.forEach(r => L.push('• ' + tcase(r.n) + (terr(r) ? ' (traslado)' : ' (vuelo)')));
+      if(tr.length){ L.push('', `🚐 *Traslado terrestre* (${tr.length}) · punto de salida por confirmar`); tr.forEach(r => L.push('• ' + tcase(r.n))); }
+      if(lo.length){ L.push('', `🅿️ *Locales · solo invitación* (${lo.length})`); lo.forEach(r => L.push('• ' + tcase(r.n))); } });
+    return L.join('\n'); };
+}
 const nomTit = t => String(t || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).replace(/ (De|Del|La|Las|Los|Y) /g, m => m.toLowerCase());
 window.KO = {EVK, KOX, evDe, evsDe, koItin, agHTML};
 detailView = r => `<div class="detail"><button class="back" id="back"><span aria-hidden="true">‹</span> Volver a la búsqueda</button>${evsDe(r).map(e => `<div class="koev"><p class="koevt">${e.n} · ${e.d}</p>${koItin(r, e)}</div>`).join('') || koItin(r, EVK[0])}</div>`;

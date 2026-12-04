@@ -928,6 +928,7 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 #kosel .koagd li:last-child{border-bottom:0}
 #kosel .koagd li b{font-weight:600;font-variant-numeric:tabular-nums;color:#181B18}
 @media (max-width:760px){#kosel .koagd{grid-template-columns:1fr}#kosel .koag{padding:18px}#kosel .koagd li{grid-template-columns:104px 1fr;font-size:14px}}
+.rtag.ttag{background:#EEF4F0!important;color:#126B30!important;border-radius:999px!important;padding:1px 8px!important;margin-left:6px;font-size:11.5px!important;font-weight:600!important}.rtag.ttag-local{background:#F1F1EE!important;color:#4D534D!important}.rtag.ttag-terrestre{background:#FFF4E5!important;color:#8A4B00!important}
 #kosel .kosrch{display:flex;gap:8px;margin-top:14px}
 #kosel .koin{position:relative;flex:1;min-width:0;display:flex}#kosel .koin input{padding-right:46px}#kosel .koin input::-webkit-search-cancel-button{display:none}
 #kosel .kosrch .kox{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#ECEDEA;color:#181B18;font:600 18px/32px var(--body);justify-content:center}#kosel .kosrch .kox[hidden]{display:none}
@@ -2774,7 +2775,9 @@ function llegaDe(r){
   return {ll: '2026-11-03 99:99', llt: /por tu cuenta/i.test(t) ? 'Llega por su cuenta' : '—'};
 }
 const rolVer = rol => /^staff/i.test(rol || '') ? 'STAFF' + (/INSPECCI/i.test(rol) ? ' · VISITA DE INSPECCIÓN' : '') : String(rol || ''); // staff sin distinguir agencia o MetLife
-const rolTag = rol => rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '';
+const TIPO_L = {vuelo:'Vuelo', local:'Local', terrestre:'Traslado terrestre'};
+const rolTag = (rol, r) => (rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '') + tipoTag(r);
+const tipoTag = r => { if(!r) return ''; const t = r.tipo || ((typeof DATA !== 'undefined' && DATA.find(d => d.n === r.n)) || {}).tipo; return TIPO_L[t] ? `<span class="rtag ttag ttag-${t}">${TIPO_L[t]}</span>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ncp]'); if(!b) return; e.stopPropagation(); const n = b.dataset.ncp, ok = () => { b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 1400); };
   Promise.resolve().then(() => navigator.clipboard.writeText(n)).then(ok).catch(() => { const ta = document.createElement('textarea'); ta.value = n; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(err){} ta.remove(); }); });
 const esDec = r => /CANCEL/i.test(r.st || ''); // declinan invitación (cancelado / no asiste)
@@ -2833,7 +2836,7 @@ function claRender(){ rolBar(); zipRoles();
   const cell = x => !x.ci && !x.cr ? '—' : (!x.cr || x.cr === x.ci) ? btn(x.ci) : !x.ci ? `<span class="cl">Regreso</span>${btn(x.cr)}`
     : `<span class="cl">Ida</span>${btn(x.ci)}<br><span class="cl">Regreso</span>${btn(x.cr)}`;
   const L = claRows(), qn = $('#cqn'); if(qn) qn.textContent = $('#cq').value.trim() ? `${L.length} de ${DATA.filter(r => esDec(r) === !!CLA.dec).length}` : '';
-  $('#cbody').innerHTML = (L.length ? '' : '<tr><td colspan="4" class="cnone">Sin resultados para esa búsqueda.</td></tr>') + L.map(x => `<tr data-ci="${x.i}"><td class="kn">${esc(x.n)}<button type="button" class="ncp" data-ncp="${esc(x.n)}" title="Copiar nombre" aria-label="Copiar nombre de ${esc(tcase(x.n))}">📋</button>${rolTag(x.rol)}<small class="kll2">${esc(x.llt)}</small></td><td class="kll">${esc(x.llt)}</td><td class="cc">${cell(x)}</td>
+  $('#cbody').innerHTML = (L.length ? '' : '<tr><td colspan="4" class="cnone">Sin resultados para esa búsqueda.</td></tr>') + L.map(x => `<tr data-ci="${x.i}"><td class="kn">${esc(x.n)}<button type="button" class="ncp" data-ncp="${esc(x.n)}" title="Copiar nombre" aria-label="Copiar nombre de ${esc(tcase(x.n))}">📋</button>${rolTag(x.rol, x)}<small class="kll2">${esc(x.llt)}</small></td><td class="kll">${esc(x.llt)}</td><td class="cc">${cell(x)}</td>
     ${esDec(DATA[x.i]) ? '<td class="cpdf"></td>' : accBtns(x.i, true)}</tr>${CLA_VF.has(x.i) ? `<tr class="cvfrow"><td colspan="4"><div class="cvfbox">${vueloPropHTML(DATA[x.i])}<button type="button" class="cvfx" data-cvf="${x.i}">▲ Ocultar vuelos</button></div></td></tr>` : ''}`).join('');
   paginar($('#cbody'), 'cla');
 }
@@ -2962,25 +2965,25 @@ function pytRender(){
   if(PYT_F){ // resultado del cuadrito seleccionado
     const L = INV().filter(PYT_FIL[PYT_F][1]).sort((a, b) => a.n.localeCompare(b.n, 'es'));
     h += `<div class="pgrp pres"><h3>${PYT_FIL[PYT_F][0]}</h3><p class="pw"><span class="pc">${L.length} ${L.length===1?'persona':'personas'}</span> · <button type="button" class="pver" data-pf="${PYT_F}">✕ Ver todo</button></p>`
-      + tabla(L.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`)) + '</div>';
+      + tabla(L.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`)) + '</div>';
     $('#pout').innerHTML = h; return;
   }
   h += `<div class="pgrp"><h3>🚗+🏨+✈️ Traslado + pernocta + vuelo</h3><p class="pw"><span class="pc">${tres.length} ${tres.length===1?'persona':'personas'}</span></p>`
-    + tabla(tres.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`)) + '</div>';
+    + tabla(tres.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`)) + '</div>';
   const peSolo = pern.filter(r => !conTraslado(r) && tieneVuelo(r)), peCta = INV().filter(ctaNoLocal).sort((a, b) => a.n.localeCompare(b.n, 'es'));
   h += `<div class="pgrp"><h3>🏨+✈️ Pernocta + vuelo (sin traslado)</h3><p class="pw"><span class="pc">${peSolo.length} ${peSolo.length===1?'persona':'personas'}</span> · llegan en vuelo a CDMX el miércoles 2 de diciembre y se hospedan en el Hotel NH T2 del 2 al 4 de diciembre</p>`
-    + tabla(peSolo.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`)) + '</div>';
+    + tabla(peSolo.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`)) + '</div>';
   if(peCta.length) h += `<div class="pgrp"><h3>🚙 Por su cuenta, no locales (sin traslado ni vuelo)</h3><p class="pw"><span class="pc">${peCta.length} ${peCta.length===1?'persona':'personas'}</span> · llegan y regresan por su cuenta (no aplica traslado terrestre)${peCta.some(tieneHotel) ? '; hospedaje en el Hotel NH T2 la noche del evento (check-in 3 dic · check-out 4 dic)' : ''}</p>`
-    + tabla(peCta.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`)) + '</div>';
+    + tabla(peCta.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`)) + '</div>';
   h += `<div class="pgrp"><h3>🏨 Pernoctan en el Hotel NH Collection Mexico City Airport T2</h3><p class="pw"><span class="pc">${pern.length} ${pern.length===1?'persona':'personas'}</span> · por ruta a su llegada · check-in miércoles 2 dic · check-out viernes 4 dic (incluye la noche del evento)</p>`
-    + tabla(pern.map(r => { return `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`; })) + '</div>';
+    + tabla(pern.map(r => { return `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`; })) + '</div>';
   h += `<div class="pgrp"><h3>🚗 Traslados terrestres por ciudad</h3><p class="pw"><span class="pc">${tras} ${tras===1?'persona':'personas'}</span></p></div>`;
   [...grupos].sort((a, b) => a[1].cd.localeCompare(b[1].cd, 'es')).forEach(([key, g]) => {
     h += `<div class="pgrp"><h3>${esc(key)}</h3><p class="pw"><span class="pc">${g.pax.length}</span>${g.sub ? ' · ' + esc(g.sub) : ''}</p>`
-      + tabla(g.pax.map(({r, det}) => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`)) + '</div>';
+      + tabla(g.pax.map(({r, det}) => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`)) + '</div>';
   });
   h += `<div class="pgrp"><h3>🅿️ Locales (cita 12:00 h · estacionamiento)</h3><p class="pw"><span class="pc">${locales.length} ${locales.length===1?'persona':'personas'}</span> · sin vuelo ni traslado; cita a las 12:00 h en Torre Manacar con estacionamiento.</p>`
-    + tabla(locales.map(r => { return `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`; })) + '</div>';
+    + tabla(locales.map(r => { return `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`; })) + '</div>';
   $('#pout').innerHTML = h;
 }
 function pytTxt(){
@@ -3284,7 +3287,7 @@ function repRender(){
     const th = (k2, lab, cls = '') => `<th class="${cls}"><button type="button" data-rso="${k2}">${lab}${RV.sort === k2 ? (RV.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
     h += `${RV.st ? `<p class="cs">Filtro: <b>${esc(RV.st)}</b> · <button type="button" class="lnk" data-rst="${esc(RV.st)}" style="all:unset;cursor:pointer;color:var(--green);font-weight:700;text-decoration:underline">quitar filtro</button></p>` : ''}
       <div class="ktable-wrap"><table class="rtab rlist"><thead><tr>${th('n', 'Nombre')}${th('tarifa', 'Tarifa', 'hm')}${th('iva', 'IVA', 'hm')}${th('otros', 'Otros imp.', 'hm')}${th('total', 'Total')}</tr></thead>
-      <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b>${esc(tcase(x.n))}</b> <span class="rs" style="background:${bg};color:${fg}">${esc(x.st || 'SIN ESTATUS')}</span> <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small></td><td class="hm">${mxn(x.tarifa)}</td><td class="hm">${mxn(x.iva)}</td><td class="hm">${mxn(x.otros)}</td><td><b>${mxn(x.total)}</b></td></tr>`; }).join('')}</tbody>
+      <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b>${esc(tcase(x.n))}</b> <span class="rs" style="background:${bg};color:${fg}">${esc(x.st || 'SIN ESTATUS')}</span> <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small>${tipoTag(x)}</td><td class="hm">${mxn(x.tarifa)}</td><td class="hm">${mxn(x.iva)}</td><td class="hm">${mxn(x.otros)}</td><td><b>${mxn(x.total)}</b></td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td>Total (${L.length})</td><td class="hm">${mxn(t.tarifa)}</td><td class="hm">${mxn(t.iva)}</td><td class="hm">${mxn(t.otros)}</td><td>${mxn(t.total)}</td></tr></tfoot></table></div>
       ${repNotaHTML()}`;
   }
@@ -3447,7 +3450,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 593;
+const APP_V = 594;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3750,7 +3753,7 @@ const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
     if(r.loc){ const f = lle ? x.ini : L.ult, h = lle ? L.ent : L.sal, t = at(f, h);
       return [{terr: true, tr: true, loc: true, f, l: h, s: h, v: '🅿️ Local · por su cuenta', ini: t, fin: t,
         route: lle ? `Registro ${L.ent} h · ${e.sede}${r.est ? ' · estacionamiento' : ''}` : 'Regresa por su cuenta al terminar el evento'}]; }
-    if(r.tc !== undefined && !r.vu && !(lle ? [r.c1, r.ida] : [r.reg, r.c2]).some(Boolean)){ const f = lle ? x.ini : x.fin;
+    if((r.tipo ? r.tipo === 'terrestre' : r.tc !== undefined && !r.vu) && !(lle ? [r.c1, r.ida] : [r.reg, r.c2]).some(Boolean)){ const f = lle ? x.ini : x.fin;
       return [{terr: true, tr: true, f, l: '—', s: '—', v: '🚐 Traslado terrestre', ini: null, fin: null,
         route: lle ? `${r.tc ? tcase(r.tc) + ' → ' : ''}${e.sede} · punto de salida y horario por confirmar` : `${e.sede} → ${r.tc ? tcase(r.tc) : 'su ciudad'} · horario por confirmar`}]; }
     return trLegs0(r); };
@@ -3760,11 +3763,11 @@ const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
 }
 /* Traslados y hospedaje (Staff) del evento KO */
 { const ps = document.querySelector('#pyt .cs, #pout') && [...document.querySelectorAll('p.cs')].find(p => /Hotel NH/.test(p.textContent)); if(ps) ps.textContent = 'Hospedaje en el hotel sede de cada evento, traslados terrestres y locales, por evento.';
-  const dec = r => /CANCEL/i.test(r.st || ''), terr = r => !r.loc && !dec(r) && r.tc !== undefined && !tieneVuelo(r), vue = r => !r.loc && !dec(r) && !terr(r), loc = r => !!r.loc && !dec(r);
+  const dec = r => /CANCEL/i.test(r.st || ''), terr = r => !r.loc && !dec(r) && (r.tipo ? r.tipo === 'terrestre' : r.tc !== undefined && !tieneVuelo(r)), vue = r => !r.loc && !dec(r) && !terr(r), loc = r => !!r.loc && !dec(r);
   const KPF = {vue:['✈️+🏨 Vuelo + hospedaje', vue], ter:['🚐+🏨 Traslado terrestre + hospedaje', terr], loc:['🅿️ Locales (solo invitación, sin hospedaje)', loc], dec:['❌ Declinan invitación', dec]};
   const nOrd = L => L.sort((a, b) => a.n.localeCompare(b.n, 'es'));
   pytRender = function(){ if(PYT_F && !KPF[PYT_F]) PYT_F = '';
-    const tabla = L => `<div class="ktable-wrap"><table class="ktable"><tbody>${L.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol)}</td></tr>`).join('')}</tbody></table></div>`;
+    const tabla = L => `<div class="ktable-wrap"><table class="ktable"><tbody>${L.map(r => `<tr><td class="kn">${esc(r.n)}${rolTag(r.rol, r)}</td></tr>`).join('')}</tbody></table></div>`;
     const N = k => INV().filter(KPF[k][1]).length, suma = Object.keys(KPF).reduce((a, k) => a + N(k), 0);
     let h = `<div class="pdesg"><b>Desglose exacto (cada persona una sola vez) · toca para ver la lista:</b>
       ${Object.keys(KPF).map(k => `<button type="button" class="pchip${PYT_F === k ? ' on' : ''}" data-pf="${k}" aria-pressed="${PYT_F === k}">${KPF[k][0]} <b>${N(k)}</b></button>`).join('')}

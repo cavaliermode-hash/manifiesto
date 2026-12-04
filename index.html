@@ -3459,7 +3459,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 611;
+const APP_V = 612;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3965,7 +3965,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
     L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
   } else {
-    if(seg) L.push('', t === 'vue' ? 'Con base en su registro y alineado a la agenda del evento, *MetLife* tiene considerados para usted la siguiente propuesta de vuelos y servicios:' : 'Con base en su registro y alineado a la agenda del evento, *MetLife* tiene considerados para usted los siguientes servicios:');
+    if(seg) L.push('', 'Con base en su registro y alineado a la agenda del evento, *MetLife* tiene considerados para usted los siguientes servicios:');
     else L.push('', SEP, '📋 *PARA SU PARTICIPACIÓN LE ESTAMOS CONSIDERANDO' + (t === 'vue' ? ' - PROPUESTA DE VUELOS' : '') + '*', SEP);
     if(t === 'ter') sec('🚐', 'Traslado terrestre de llegada', [['Fecha', `*${x.ci}*`], ['Punto de salida y horario', 'Por confirmar. Se lo compartiremos *al cierre del registro* del evento.'], ['Hacia', `*${e.sede}*`]]);
     else { const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));

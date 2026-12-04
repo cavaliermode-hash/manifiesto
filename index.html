@@ -1300,7 +1300,7 @@ const HOTEL_EXC = {};
 /* Despedida profesional según el tipo de invitado (los locales no viajan) */
 const BYE_VIAJE = 'Le deseamos un excelente viaje y quedamos a sus órdenes para cualquier duda sobre su itinerario. Será un gusto contar con su presencia en ConoceMet by MetLife.';
 const BYE_LOCAL = 'Quedamos a sus órdenes para cualquier duda sobre su participación. Será un gusto contar con su presencia en ConoceMet by MetLife.';
-const despedida = r => (r && r.loc) ? BYE_LOCAL : BYE_VIAJE;
+const despedida = r => window.KO && KO.bye ? KO.bye(r) : (r && r.loc) ? BYE_LOCAL : BYE_VIAJE;
 const INTRO_TXT = 'Nos complace compartirle los detalles de su itinerario y asistencia a ConoceMet by MetLife.';
 const LLEGA_TXT = 'A tu llegada al Aeropuerto de la Ciudad de México te pedimos localizar el logo de MetLife para trasladarte a la sede del evento en Torre Manacar.';
 /* Claves: si la ida y el regreso tienen la misma clave se muestra una sola vez; si son distintas, se separan y se hace énfasis */
@@ -2241,7 +2241,7 @@ async function zipTodos(tipo, rol){
         zip.file(nom + '.pdf', blob); await new Promise(res => setTimeout(res, 0)); }
       msg.innerHTML = `Comprimiendo${partes > 1 ? ` parte ${p + 1} de ${partes}` : ''}… <progress class="zprog" max="${L.length}" value="${fin}"></progress>`;
       const z = await zip.generateAsync({type:'blob'}), url = URL.createObjectURL(z), a = document.createElement('a');
-      a.href = url; a.download = nomZip + (partes > 1 ? ` - parte ${p + 1} de ${partes}` : '') + ' - ConoceMet by MetLife.zip'; document.body.appendChild(a); a.click(); a.remove();
+      a.href = url; a.download = nomZip + (partes > 1 ? ` - parte ${p + 1} de ${partes}` : '') + (window.KO ? ' - Kick Off 2027.zip' : ' - ConoceMet by MetLife.zip'); document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       if(p < partes - 1) await new Promise(res => setTimeout(res, 1200)); }
     msg.textContent = partes > 1 ? `✓ Listo: ${L.length} PDF en ${partes} archivos ZIP (de hasta ${LOTE} cada uno).` : `✓ Listo: ${L.length} PDF en el ZIP.`;
@@ -3450,7 +3450,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 594;
+const APP_V = 595;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3825,10 +3825,157 @@ const koMail = (r, e) => { const x = KOX[e.k], F = 'font-family:Calibri,Arial,sa
   h += p('&nbsp;') + p(`Puede consultar su itinerario en <b>www.manifiestodevuelos.com</b> con su nombre completo.`) + p(`Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.`);
   h += p('&nbsp;') + p(`${esc2((CFG && CFG.yo) || '')}<br>${esc2((CFG && CFG.firma) || '')}`) + '</table>';
   return h; };
-invHTML = (r) => evsDe(r).map(e => koMail(r, e)).join('<hr>') || koMail(r, EVK[0]);
-mailHTML = (r) => evsDe(r).map(e => koMail(r, e)).join('<hr>') || koMail(r, EVK[0]);
-invWa = r => evsDe(r).map(e => koTxt(r, e, true)).join('\n\n— — —\n\n') || koTxt(r, EVK[0], true);
-mailTxt = r => evsDe(r).map(e => koTxt(r, e, false)).join('\n\n') || koTxt(r, EVK[0], false);
+/* Invitación y confirmación del .com con el MISMO diseño del .net (ConoceMet): Calibri 11, barras verdes, bloques amarillos,
+   cuadros verdes, tarjetas de vuelo con logo y aviso amarillo; solo cambia el contenido al evento KO de cada invitado. */
+const kTipo = r => r.loc || r.tipo === 'local' ? 'loc' : (r.tipo === 'terrestre' || (!r.tipo && r.tc !== undefined && !r.vu && ![r.c1, r.ida, r.reg, r.c2].some(Boolean))) ? 'ter' : 'vue';
+const kDia = f => { const d = new Date(f + 'T12:00:00'); return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
+const kCorto = f => { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]; };
+const kFechas = e => e.d.charAt(0).toLowerCase() + e.d.slice(1);
+const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches');
+const KBYE = (r, e) => (kTipo(r) === 'loc' ? 'Quedamos a sus órdenes para cualquier duda sobre su participación.' : 'Le deseamos un excelente viaje y quedamos a sus órdenes para cualquier duda sobre su itinerario.') + ` Será un gusto contar con su presencia en ${e.n} 2027.`;
+window.KO.bye = r => KBYE(r, evDe(r));
+const KMET = x => `Le recordamos que MetLife cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento (check in ${x.ci.toLowerCase()} · check out ${x.co.toLowerCase()}).`;
+const kHtml = () => { const MUT = '#5C6B80', INK = '#16301F', G = '#136c34';
+  const T = (t, c = INK, w = 'normal', extra = '') => { const x = `<font color="${c}" face="Calibri" size="2"><span style="font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:${w};color:${c};${extra}">${t}</span></font>`; return w === 'bold' ? `<b>${x}</b>` : x; };
+  const p = (t, st = '') => `<tr><td style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:${INK};${st}">${t}</td></tr>`;
+  const h2 = t => `<tr><td style="padding:16px 0 6px"><table cellpadding="0" cellspacing="0"><tr><td width="4" bgcolor="${G}" style="background:${G};width:4px">&nbsp;</td><td style="padding-left:8px">${T(t.toUpperCase(), G, 'bold', 'letter-spacing:.5px')}</td></tr></table></td></tr>`;
+  const rows = R => R.map(([k, v]) => `<tr><td valign="top" width="150" style="width:150px;padding:1px 8px 1px 0">${T(k, MUT, 'bold')}</td><td style="padding:1px 0;line-height:1.35">${T(v)}</td></tr>`).join('');
+  const blk = (ic, t, R) => `<tr><td style="padding:5px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border:1.5px solid #EBCB72;border-left:5px solid #E0A100;border-radius:8px;padding:6px 11px">${T(ic + ' ' + t.toUpperCase(), '#6B4A00', 'bold', 'letter-spacing:.5px')}<table cellpadding="0" cellspacing="0" style="margin-top:2px">${rows(R)}</table></td></tr></table></td></tr>`;
+  const verde = (tit, txt) => `<tr><td style="padding:5px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#E3F1E7" style="background:#E3F1E7;border:2px solid ${G};border-radius:8px;padding:8px 12px;line-height:1.4">${T(tit, G, 'bold')}${txt ? '<br>' + T(txt) : ''}</td></tr></table></td></tr>`;
+  const imp = t => `<tr><td style="padding-top:12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFF7E6" style="background:#FFF7E6;border-left:4px solid #E0A100;padding:10px 14px;line-height:1.4">${t}</td></tr></table></td></tr>`;
+  const dia = f => `<tr><td style="padding:14px 0 4px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#EAF5EE" style="background:#EAF5EE;border-left:5px solid ${G};border-radius:6px;padding:7px 12px">${T('📅 ' + kDia(f).toUpperCase(), '#0F3D22', 'bold', 'letter-spacing:.6px')}</td></tr></table></td></tr>`;
+  const key = (lab, v) => `<tr><td style="padding:6px 0"><table cellpadding="6" cellspacing="0"><tr><td bgcolor="#D7EBDD" style="background:#D7EBDD;border:2px solid ${G};border-radius:8px;padding:6px 12px">${T(lab.toUpperCase(), '#0F3D22', 'normal', 'letter-spacing:.5px')}&nbsp;&nbsp;${T(esc2(v), '#0F3D22', 'bold', "font-family:'Courier New',monospace;letter-spacing:2px")}</td></tr></table></td></tr>`;
+  const imgB = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, ''), Tb = (t, w = 'normal') => T(t, '#222222', w);
+  const card = (dir, l) => { const lg = LOGO_AL(l.v), m = legMin(l), du = m > 0 ? `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')} (Sin paradas)` : '';
+    const td = (t, st = '') => `<td style="padding:2px 6px 2px 0;${st}">${t}</td>`;
+    return `<tr><td style="padding:10px 0 2px">${T(dir.toUpperCase(), G, 'bold')} ${Tb('· ' + esc2(fV(l.f, true)))}</td></tr>
+    <tr><td style="padding:0 0 4px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#EFEFEF" style="background:#EFEFEF;padding:10px 12px"><table width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td width="100" valign="top" style="width:100px;padding:4px 10px 0 0">${lg ? `<img src="${imgB + lg}" width="78" alt="${esc2(String(l.v).replace(/\s*\d+$/, ''))}" style="width:78px;max-height:24px;height:auto;display:block;border:0">` : ''}</td>
+      <td valign="top"><table width="100%" cellpadding="0" cellspacing="0">
+        <tr><td colspan="3" style="padding:0 0 6px">${Tb(esc2(lg ? LINEA(l.v).replace(/^(Aeromexico|Volaris|Viva Aerobus) /, 'Vuelo ') : LINEA(l.v)), 'bold')}</td></tr>
+        <tr>${td(Tb('Salida', 'bold'), 'width:90px')}${td(Tb(esc2(fV(l.f) + ' ' + (l.s || '')), 'bold'), 'width:190px')}${td(Tb(AERO_B(l.o)))}</tr>
+        <tr>${td(Tb('Llegada', 'bold'))}${td(Tb(esc2(fV(l.f) + ' ' + (l.l || '')), 'bold'))}${td(Tb(AERO_B(l.d)))}</tr>
+        <tr>${td(Tb('Duración'))}${td('')}${td(Tb(du))}</tr>
+      </table></td></tr></table></td></tr></table></td></tr>`; };
+  const wrap = b => `<table width="100%" cellpadding="4" cellspacing="0" style="width:100%;max-width:1000px;font-family:Calibri,Arial,sans-serif;font-size:11pt;background:#ffffff">${b}</table>`;
+  return {MUT, INK, G, T, p, h2, blk, verde, imp, dia, key, card, wrap}; };
+const kHosp = (r, e, x) => [[e.sede, `<b>Check in ${kCorto(x.ini)}</b> · <b>Check out ${kCorto(x.fin)}</b> · ${kNoches(x)}`]].concat(r.hs ? [['Habitación', esc2(r.hs.replace(/^Habitación\s*/i, '').replace(/^\w/, c => c.toUpperCase()))]] : []);
+const kNotas = r => (r.notas || []).filter(n => n.k === 'ko').map(n => n.t);
+/* INVITACIÓN (correo) */
+const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} = H, x = KOX[e.k], t = kTipo(r), INK = H.INK, MUT = H.MUT;
+  let b = p(`${T('Estimado(a)', MUT)} ${T(esc2(r.n.toUpperCase()), INK, 'bold')}`, 'padding-top:12px');
+  const SEDE = `que se llevará a cabo el <b>${kFechas(e)}</b> en el <b>${e.sede}</b> (${e.dir}).`;
+  b += p(T('Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es <b>${esc2(CFG.yo)}</b>.` : '.')), 'padding-top:4px');
+  b += p(T((CFG.ag ? `Le escribo de <b>${esc2(CFG.ag)}</b> en representación de <b>MetLife</b>` : 'Le escribimos en representación de <b>MetLife</b>') + ` para dar seguimiento a su participación al evento <b>${e.n} 2027</b>, ` + SEDE), 'padding-top:8px;padding-bottom:4px');
+  if(t === 'loc'){
+    b += h2('Detalles de su participación');
+    b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda del evento.'), 'padding-bottom:4px');
+    b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `<b>Los días del evento</b> · ${e.sede}` : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]);
+    b += verde('📅 Registro', `<b>${x.reg}</b> · ${e.sede}.`);
+    b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]);
+    b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
+  } else {
+    b += h2(t === 'vue' ? 'Para su participación le estamos considerando - Propuesta de vuelos' : 'Para su participación le estamos considerando');
+    if(t === 'ter') b += blk('🚐', 'Traslado terrestre de llegada', [['Fecha', `<b>${x.ci}</b>`], ['Punto de salida y horario', 'Por confirmar. Se lo compartiremos <b>al cierre del registro</b> del evento.'], ['Hacia', `<b>${e.sede}</b>`]]);
+    else { const L = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
+      b += L.length ? L.map(([l, d]) => card(d, l)).join('') + p(T('Horarios en hora local de cada aeropuerto.', MUT), 'font-size:9pt;padding-bottom:4px') : p(T('Su vuelo se encuentra en proceso de emisión.'));
+      b += blk('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase <b>turista</b>'], ['Equipaje de mano', 'En cabina, máximo <b>15 kg</b>'], ['Equipaje documentado', r.nd ? '<b>N/A</b>' : 'Máximo <b>25 kg</b>'], ['Asientos', '<b>Asignados</b>']]); }
+    b += blk('🏨', 'Hospedaje', kHosp(r, e, x));
+    b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]);
+    if(t === 'ter') b += blk('🚐', 'Traslado terrestre de regreso', [['Fecha', `<b>${x.co}</b>`], ['Desde', `<b>${e.sede}</b>`], ['Horario', 'Se le compartirá <b>al cierre del registro</b>']]);
+    kNotas(r).forEach(n => { b += verde('📍 ' + esc2(n), ''); });
+    if(t === 'vue'){ b += imp(T('Importante.- ', INK, 'bold') + T('Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un <b>cargo por cambio</b> y posiblemente <b>diferencia de tarifa</b>, los cuales tendrán que ser cubiertos por su parte.') + '<br><br>' + T(esc2(KMET(x)).replace('MetLife', '<b>MetLife</b>')));
+      b += p(T('Esperamos su validación respondiendo con la siguiente leyenda: <b>“Estoy de acuerdo con el itinerario de vuelo, proceder con la compra”</b>.'), 'padding-top:12px'); }
+    else b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
+  }
+  b += p(T('Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.'), 'padding-top:12px');
+  b += p(T('Continúo a sus órdenes.'), 'padding-top:8px') + p(T('Saludos cordiales,'), 'padding-top:8px');
+  return H.wrap(b); };
+/* CONFIRMACIÓN (correo): itinerario día por día */
+const koConf = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, dia, key, card} = H, x = KOX[e.k], t = kTipo(r), INK = H.INK, MUT = H.MUT, G = H.G;
+  let b = p(`${T('Estimado(a)', MUT)} ${T(esc2(r.n.toUpperCase()), INK, 'bold')}`, 'padding-top:12px') + p(T('&nbsp;'));
+  b += p(T(`Nos complace compartirle los detalles de su itinerario y asistencia a <b>${e.n} 2027</b>.`), 'padding-top:4px;padding-bottom:4px');
+  const legs = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
+  if(t === 'vue'){ const u = claveUna(r);
+    b += p(T('Adjunto encontrará su <b>boleto electrónico</b>. Le solicitamos <b>verificar nombre, ruta, fechas y horarios de vuelo</b>, y <b>notificarnos de inmediato cualquier discrepancia</b> para realizar los ajustes necesarios.'), 'padding-top:14px;padding-bottom:4px');
+    if(!legs.length) b += p(T('Sus vuelos están en proceso de emisión. En cuanto estén confirmados le compartiremos su clave de reserva y sus horarios.'));
+    else if(dosClaves(r)) b += p(T('Su viaje tiene dos claves de reserva distintas: la clave de ida aparece en su vuelo de ida y la clave de regreso en su vuelo de regreso.'));
+    else if(!u.k || /^[\s\-–—]*$/.test(u.k)) b += p(T('Su clave de reserva se compartirá en cuanto esté confirmada.'));
+    else b += key(u.lab, u.k); }
+  b += h2('Su itinerario día por día');
+  const E = [], add = (f, o, h) => E.push({f, o, h});
+  if(t === 'loc'){ add(x.ini, 1, verde('📅 Registro', `<b>${x.reg}</b> · ${e.sede}, ${e.dir}.`));
+    add(x.ini, 2, blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '<b>Los días del evento</b>' : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']])); }
+  else {
+    legs.forEach(([l, d]) => add(l.f, d === 'Ida' ? 1 : 5, (dosClaves(r) && (d === 'Ida' ? l === (r.c1 || r.ida) : l === (r.reg || r.c2)) ? key(d === 'Ida' ? 'Clave de reserva de ida' : 'Clave de reserva de regreso', d === 'Ida' ? r.ci : r.cr) : '') + card(d, l)));
+    if(t === 'ter'){ add(x.ini, 1, verde('🚐 Traslado terrestre de llegada', `Desde su ciudad a <b>${e.sede}</b>. El <b>punto de salida y el horario</b> se le compartirán al cierre del registro.`));
+      add(x.fin, 5, verde('🚐 Traslado terrestre de regreso', `De <b>${e.sede}</b> a su ciudad. El horario se le compartirá al cierre del registro.`)); }
+    add(x.ini, 2, blk('🏨', 'Hospedaje', kHosp(r, e, x)));
+    add(x.fin, 4, blk('🛎️', 'Check-out del ' + e.sede, [['Fecha', `<b>${x.co}</b>`]])); }
+  add(x.ini, 2.5, blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]));
+  kNotas(r).forEach(n => add(x.ini, 2.8, verde('📍 ' + esc2(n), '')));
+  E.sort((a, c) => a.f.localeCompare(c.f) || a.o - c.o); let fa = null;
+  E.forEach(y => { if(y.f !== fa){ fa = y.f; b += dia(y.f); } b += y.h; });
+  if(t === 'vue' && legs.length) b += p(T('Horarios de vuelo en hora local de cada aeropuerto.', MUT), 'font-size:9pt');
+  if(t === 'vue'){ b += h2('Puntos importantes de su vuelo');
+    const pts = [...document.querySelectorAll('section.important li')].map(li => `<tr><td valign="top" style="padding:3px 6px 3px 0">${T('•', G, 'bold')}</td><td style="padding:3px 0">${T(li.innerHTML.replace(/<b>/g, `<b style="color:${INK}">`))}</td></tr>`).join('');
+    b += `<tr><td bgcolor="#F0F8F2" style="background:#F0F8F2;border-left:4px solid ${G};padding:10px 14px"><table cellpadding="0" cellspacing="0">${pts}</table></td></tr>`; }
+  b += `<tr><td style="padding-top:12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFF7E6" style="background:#FFF7E6;border-left:4px solid #E0A100;padding:10px 14px">${T('Importante.- ' + (t === 'loc' ? `Le recordamos que su registro es el ${x.reg.charAt(0).toLowerCase() + x.reg.slice(1)} en el ${e.sede}` + (r.est ? ', y que aplica estacionamiento.' : '.') : KMET(x)), INK, 'bold')}</td></tr></table></td></tr>`;
+  b += p(T(esc2(KBYE(r, e)).replace(e.n + ' 2027', `<b>${e.n} 2027</b>`))) + (CFG.firma ? p(T(esc2(CFG.firma), G, 'bold', 'font-style:italic'), 'padding-top:6px;padding-bottom:10px') : '');
+  return H.wrap(b); };
+/* WhatsApp de INVITACIÓN (mismo formato que el .net) */
+const koInvWa = (r, e) => { const base = location.origin + location.pathname.replace(/[^\/]*$/, ''), SEP = '━━━━━━━━━━━━━━', L = [], x = KOX[e.k], t = kTipo(r);
+  const sec = (ic, tt, R) => { L.push('', `${ic} *${tt.toUpperCase()}*`); R.forEach(([k, v]) => L.push(k ? `• *${k}:* ${v}` : `• ${v}`)); };
+  const fl = (lab, l) => [`${lab === 'IDA' ? '🛫' : '🛬'} *${lab} · ${l.v}*`, `• ${fmtDate(l.f)} · ${cityOf(l.o)} ${l.s} h → ${cityOf(l.d)} ${l.l} h`];
+  const ev = `*Durante el evento · ${kFechas(e).replace(/ de 2027$/, '')}*`;
+  L.push(`👋 Estimado(a) *${r.n.toUpperCase()}*`, '', 'Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es *${CFG.yo}*.` : '.'), '',
+    (CFG.ag ? `Le escribo de *${CFG.ag}* en representación de *MetLife*` : 'Le escribimos en representación de *MetLife*') + ` para dar seguimiento a su participación al evento *${e.n} 2027*, que se llevará a cabo el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`);
+  if(t === 'loc'){
+    L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda del evento.');
+    sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `*Los días del evento* · ${e.sede}` : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]);
+    sec('📅', 'Registro', [['', `*${x.reg}* · ${e.sede}.`]]);
+    sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
+    L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
+  } else {
+    L.push('', SEP, '📋 *PARA SU PARTICIPACIÓN LE ESTAMOS CONSIDERANDO' + (t === 'vue' ? ' - PROPUESTA DE VUELOS' : '') + '*', SEP);
+    if(t === 'ter') sec('🚐', 'Traslado terrestre de llegada', [['Fecha', `*${x.ci}*`], ['Punto de salida y horario', 'Por confirmar. Se lo compartiremos *al cierre del registro* del evento.'], ['Hacia', `*${e.sede}*`]]);
+    else { const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
+      L.push(''); if(lg.length) lg.forEach(y => L.push(...y)); else L.push('Su vuelo se encuentra en proceso de emisión.');
+      sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*'], ['Equipaje documentado', r.nd ? '*N/A*' : 'Máximo *25 kg*'], ['Asientos', '*Asignados*']]); }
+    sec('🏨', 'Hospedaje', [[e.sede, `*Check in ${kCorto(x.ini)}* · *Check out ${kCorto(x.fin)}* · ${kNoches(x)}`]].concat(r.hs ? [['Habitación', r.hs.replace(/^Habitación\s*/i, '').replace(/^\w/, c => c.toUpperCase())]] : []));
+    sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
+    if(t === 'ter') sec('🚐', 'Traslado terrestre de regreso', [['Fecha', `*${x.co}*`], ['Desde', `*${e.sede}*`], ['Horario', 'Se le compartirá *al cierre del registro*']]);
+    kNotas(r).forEach(n => L.push('', '📍 ' + n));
+    if(t === 'vue') L.push('', SEP, '', '*Importante.-* Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un *cargo por cambio* y posiblemente *diferencia de tarifa*, los cuales tendrán que ser cubiertos por su parte.', '',
+      KMET(x).replace('MetLife', '*MetLife*'), '', 'Esperamos su validación respondiendo con la siguiente leyenda: *“Estoy de acuerdo con el itinerario de vuelo, proceder con la compra”*.');
+    else L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
+  }
+  L.push('', '🗓️ *Agenda del evento:*', base + 'agenda-ko-' + e.k + '.png', '',
+    'Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.', '', 'Continúo a sus órdenes.', '', 'Saludos cordiales,');
+  return L.join('\n'); };
+/* Texto de la CONFIRMACIÓN (mismo formato que el .net) */
+const koConfTxt = (r, e) => { const L = [], x = KOX[e.k], t = kTipo(r), legs = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
+  L.push(`Estimado(a) ${r.n.toUpperCase()}:`, '', `Nos complace compartirle los detalles de su itinerario y asistencia a ${e.n} 2027.`, '');
+  if(t === 'vue'){ L.push('DATOS DE SU RESERVACIÓN AÉREA'); const u = claveUna(r);
+    if(!legs.length) L.push('Sus vuelos están en proceso de emisión.'); else if(dosClaves(r)) L.push('Su viaje tiene dos claves de reserva distintas: la clave de ida aparece en su vuelo de ida y la clave de regreso en su vuelo de regreso.'); else L.push(`${u.lab.toUpperCase()}: [ ${u.k} ]`); L.push(''); }
+  L.push('SU ITINERARIO DÍA POR DÍA'); const E = [], add = (f, o, ls) => E.push({f, o, ls});
+  if(t === 'loc') add(x.ini, 1, ['📅 REGISTRO', `${x.reg} · ${e.sede}, ${e.dir}.`, `Estacionamiento: ${r.est ? 'los días del evento' : 'no aplica'} · Hospedaje: no aplica (participante local)`]);
+  else { legs.forEach(([l, d]) => add(l.f, d === 'Ida' ? 1 : 5, [`✈️ Vuelo de ${d.toLowerCase()}: ${l.v} · ${l.o} ${l.s} > ${l.d} ${l.l} (hora local)`]));
+    if(t === 'ter'){ add(x.ini, 1, ['🚐 TRASLADO TERRESTRE DE LLEGADA', `Desde su ciudad a ${e.sede}. El punto de salida y el horario se le compartirán al cierre del registro.`]); add(x.fin, 5, ['🚐 TRASLADO TERRESTRE DE REGRESO', `De ${e.sede} a su ciudad. El horario se le compartirá al cierre del registro.`]); }
+    add(x.ini, 2, ['🏨 HOSPEDAJE', `- ${e.sede}: Check in ${kCorto(x.ini)} · Check out ${kCorto(x.fin)} · ${kNoches(x)}`].concat(r.hs ? ['- ' + r.hs] : []));
+    add(x.fin, 4, ['🛎️ CHECK-OUT DEL ' + e.sede.toUpperCase(), x.co]); }
+  add(x.ini, 2.5, ['🍽️ DURANTE EL EVENTO', '- Incluye: Alimentos programados de acuerdo con la agenda del evento.']);
+  kNotas(r).forEach(n => add(x.ini, 2.8, ['📍 ' + n]));
+  E.sort((a, c) => a.f.localeCompare(c.f) || a.o - c.o); let fa = null;
+  E.forEach(y => { if(y.f !== fa){ fa = y.f; L.push('', '📅 ' + kDia(y.f).toUpperCase()); } else L.push(''); L.push(...y.ls); });
+  if(t === 'vue'){ L.push('', 'PUNTOS IMPORTANTES DE SU VUELO'); document.querySelectorAll('section.important li').forEach(li => L.push('- ' + li.innerText.trim())); }
+  L.push('', 'Importante.- ' + (t === 'loc' ? `Le recordamos que su registro es el ${x.reg.charAt(0).toLowerCase() + x.reg.slice(1)} en el ${e.sede}.` : KMET(x)), '', KBYE(r, e), '', CFG.firma || '');
+  return L.join('\n'); };
+const kEvs = r => evsDe(r).length ? evsDe(r) : [EVK[0]];
+invHTML = r => icoHTML(kEvs(r).map(e => koInv(r, e)).join('<br><hr><br>'));
+mailHTML = r => icoHTML(kEvs(r).map(e => koConf(r, e)).join('<br><hr><br>'));
+invWa = r => waSobrio(kEvs(r).map(e => koInvWa(r, e)).join('\n\n— — —\n\n'));
+mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */
 const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; while(tw.nextNode()) if(/ConoceMet/.test(tw.currentNode.nodeValue)) L.push(tw.currentNode);
   L.forEach(n => n.nodeValue = n.nodeValue.replace(/ConoceMet by MetLife/g, 'Kick Off 2027').replace(/ConoceMet/g, 'Kick Off 2027')); };

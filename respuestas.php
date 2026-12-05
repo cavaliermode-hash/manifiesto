@@ -37,6 +37,15 @@ if ($m !== 'POST') out(405, ['error' => 'metodo']);
 $in = json_decode(file_get_contents('php://input'), true);
 if (!is_array($in)) out(400, ['error' => 'datos']);
 
+/* Staff: borrar una respuesta (pruebas o respuestas por error) */
+if (isset($in['del'])) {
+  if (!staff_ok()) out(403, ['error' => 'llave']);
+  $k = (string)$in['del'];
+  $fh = fopen($file, 'c+'); flock($fh, LOCK_EX); $all = json_decode(stream_get_contents($fh), true) ?: [];
+  unset($all[$k]);
+  ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($all, JSON_UNESCAPED_UNICODE)); fflush($fh); flock($fh, LOCK_UN); fclose($fh);
+  out(200, ['ok' => 1]);
+}
 /* Staff: marcar atendido / pendiente */
 if (isset($in['att'])) {
   if (!staff_ok()) out(403, ['error' => 'llave']);

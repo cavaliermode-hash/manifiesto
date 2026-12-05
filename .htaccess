@@ -16,7 +16,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 # No servir archivos internos del repositorio
-RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME) - [F,L]
+RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME|_resp) - [F,L]
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(html|json|js|webmanifest)$">

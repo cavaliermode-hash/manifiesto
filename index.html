@@ -931,6 +931,11 @@ body.kosel:not(.vctl) .controls, body.kosel:not(.vctl) main.wrap, body.kosel:not
 .rtag.ttag{background:#EEF4F0!important;color:#126B30!important;border-radius:999px!important;padding:1px 8px!important;margin-left:6px;font-size:11.5px!important;font-weight:600!important}.rtag.ttag-local{background:#F1F1EE!important;color:#4D534D!important}.rtag.ttag-terrestre{background:#FFF4E5!important;color:#8A4B00!important}
 .korev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}.korev button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid rgba(23,26,23,.14);border-radius:12px;background:#fff}.korev button b{font:600 15px var(--body);color:#181B18}.korev button span{font-size:12.5px;color:#5F665F}.korev button[aria-selected=true]{border-color:#126B30;background:#E8F1EB;box-shadow:inset 0 0 0 1px #126B30!important}.korev button[aria-selected=true] b{color:#126B30}.rtag.kevt{background:#EEF2F8!important;color:#1F4E8C!important}@media (max-width:640px){.korev{grid-template-columns:1fr}}
 html.koc .ctab thead th:nth-child(2),html.koc .ctab #cbody tr:not(.cvfrow) > td:nth-child(2):not([colspan]){display:none}
+#kosel .koresp{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:4px solid #126B30;border-radius:14px;padding:18px 20px}#kosel .koresp h3{margin:0 0 6px;font:600 18px var(--body);color:#126B30}#kosel .koresp .kors{margin:0 0 14px;color:#4D534D;line-height:1.55}
+#kosel .korb{display:flex;flex-wrap:wrap;gap:8px}#kosel .kro{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 16px;border-radius:10px;border:1.5px solid rgba(23,26,23,.18);background:#fff;font:600 14.5px/1.3 var(--body);color:#181B18}#kosel .kro.pri{background:#126B30;border-color:#126B30;color:#fff}#kosel .kro.neg{color:#8A2B2B;border-color:rgba(138,43,43,.35)}#kosel .kro[aria-pressed=true]{box-shadow:0 0 0 3px rgba(18,107,48,.25)!important}#kosel .kro.neg[aria-pressed=true]{box-shadow:0 0 0 3px rgba(138,43,43,.2)!important}
+#kosel .korc{margin-top:14px}#kosel .korc label{display:block;font-weight:600;margin-bottom:6px}#kosel .korc label span{font-weight:400;color:#6F756F}#kosel .korc textarea{width:100%;box-sizing:border-box;border:1px solid rgba(23,26,23,.18);border-radius:10px;padding:10px 12px;font:15px/1.5 var(--body);resize:vertical}#kosel .kosend{all:unset;cursor:pointer;margin-top:10px;padding:11px 18px;border-radius:10px;background:#181B18;color:#fff;font:600 14.5px var(--body)}
+#kosel .korm{margin-top:4px;line-height:1.6;color:#2B302B}#kosel .korm p{margin:0 0 10px}#kosel .korya{background:#E8F1EB;color:#126B30;border-radius:8px;padding:8px 12px}#kosel .korcm{font-style:italic;color:#4D534D}#kosel .korerr{background:#FDECEC;color:#8A2B2B;border-radius:8px;padding:8px 12px}@media (max-width:640px){#kosel .kro{flex:1 1 100%;text-align:center}}
+.rchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.rchips button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid rgba(23,26,23,.15);background:#fff;font:600 13px var(--body)}.rchips button[aria-pressed=true]{background:#E8F1EB;border-color:#126B30;color:#126B30}.rchips .rref{margin-left:auto}.rtres td{vertical-align:top;padding:8px}.rtres .rcom{font-style:italic;color:#4D534D;max-width:320px;white-space:normal}.ratt{all:unset;cursor:pointer;padding:4px 10px;border:1px solid rgba(23,26,23,.2);border-radius:8px;font:600 12.5px var(--body);white-space:nowrap}.ratt.on{border-color:transparent;color:#126B30}.rhist{color:var(--muted);font-weight:400}
 #kosel .kosrch{display:flex;gap:8px;margin-top:14px}
 #kosel .koin{position:relative;flex:1;min-width:0;display:flex}#kosel .koin input{padding-right:46px}#kosel .koin input::-webkit-search-cancel-button{display:none}
 #kosel .kosrch .kox{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#ECEDEA;color:#181B18;font:600 18px/32px var(--body);justify-content:center}#kosel .kosrch .kox[hidden]{display:none}
@@ -3460,7 +3465,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 630;
+const APP_V = 631;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3747,9 +3752,46 @@ if(SEL) w.addEventListener('input', ev => { const f = ev.target.closest('.kosrch
 if(SEL) w.addEventListener('click', ev => { const x = ev.target.closest('.kox'); if(!x) return; const f = x.closest('.kosrch'), out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo');
   f.q.value = ''; x.hidden = true; KOQ = ''; KOR = null; out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; f.q.focus(); });
 if(SEL) w.addEventListener('keydown', ev => { if(ev.key === 'Enter' && ev.target.closest('.kosrch input')) KOENT = true; });
+/* Respuesta del invitado desde su reserva (se guarda en el servidor: respuestas.php). Se identifica con el mismo id cifrado del nombre; no se guarda el nombre. */
+const KRT = r => r.loc || r.tipo === 'local' ? 'loc' : (r.tipo === 'terrestre' || (!r.tipo && r.tc !== undefined && !r.vu)) ? 'ter' : 'vue';
+const KROP = {
+  vue: [['acepto', 'Acepto el itinerario, proceder con la compra', 'pri'], ['cambio', 'Solicitar un cambio en mi itinerario', ''], ['no', 'No podré asistir', 'neg']],
+  ter: [['acepto', 'Confirmo mi asistencia y mi traslado', 'pri'], ['cambio', 'Necesito ajustar mi traslado', ''], ['no', 'No podré asistir', 'neg']],
+  loc: [['acepto', 'Confirmo mi asistencia', 'pri'], ['coment', 'Agregar un comentario', ''], ['no', 'No podré asistir', 'neg']]};
+const KRLAB = {acepto: {vue: 'Aceptó itinerario · proceder con la compra', ter: 'Confirmó asistencia y traslado', loc: 'Confirmó asistencia'}, cambio: {vue: 'Solicita cambio de itinerario', ter: 'Solicita ajuste de traslado'}, coment: {loc: 'Dejó un comentario'}, no: {vue: 'No asistirá', ter: 'No asistirá', loc: 'No asistirá'}};
+const KRMSG = (t, op) => {
+  const fin = '<p>Quedo a sus órdenes para cualquier duda o información adicional.</p><p>Saludos cordiales.</p>';
+  if(op === 'acepto') return '<p><b>Agradecemos su pronta respuesta.</b></p>' + (
+    t === 'vue' ? '<p>Su asistencia queda confirmada, no debe hacer nada más por el momento. Sus boletos le serán compartidos <b>entre 5 y 3 días antes de la fecha del evento</b> con base en el itinerario propuesto. Le pedimos estar atento a su correo electrónico durante ese periodo para recibirlos oportunamente junto con más detalles.</p>'
+    : t === 'ter' ? '<p>Su asistencia queda confirmada, no debe hacer nada más por el momento. Le pedimos estar atento a su correo electrónico para recibir oportunamente los detalles de su traslado.</p>'
+    : '<p>Su asistencia queda confirmada, no debe hacer nada más por el momento. Este evento es de gran relevancia y su presencia será de gran enriquecimiento; con gusto esperamos poder darle la bienvenida.</p>') + fin;
+  if(op === 'no') return '<p><b>Agradecemos su respuesta.</b></p><p>Lamentamos que no pueda acompañarnos en esta ocasión; seguimos en contacto para futuros eventos.</p>' + fin;
+  return '<p><b>Agradecemos su respuesta.</b></p><p>Hemos recibido su ' + (op === 'coment' ? 'comentario' : 'solicitud') + '. Nuestro equipo la revisará y, de ser necesario, nos pondremos en contacto con usted.</p>' + fin; };
+const KRAPI = 'respuestas.php';
+const koResp = (r, e) => { const t = KRT(r);
+  return `<section class="koresp" data-t="${t}" data-kre="${e.k}"><h3>Su respuesta</h3><p class="kors">${t === 'vue' ? 'Revise su propuesta de vuelos y su hospedaje, y elija una opción. Su respuesta queda registrada y nuestro equipo le dará seguimiento.' : t === 'ter' ? 'Revise su traslado y su hospedaje, y elija una opción. Su respuesta queda registrada y nuestro equipo le dará seguimiento.' : 'Confírmenos su asistencia o déjenos un comentario. Su respuesta queda registrada y nuestro equipo le dará seguimiento.'}</p>
+    <div class="korb">${KROP[t].map(([k, l, c]) => `<button type="button" class="kro ${c}" data-kro="${k}">${l}</button>`).join('')}</div>
+    <div class="korc" hidden><label for="korcom">Comentarios <span>(opcional)</span></label><textarea id="korcom" maxlength="600" rows="3" placeholder="Escriba aquí su comentario o el cambio que necesita"></textarea><button type="button" class="kosend">Enviar respuesta</button></div>
+    <div class="korm" role="status" hidden></div></section>`; };
+const koRespShow = (sec, t, d) => { const m = sec.querySelector('.korm'); sec.querySelector('.korb').hidden = true; sec.querySelector('.korc').hidden = true; sec.querySelector('.kors').hidden = true;
+  const f = d.ts ? new Date(d.ts).toLocaleString('es-MX', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+  m.innerHTML = `<p class="korya">Respuesta registrada${f ? ' · ' + f : ''}: <b>${(KRLAB[d.op] || {})[t] || ''}</b></p>` + (d.c ? `<p class="korcm">“${esc2(d.c)}”</p>` : '') + KRMSG(t, d.op) + `<button type="button" class="kolink korcamb">Modificar mi respuesta</button>`; m.hidden = false; };
+const koRespLoad = async (r, e) => { const sec = w.querySelector('.koresp'); if(!sec) return; try{ const id = await Cifra.idDe(canonN(r.n)); sec.dataset.id = id;
+  const q = await fetch(KRAPI + '?id=' + encodeURIComponent(id) + '&ev=' + e.k, {cache: 'no-store'}); if(q.ok){ const d = await q.json(); if(d && d.op) koRespShow(sec, KRT(r), d); } }catch(x){} };
+if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest('.koresp'); if(!sec) return; const t = sec.dataset.t;
+  const camb = ev.target.closest('.korcamb'); if(camb){ sec.querySelector('.korm').hidden = true; sec.querySelector('.korb').hidden = false; sec.querySelector('.kors').hidden = false; return; }
+  const b = ev.target.closest('[data-kro]');
+  if(b){ sec.querySelectorAll('[data-kro]').forEach(x => x.setAttribute('aria-pressed', x === b)); sec.dataset.op = b.dataset.kro; const c = sec.querySelector('.korc'); c.hidden = false;
+    c.querySelector('label').innerHTML = b.dataset.kro === 'acepto' || b.dataset.kro === 'no' ? 'Comentarios <span>(opcional)</span>' : 'Comentarios'; c.querySelector('textarea').focus(); return; }
+  const s = ev.target.closest('.kosend'); if(!s || !sec.dataset.op) return; const com = sec.querySelector('textarea').value.trim();
+  if((sec.dataset.op === 'cambio' || sec.dataset.op === 'coment') && !com){ sec.querySelector('textarea').focus(); sec.querySelector('textarea').placeholder = 'Por favor escriba su comentario'; return; }
+  s.disabled = true; s.textContent = 'Enviando…';
+  const d = {id: sec.dataset.id, ev: sec.dataset.kre, t, op: sec.dataset.op, c: com, ts: Date.now()};
+  try{ const q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)}); if(!q.ok) throw 0; koRespShow(sec, t, d); }
+  catch(x){ s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
-  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + koResp(KOR, e); koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
   out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); const kx = w.querySelector('.kox'); if(kx) kx.hidden = true; } KOQ = ''; });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
@@ -4041,6 +4083,42 @@ const kCorta = t => t
   .replace(/\n\n\S*\s*\*Agenda del evento:\*\n\S+/g, '')
   .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.');
 document.documentElement.classList.add('koc');
+/* Staff › Respuestas: lo que cada invitado respondió desde su reserva (respuestas.php) */
+if(STAFF){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};
+  const st0 = stfTel; stfTel = async function(pw){ try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mdv-resp:' + pw)); RKEY = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }catch(x){} return st0(pw); };
+  const nav = document.querySelector('.tabs.vsub'), sec = document.createElement('section');
+  sec.className = 'wrap ctl'; sec.id = 'res'; sec.hidden = true; ($('#pyt') || $('#cla')).after(sec);
+  if(nav){ const bt = document.createElement('button'); bt.setAttribute('role', 'tab'); bt.dataset.tab = 'res'; bt.setAttribute('aria-selected', 'false'); bt.dataset.sb = 1; bt.title = 'Respuestas de invitados';
+    bt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="m8 10 2 2 4-4"/></svg><span>Respuestas</span>'; nav.appendChild(bt);
+    bt.addEventListener('click', () => ctlTab('res')); }
+  const ct0 = ctlTab;
+  ctlTab = function(t){ if(t !== 'res'){ sec.hidden = true; return ct0(t); }
+    ct0('cla'); $('#cla').hidden = true; sec.hidden = false; CTL.tab = 'res';
+    document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === 'res')); resRender(); };
+  const RGRP = {ok: ['acepto'], cam: ['cambio', 'coment'], no: ['no']};
+  const rLab = (t, op) => (KRLAB[op] || {})[t] || '';
+  const rCol = op => op === 'acepto' ? '#126B30' : op === 'no' ? '#8A2B2B' : '#9A6700';
+  const fF = ts => new Date(ts).toLocaleString('es-MX', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  async function resLoad(){ if(!RKEY){ const pw = await askPw('Contraseña de Staff para ver las respuestas'); if(!pw) throw 403; const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mdv-resp:' + pw)); RKEY = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+    if(!RIDS){ RIDS = {}; for(const r of DATA){ if(r.staff) continue; RIDS[r.n] = await Cifra.idDe(canonN(r.n)); } }
+    const q = await fetch(KRAPI + '?all=1&_=' + Date.now(), {headers: {'X-Key': RKEY}, cache: 'no-store'}); if(q.status === 403) RKEY = ''; if(!q.ok) throw q.status; RDAT = (await q.json()).r || {}; }
+  async function resRender(){ sec.innerHTML = '<h2 class="ct">Respuestas de invitados</h2><p class="cs">Cargando respuestas…</p>';
+    try{ await resLoad(); }catch(x){ sec.innerHTML = '<h2 class="ct">Respuestas de invitados</h2><p class="cs">No se pudieron cargar las respuestas' + (x === 403 ? ' (vuelve a entrar a Staff con tu contraseña)' : '') + '. Intenta de nuevo en un momento.</p>'; return; }
+    const F = []; DATA.filter(r => !r.staff).forEach(r => kEvs(r).forEach(e => { const k = RIDS[r.n] + '|' + e.k; F.push({r, e, k, d: RDAT[k] || null}); }));
+    const cnt = f => F.filter(f).length, has = x => !!x.d, grp = g => x => x.d && RGRP[g].includes(x.d.op);
+    const CH = [['all', 'Todas', () => true], ['ok', 'Aceptaron / confirmaron', grp('ok')], ['cam', 'Solicitan cambio o comentan', grp('cam')], ['no', 'No asistirán', grp('no')], ['pen', 'Por atender', x => x.d && !x.d.at], ['sin', 'Sin responder', x => !x.d]];
+    const fil = (CH.find(c => c[0] === RF) || CH[0])[2], L = F.filter(fil).sort((a, b) => ((b.d && b.d.ts) || 0) - ((a.d && a.d.ts) || 0) || a.r.n.localeCompare(b.r.n, 'es'));
+    const dosEv = F.some(x => x.e.k !== F[0].e.k);
+    sec.innerHTML = `<h2 class="ct">Respuestas de invitados</h2><p class="cs">Lo que cada invitado respondió desde su reserva (computadora o celular). ${cnt(has)} de ${F.length} han respondido. Marca <b>Atendido</b> cuando le des seguimiento (emitir, ajustar o actualizar el Excel).</p>
+      <div class="rchips">${CH.map(([k, l, f]) => `<button type="button" data-rf="${k}" aria-pressed="${RF === k}">${l} <b>${cnt(f)}</b></button>`).join('')}<button type="button" class="rref" data-rf="${RF}">↻ Actualizar</button></div>
+      <div class="ktable-wrap"><table class="ktable rtres"><thead><tr><th><span class="th-plain">Invitado</span></th>${dosEv ? '<th><span class="th-plain">Evento</span></th>' : ''}<th><span class="th-plain">Respuesta</span></th><th><span class="th-plain">Comentario</span></th><th><span class="th-plain">Fecha</span></th><th><span class="th-plain">Seguimiento</span></th></tr></thead><tbody>
+      ${L.length ? L.map(x => { const t = KRT(x.r), d = x.d; return `<tr><td class="kn">${esc(tcase(x.r.n))}${rolTag(x.r.rol, x.r)}</td>${dosEv ? `<td>${esc(x.e.n)}</td>` : ''}<td style="font-weight:600;color:${d ? rCol(d.op) : 'var(--muted)'}">${d ? esc(rLab(t, d.op)) : 'Sin responder'}${d && d.h && d.h.length ? `<small class="rhist" title="${esc(d.h.map(h => fF(h.ts) + ': ' + rLab(t, h.op)).join('\n'))}"> · cambió ${d.h.length}×</small>` : ''}</td><td class="rcom">${d && d.c ? '“' + esc(d.c) + '”' : ''}</td><td style="white-space:nowrap">${d ? fF(d.ts) : ''}</td><td>${d ? (d.at ? `<button type="button" class="ratt on" data-rk="${x.k}" data-v="0">✓ Atendido</button>` : `<button type="button" class="ratt" data-rk="${x.k}" data-v="1">Marcar atendido</button>`) : ''}</td></tr>`; }).join('') : `<tr><td colspan="6" class="cnone">Sin registros en este filtro.</td></tr>`}
+      </tbody></table></div>`; }
+  sec.addEventListener('click', async ev => { const f = ev.target.closest('[data-rf]'); if(f){ RF = f.dataset.rf; resRender(); return; }
+    const a = ev.target.closest('.ratt'); if(!a) return; a.disabled = true;
+    try{ const q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': RKEY}, body: JSON.stringify({att: +a.dataset.v, k: a.dataset.rk})}); if(!q.ok) throw 0; resRender(); }catch(x){ a.disabled = false; a.textContent = 'Reintentar'; } });
+}
+
 window.KO.waSeg = r => kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n')));
 mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */

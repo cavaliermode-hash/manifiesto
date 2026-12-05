@@ -3305,7 +3305,7 @@ function repRender(){
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('.rmode [data-rv], #rep .tcat[data-rv]'); if(v){ RV.v = v.dataset.rv; repRender(); return; }
-  const st = e.target.closest('#rout [data-rst]'); if(st){ RV.st = RV.st === st.dataset.rst ? '' : st.dataset.rst; RV.v = 'nom'; repRender(); return; }
+  const st = e.target.closest('#rout [data-rst]'); if(st){ const off = RV.st === st.dataset.rst; RV.st = off ? '' : st.dataset.rst; RV.v = off ? 'tot' : 'nom'; repRender(); if(off){ const t = $('#rout'); if(t) t.scrollIntoView({block: 'start'}); } return; }
   const so = e.target.closest('#rout [data-rso]'); if(so){ if(RV.sort === so.dataset.rso) RV.dir *= -1; else { RV.sort = so.dataset.rso; RV.dir = so.dataset.rso === 'n' ? 1 : -1; } repRender(); return; }
   const cp = e.target.closest('#rcopy, #rxls'); if(!cp || !REP) return;
   let t;
@@ -3460,7 +3460,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 629;
+const APP_V = 630;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

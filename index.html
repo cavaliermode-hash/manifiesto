@@ -989,6 +989,23 @@ html.koc header .eyebrow,html.koc .eyebrow{font-size:22px!important;line-height:
 #kosel .hero p{white-space:nowrap}
 #kosel .kosteps{justify-content:center;flex-wrap:nowrap;margin-top:18px}
 @media (max-width:760px){#kosel .ev{padding:16px 16px 12px;gap:4px}#kosel .ev b{font-size:24px}#kosel .ev .dt{font-size:13.5px}#kosel .ev .go{font-size:13px;margin-top:8px;padding-top:9px}#kosel .evs{gap:10px}#kosel .hero{height:auto;min-height:0}#kosel .hero .tx{padding:26px 14px 72px}#kosel .hero p{white-space:normal;font-size:13.5px!important;line-height:19px!important}#kosel .hero h2{font-size:30px!important;margin:6px 0 8px}#kosel .hero .ey{font-size:10.5px!important}#kosel .kosteps{flex-wrap:wrap;margin-top:12px}#kosel .kostep{font-size:11.5px;padding:3px 10px 3px 3px}#kosel .kostep b{width:19px;height:19px;font-size:11px}}
+/* Portada .com: fondo de la ciudad según la hora de CDMX (mañana / tarde / noche) */
+body.kosel,#kosel{background:#fff}
+#kosel .hero{border-radius:0!important;height:440px!important;margin:0 -24px;background:#22303A!important}
+#kosel .hero .bg{inset:0!important;animation:none!important;background:var(--kobg) center bottom/cover no-repeat!important;transition:opacity .6s}
+#kosel .hero::before{content:""!important;position:absolute;inset:0;z-index:1;background:var(--kov)!important}
+#kosel.tod-m{--kobg:url(cdmx-manana.svg);--kov:linear-gradient(180deg,rgba(10,30,20,.50),rgba(10,30,20,.58))}
+#kosel.tod-t{--kobg:url(cdmx-tarde.svg);--kov:linear-gradient(180deg,rgba(30,15,5,.40),rgba(20,15,10,.55))}
+#kosel.tod-n{--kobg:url(cdmx-noche.svg);--kov:linear-gradient(180deg,rgba(5,10,25,.25),rgba(5,10,25,.45))}
+#kosel:not(.tod-n) .hero canvas,#kosel:not(.tod-n) .hero .stars{display:none}
+#kosel .hero .tx{padding:0 40px 100px!important}#kosel .hero h2{font-size:42px!important;color:#fff!important}#kosel .hero h2 span{color:#86E09A!important}#kosel .hero p{color:#fff!important;font-size:16px!important;line-height:22px!important}
+#kosel .hero .ey{color:#CFF2D6!important;font-size:11px!important}#kosel .hero .ey::before,#kosel .hero .ey::after{background:#CFF2D6!important}
+#kosel .kostep:not(.on){background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important}#kosel .kostep.on{background:#2EAA4F!important;border-color:#2EAA4F!important;color:#fff!important}#kosel .kostep.on b{background:#fff!important;color:#2EAA4F!important}
+#kosel .evs{margin-top:-64px!important}#kosel .ev{border-radius:10px!important;border-top:4px solid #2EAA4F!important}
+#kosel .ttl2{text-align:center;font-size:20px!important;font-weight:600;color:#1F2A22;margin-top:30px!important}
+#kosel .inc{gap:0!important}#kosel .inc>div{background:transparent!important;border:0!important;border-right:1px solid #E6ECE7!important;border-radius:0!important;box-shadow:none!important;flex-direction:column;align-items:flex-start;padding:14px 22px!important}#kosel .inc>div:last-child{border-right:0!important}
+#kosel .inc svg{box-sizing:content-box;padding:11px;border-radius:50%;background:#E3F5E7;color:#2EAA4F!important;stroke:#2EAA4F!important;width:22px!important;height:22px!important;margin-bottom:6px}#kosel .inc b{color:#1F8A3C!important}
+@media (max-width:760px){#kosel .hero{height:auto!important;margin:0 -16px}#kosel .hero .tx{padding:44px 18px 92px!important}#kosel .hero h2{font-size:30px!important}#kosel .hero p{font-size:14px!important;line-height:20px!important;white-space:normal!important}#kosel .inc>div{border-right:0!important;border-bottom:1px solid #E6ECE7!important}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3484,7 +3501,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 649;
+const APP_V = 650;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4105,6 +4122,10 @@ const kCorta = t => t
   .replace(/\n\n\S*\s*\*Agenda del evento:\*\n\S+/g, '')
   .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.');
 document.documentElement.classList.add('koc');
+{ const tod = () => { const h = +new Intl.DateTimeFormat('en-US', {hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Mexico_City'}).format(new Date()); const k = h >= 6 && h < 12 ? 'tod-m' : h >= 12 && h < 19 ? 'tod-t' : 'tod-n';
+    const el = document.getElementById('kosel'); if(el && !el.classList.contains(k)){ el.classList.remove('tod-m', 'tod-t', 'tod-n'); el.classList.add(k); } };
+  tod(); setInterval(tod, 60000); new MutationObserver(tod).observe(document.body, {childList: true}); }
+
 /* Staff › Respuestas: lo que cada invitado respondió desde su reserva (respuestas.php) */
 if(STAFF && RESP_ON){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};
   const st0 = stfTel; stfTel = async function(pw){ try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mdv-resp:' + pw)); RKEY = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }catch(x){} return st0(pw); };

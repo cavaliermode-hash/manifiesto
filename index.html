@@ -944,7 +944,7 @@ html.koc .ctab thead th:nth-child(2),html.koc .ctab #cbody tr:not(.cvfrow) > td:
 .rtres td{display:block;padding:0!important;border:0!important;min-width:0}
 .rtres td.kn{grid-area:n;font-size:15px}.rtres td.rev{grid-area:e;font-size:12.5px;color:var(--muted)}.rtres td.rres{grid-area:r;font-size:14px}.rtres td.rfe{grid-area:f;font-size:12.5px;color:var(--muted);text-align:right}.rtres td.rcom{grid-area:c;max-width:none;font-size:13.5px}.rtres td.rcom:empty,.rtres td.rseg:empty,.rtres td.rfe:empty{display:none}.rtres td.rseg{grid-area:s;display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
 .rtres td.cnone{grid-column:1/-1}}
-#kosel .koext{margin:12px 32px 0;font-size:13px;color:#6F756F}@media (max-width:760px){#kosel .koext{margin:10px 10px 0;font-size:12.5px}}
+#kosel .koext{margin:12px 32px 0;font-size:13px;color:#6F756F}#kosel .koext.koext2{margin:10px 0 0}@media (max-width:760px){#kosel .koext{margin:10px 10px 0;font-size:12.5px}#kosel .koext.koext2{margin:8px 0 0}}
 #kosel .kosrch{display:flex;gap:8px;margin-top:14px}
 #kosel .koin{position:relative;flex:1;min-width:0;display:flex}#kosel .koin input{padding-right:46px}#kosel .koin input::-webkit-search-cancel-button{display:none}
 #kosel .kosrch .kox{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#ECEDEA;color:#181B18;font:600 18px/32px var(--body);justify-content:center}#kosel .kosrch .kox[hidden]{display:none}
@@ -3483,7 +3483,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 644;
+const APP_V = 645;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3725,7 +3725,7 @@ const KOX = {promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de ene
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
   w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span>
     <h3>Consulta tu itinerario</h3><p>Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
-    <form class="kosrch" data-kev="${e.k}" autocomplete="off"><span class="koin"><input type="search" name="q" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button type="button" class="kox" aria-label="Borrar" hidden>×</button></span><button type="submit">Buscar</button></form><div class="kores" aria-live="polite"></div></div>` + agHTML(e); };
+    <form class="kosrch" data-kev="${e.k}" autocomplete="off"><span class="koin"><input type="search" name="q" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button type="button" class="kox" aria-label="Borrar" hidden>×</button></span><button type="submit">Buscar</button></form>${e.k === 'promotores' ? '<p class="koext koext2">*En caso de calificar, a quienes realizarán extensión a KO Agentes se les compartirá la información correspondiente más adelante.</p>' : ''}<div class="kores" aria-live="polite"></div></div>` + agHTML(e); };
 const esc2 = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fK = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3])); const t = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getUTCDay()] + ' ' + (+m[3]) + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m[2] - 1]; return t.charAt(0).toUpperCase() + t.slice(1); };
 const ciudad = k => { try{ const t = String(AERO_N[k] || k); const i = t.indexOf(', ('); return i < 0 ? t : t.slice(0, i); }catch(x){ return k; } };

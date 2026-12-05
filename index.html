@@ -978,9 +978,10 @@ html.koc .ctab thead th:nth-child(2),html.koc .ctab #cbody tr:not(.cvfrow) > td:
 #kosel .koagd2{padding:16px 18px 4px}
 #kosel .kosub{margin:0;padding:0 18px 14px;font-size:13px;color:#6F756F}
 #kosel .koinfo{margin-top:16px}#kosel .kofaq{margin-top:20px}#kosel .kofoot{margin-top:18px}
-#kosel .hero{height:320px}
-#kosel .hero h2{font-size:40px!important}#kosel .hero p{font-size:15px!important;line-height:21px!important}#kosel .hero .ey{font-size:11.5px!important}#kosel .kostep{font-size:12.5px;padding:4px 12px 4px 4px}#kosel .kostep b{width:22px;height:22px;font-size:12px}
-#kosel .hero .tx{max-width:none;align-items:center;text-align:center;padding:0 40px 58px}
+#kosel .hero{height:250px}
+#kosel .hero h2{font-size:32px!important;margin:4px 0 6px!important}#kosel .hero p{font-size:14px!important;line-height:19px!important}#kosel .hero .ey{font-size:10.5px!important}#kosel .kosteps{margin-top:12px!important}#kosel .kostep{font-size:12px;padding:3px 11px 3px 3px}#kosel .kostep b{width:20px;height:20px;font-size:11px}
+#kosel .evs{margin-top:-46px}#kosel .ev{padding:16px 18px 12px;gap:4px}#kosel .ev b{font-size:24px}#kosel .ev .dt{font-size:13.5px}#kosel .ev .go{font-size:13px;margin-top:8px;padding-top:9px}
+#kosel .hero .tx{max-width:none;align-items:center;text-align:center;padding:0 40px 46px}
 #kosel .hero .ey{justify-content:center}#kosel .hero .ey::after{content:"";width:22px;height:2px;background:#9fd3b0;border-radius:2px}
 #kosel .hero h2{margin:8px 0 10px}
 #kosel .hero p{white-space:nowrap}
@@ -3481,7 +3482,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 642;
+const APP_V = 643;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -3473,7 +3473,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 634;
+const APP_V = 635;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3787,7 +3787,7 @@ const koRespShow = (sec, t, d) => { const m = sec.querySelector('.korm'); sec.qu
 const koRespLoad = async (r, e) => { const sec = w.querySelector('.koresp'); if(!sec) return; try{ const id = await Cifra.idDe(canonN(r.n)); sec.dataset.id = id;
   const q = await fetch(KRAPI + '?id=' + encodeURIComponent(id) + '&ev=' + e.k, {cache: 'no-store'}); if(q.ok){ const d = await q.json(); if(d && d.op) koRespShow(sec, KRT(r), d); } }catch(x){} };
 if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest('.koresp'); if(!sec) return; const t = sec.dataset.t;
-  const camb = ev.target.closest('.korcamb'); if(camb){ sec.querySelector('.korm').hidden = true; sec.querySelector('.korb').hidden = false; sec.querySelector('.kors').hidden = false; return; }
+  const camb = ev.target.closest('.korcamb'); if(camb){ const sb = sec.querySelector('.kosend'); sb.disabled = false; sb.textContent = 'Enviar respuesta'; sec.querySelector('textarea').value = ''; delete sec.dataset.op; sec.querySelectorAll('[data-kro]').forEach(x => x.setAttribute('aria-pressed', 'false')); sec.querySelector('.korm').hidden = true; sec.querySelector('.korb').hidden = false; sec.querySelector('.kors').hidden = false; return; }
   const b = ev.target.closest('[data-kro]');
   if(b){ sec.querySelectorAll('[data-kro]').forEach(x => x.setAttribute('aria-pressed', x === b)); sec.dataset.op = b.dataset.kro; const c = sec.querySelector('.korc'); c.hidden = false;
     c.querySelector('label').innerHTML = b.dataset.kro === 'acepto' || b.dataset.kro === 'no' ? 'Comentarios <span>(opcional)</span>' : 'Comentarios'; c.querySelector('textarea').focus(); return; }
@@ -3795,8 +3795,9 @@ if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest(
   if((sec.dataset.op === 'cambio' || sec.dataset.op === 'coment') && !com){ sec.querySelector('textarea').focus(); sec.querySelector('textarea').placeholder = 'Por favor escriba su comentario'; return; }
   s.disabled = true; s.textContent = 'Enviando…';
   const d = {id: sec.dataset.id, ev: sec.dataset.kre, t, op: sec.dataset.op, c: com, ts: Date.now()};
-  try{ const q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d)}); if(!q.ok) throw 0; koRespShow(sec, t, d); }
-  catch(x){ s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
+  try{ let q; for(let i = 0; i < 2; i++){ try{ q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d), signal: ac.signal, cache: 'no-store'}); if(q.ok) break; }catch(z){ if(ac.signal.aborted) throw z; } } clearTimeout(to); if(!q || !q.ok) throw 0; const j = await q.json().catch(() => ({})); if(j.ts) d.ts = j.ts; s.disabled = false; s.textContent = 'Enviar respuesta'; koRespShow(sec, t, d); }
+  catch(x){ clearTimeout(to); s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
   out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + koResp(KOR, e); koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });

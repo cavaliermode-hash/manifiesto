@@ -3473,7 +3473,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 638;
+const APP_V = 639;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3775,6 +3775,8 @@ const KRMSG = (t, op) => {
     : '<p>Su asistencia queda confirmada, no debe hacer nada más por el momento. Este evento es de gran relevancia y su presencia será de gran enriquecimiento; con gusto esperamos poder darle la bienvenida.</p>') + fin;
   if(op === 'no') return '<p><b>Agradecemos su respuesta.</b></p><p>Lamentamos que no pueda acompañarnos en esta ocasión; seguimos en contacto para futuros eventos.</p>' + fin;
   return '<p><b>Agradecemos su respuesta.</b></p><p>Hemos recibido su ' + (op === 'coment' ? 'comentario' : 'solicitud') + '. Nuestro equipo la revisará y, de ser necesario, nos pondremos en contacto con usted.</p>' + fin; };
+/* Respuestas de invitados: en espera para este evento. Para activarlas en otro evento, cambiar a true (panel del invitado + Staff › Respuestas). */
+const RESP_ON = false;
 const KRAPI = 'respuestas.php';
 const koResp = (r, e) => { const t = KRT(r);
   return `<section class="koresp" data-t="${t}" data-kre="${e.k}"><h3>Su respuesta</h3><p class="kors">${t === 'vue' ? 'Revise su propuesta de vuelos y su hospedaje, y elija una opción. Su respuesta queda registrada y nuestro equipo le dará seguimiento.' : t === 'ter' ? 'Revise su traslado y su hospedaje, y elija una opción. Su respuesta queda registrada y nuestro equipo le dará seguimiento.' : 'Confírmenos su asistencia o déjenos un comentario. Su respuesta queda registrada y nuestro equipo le dará seguimiento.'}</p>
@@ -3800,7 +3802,7 @@ if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest(
   catch(x){ clearTimeout(to); s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
-  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + koResp(KOR, e); koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + (RESP_ON ? koResp(KOR, e) : ''); if(RESP_ON) koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
   out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); const kx = w.querySelector('.kox'); if(kx) kx.hidden = true; } KOQ = ''; });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
@@ -4093,7 +4095,7 @@ const kCorta = t => t
   .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.');
 document.documentElement.classList.add('koc');
 /* Staff › Respuestas: lo que cada invitado respondió desde su reserva (respuestas.php) */
-if(STAFF){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};
+if(STAFF && RESP_ON){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};
   const st0 = stfTel; stfTel = async function(pw){ try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mdv-resp:' + pw)); RKEY = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }catch(x){} return st0(pw); };
   const nav = document.querySelector('.tabs.vsub'), sec = document.createElement('section');
   sec.className = 'wrap ctl'; sec.id = 'res'; sec.hidden = true; ($('#pyt') || $('#cla')).after(sec);

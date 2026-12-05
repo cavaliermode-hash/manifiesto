@@ -23,6 +23,8 @@ function existe_id($id, $dom) { /* el identificador debe pertenecer a un invitad
   $d = json_decode(@file_get_contents($p), true); return is_array($d) && isset($d['pub'][$id]); }
 
 if (isset($_GET['ping'])) out(200, ['ok' => 1, 'php' => PHP_VERSION, 'dom' => $dom]);
+/* versión de las respuestas (para que Staff detecte cambios sin descargar la lista) */
+if (isset($_GET['v'])) { clearstatcache(); out(200, ['v' => file_exists($file) ? filemtime($file) . '-' . filesize($file) : '0']); }
 
 $m = $_SERVER['REQUEST_METHOD'];
 if ($m === 'GET') {

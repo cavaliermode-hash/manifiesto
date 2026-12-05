@@ -945,6 +945,7 @@ html.koc .ctab thead th:nth-child(2),html.koc .ctab #cbody tr:not(.cvfrow) > td:
 .rtres td.kn{grid-area:n;font-size:15px}.rtres td.rev{grid-area:e;font-size:12.5px;color:var(--muted)}.rtres td.rres{grid-area:r;font-size:14px}.rtres td.rfe{grid-area:f;font-size:12.5px;color:var(--muted);text-align:right}.rtres td.rcom{grid-area:c;max-width:none;font-size:13.5px}.rtres td.rcom:empty,.rtres td.rseg:empty,.rtres td.rfe:empty{display:none}.rtres td.rseg{grid-area:s;display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
 .rtres td.cnone{grid-column:1/-1}}
 #kosel .koext{margin:12px 32px 0;font-size:13px;color:#6F756F}#kosel .koext.koext2{margin:10px 0 0}@media (max-width:760px){#kosel .koext{margin:10px 10px 0;font-size:12.5px}#kosel .koext.koext2{margin:8px 0 0}}
+html.koc header .eyebrow,html.koc .eyebrow{font-size:22px!important;line-height:1.2!important}html.koc .disc{font-size:11.5px!important;color:#7A807A!important;margin-top:4px!important}@media (max-width:760px){html.koc header .eyebrow,html.koc .eyebrow{font-size:19px!important}html.koc .disc{font-size:11px!important}}
 #kosel .kosrch{display:flex;gap:8px;margin-top:14px}
 #kosel .koin{position:relative;flex:1;min-width:0;display:flex}#kosel .koin input{padding-right:46px}#kosel .koin input::-webkit-search-cancel-button{display:none}
 #kosel .kosrch .kox{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;padding:0;border-radius:50%;background:#ECEDEA;color:#181B18;font:600 18px/32px var(--body);justify-content:center}#kosel .kosrch .kox[hidden]{display:none}
@@ -3483,7 +3484,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 646;
+const APP_V = 647;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

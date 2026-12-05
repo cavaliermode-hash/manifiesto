@@ -994,9 +994,9 @@ body.kosel,#kosel{background:#fff}
 #kosel .hero{border-radius:0!important;height:440px!important;margin:0 -24px;background:#22303A!important}
 #kosel .hero .bg{inset:0!important;animation:none!important;background:var(--kobg) var(--kopos,center bottom)/cover no-repeat!important;transition:opacity .6s}
 #kosel .hero::before{content:""!important;position:absolute;inset:0;z-index:1;background:var(--kov)!important}
-#kosel.tod-m{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(10,30,20,.40),rgba(10,30,20,.58))}
-#kosel.tod-t{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(70,30,5,.40),rgba(30,15,10,.60))}
-#kosel.tod-n{--kobg:url(cdmx-noche.svg);--kov:linear-gradient(180deg,rgba(5,10,25,.25),rgba(5,10,25,.45))}
+#kosel.tod-m,html.tod-m .kban{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(10,30,20,.40),rgba(10,30,20,.58))}
+#kosel.tod-t,html.tod-t .kban{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(70,30,5,.40),rgba(30,15,10,.60))}
+#kosel.tod-n,html.tod-n .kban{--kobg:url(cdmx-noche.svg);--kov:linear-gradient(180deg,rgba(5,10,25,.25),rgba(5,10,25,.45))}
 #kosel:not(.tod-n) .hero canvas,#kosel:not(.tod-n) .hero .stars{display:none}
 #kosel .hero .tx{padding:0 40px 100px!important}#kosel .hero h2{font-size:42px!important;color:#fff!important}#kosel .hero h2 span{color:#86E09A!important}#kosel .hero p{color:#fff!important;font-size:16px!important;line-height:22px!important}
 #kosel .hero .ey{color:#CFF2D6!important;font-size:11px!important}#kosel .hero .ey::before,#kosel .hero .ey::after{background:#CFF2D6!important}
@@ -1006,6 +1006,14 @@ body.kosel,#kosel{background:#fff}
 #kosel .inc{gap:0!important}#kosel .inc>div{background:transparent!important;border:0!important;border-right:1px solid #E6ECE7!important;border-radius:0!important;box-shadow:none!important;flex-direction:column;align-items:flex-start;padding:14px 22px!important}#kosel .inc>div:last-child{border-right:0!important}
 #kosel .inc svg{box-sizing:content-box;padding:11px;border-radius:50%;background:#E3F5E7;color:#2EAA4F!important;stroke:#2EAA4F!important;width:22px!important;height:22px!important;margin-bottom:6px}#kosel .inc b{color:#1F8A3C!important}
 @media (max-width:760px){#kosel .hero{height:auto!important;margin:0 -16px}#kosel .hero .tx{padding:44px 18px 92px!important}#kosel .hero h2{font-size:30px!important}#kosel .hero p{font-size:14px!important;line-height:20px!important;white-space:normal!important}#kosel .inc>div{border-right:0!important;border-bottom:1px solid #E6ECE7!important}}
+html.koc .kban{position:relative;overflow:hidden;border-radius:16px;margin:4px 0 14px;padding:22px 26px 20px;color:#fff;background:linear-gradient(90deg,rgba(6,20,13,.55),rgba(6,20,13,.12) 75%),var(--kov,linear-gradient(#0B3A1E,#0B3A1E)),var(--kobg,none) var(--kopos,center bottom)/cover no-repeat,#22303A;box-shadow:0 6px 18px rgba(16,40,24,.14)}
+html.koc .kban .kbey{display:flex;align-items:center;gap:8px;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#CFF2D6}
+html.koc .kban .kbey::before{content:"";width:22px;height:2px;background:#86E09A;border-radius:2px}
+html.koc .kban h2.ct{color:#fff!important;margin:8px 0 6px!important;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+html.koc .kban p.cs{color:rgba(255,255,255,.92)!important;margin:0!important;max-width:980px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+html.koc .kban p.cs b{color:#fff}
+html.koc .kban p.cs svg,html.koc .kban p.cs img{filter:brightness(0) invert(1)}
+@media (max-width:760px){html.koc .kban{padding:18px 16px 16px;border-radius:14px}html.koc .kban p.cs{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3501,7 +3509,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 651;
+const APP_V = 652;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4123,8 +4131,14 @@ const kCorta = t => t
   .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.');
 document.documentElement.classList.add('koc');
 { const tod = () => { const h = +new Intl.DateTimeFormat('en-US', {hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Mexico_City'}).format(new Date()); const k = h >= 6 && h < 12 ? 'tod-m' : h >= 12 && h < 19 ? 'tod-t' : 'tod-n';
-    const el = document.getElementById('kosel'); if(el && !el.classList.contains(k)){ el.classList.remove('tod-m', 'tod-t', 'tod-n'); el.classList.add(k); } };
-  tod(); setInterval(tod, 60000); new MutationObserver(tod).observe(document.body, {childList: true}); }
+    for(const el of [document.getElementById('kosel'), document.documentElement]) if(el && !el.classList.contains(k)){ el.classList.remove('tod-m', 'tod-t', 'tod-n'); el.classList.add(k); } };
+  tod(); setInterval(tod, 60000); new MutationObserver(tod).observe(document.body, {childList: true});
+  /* Staff y Reporte: mismo encabezado con la foto de la ciudad en cada sección */
+  const ban = () => { const ey = /reporte/i.test(location.pathname) ? 'Reporte' : 'Staff';
+    document.querySelectorAll('section.ctl > h2.ct').forEach(h => { if(h.parentElement.querySelector(':scope > .kban')) return;
+      const b = document.createElement('div'); b.className = 'kban'; b.innerHTML = `<span class="kbey">Kick Off 2027 · ${ey}</span>`;
+      const p = h.nextElementSibling; h.before(b); b.append(h); if(p && p.matches('p.cs')) b.append(p); }); };
+  ban(); new MutationObserver(ban).observe(document.body, {childList: true, subtree: true}); }
 
 /* Staff › Respuestas: lo que cada invitado respondió desde su reserva (respuestas.php) */
 if(STAFF && RESP_ON){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};

@@ -992,10 +992,10 @@ html.koc header .eyebrow,html.koc .eyebrow{font-size:22px!important;line-height:
 /* Portada .com: fondo de la ciudad según la hora de CDMX (mañana / tarde / noche) */
 body.kosel,#kosel{background:#fff}
 #kosel .hero{border-radius:0!important;height:440px!important;margin:0 -24px;background:#22303A!important}
-#kosel .hero .bg{inset:0!important;animation:none!important;background:var(--kobg) center bottom/cover no-repeat!important;transition:opacity .6s}
+#kosel .hero .bg{inset:0!important;animation:none!important;background:var(--kobg) var(--kopos,center bottom)/cover no-repeat!important;transition:opacity .6s}
 #kosel .hero::before{content:""!important;position:absolute;inset:0;z-index:1;background:var(--kov)!important}
-#kosel.tod-m{--kobg:url(cdmx-manana.svg);--kov:linear-gradient(180deg,rgba(10,30,20,.50),rgba(10,30,20,.58))}
-#kosel.tod-t{--kobg:url(cdmx-tarde.svg);--kov:linear-gradient(180deg,rgba(30,15,5,.40),rgba(20,15,10,.55))}
+#kosel.tod-m{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(10,30,20,.40),rgba(10,30,20,.58))}
+#kosel.tod-t{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(70,30,5,.40),rgba(30,15,10,.60))}
 #kosel.tod-n{--kobg:url(cdmx-noche.svg);--kov:linear-gradient(180deg,rgba(5,10,25,.25),rgba(5,10,25,.45))}
 #kosel:not(.tod-n) .hero canvas,#kosel:not(.tod-n) .hero .stars{display:none}
 #kosel .hero .tx{padding:0 40px 100px!important}#kosel .hero h2{font-size:42px!important;color:#fff!important}#kosel .hero h2 span{color:#86E09A!important}#kosel .hero p{color:#fff!important;font-size:16px!important;line-height:22px!important}
@@ -3501,7 +3501,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 650;
+const APP_V = 651;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

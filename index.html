@@ -978,13 +978,14 @@ html.koc .ctab thead th:nth-child(2),html.koc .ctab #cbody tr:not(.cvfrow) > td:
 #kosel .koagd2{padding:16px 18px 4px}
 #kosel .kosub{margin:0;padding:0 18px 14px;font-size:13px;color:#6F756F}
 #kosel .koinfo{margin-top:16px}#kosel .kofaq{margin-top:20px}#kosel .kofoot{margin-top:18px}
-#kosel .hero{height:380px}
-#kosel .hero .tx{max-width:none;align-items:center;text-align:center;padding:0 40px 64px}
+#kosel .hero{height:320px}
+#kosel .hero h2{font-size:40px!important}#kosel .hero p{font-size:15px!important;line-height:21px!important}#kosel .hero .ey{font-size:11.5px!important}#kosel .kostep{font-size:12.5px;padding:4px 12px 4px 4px}#kosel .kostep b{width:22px;height:22px;font-size:12px}
+#kosel .hero .tx{max-width:none;align-items:center;text-align:center;padding:0 40px 58px}
 #kosel .hero .ey{justify-content:center}#kosel .hero .ey::after{content:"";width:22px;height:2px;background:#9fd3b0;border-radius:2px}
 #kosel .hero h2{margin:8px 0 10px}
 #kosel .hero p{white-space:nowrap}
 #kosel .kosteps{justify-content:center;flex-wrap:nowrap;margin-top:18px}
-@media (max-width:760px){#kosel .hero{height:auto;min-height:0}#kosel .hero .tx{padding:36px 16px 80px}#kosel .hero p{white-space:normal;font-size:15px;line-height:22px}#kosel .hero h2{font-size:40px}#kosel .kosteps{flex-wrap:wrap}}
+@media (max-width:760px){#kosel .ev{padding:16px 16px 12px;gap:4px}#kosel .ev b{font-size:24px}#kosel .ev .dt{font-size:13.5px}#kosel .ev .go{font-size:13px;margin-top:8px;padding-top:9px}#kosel .evs{gap:10px}#kosel .hero{height:auto;min-height:0}#kosel .hero .tx{padding:26px 14px 72px}#kosel .hero p{white-space:normal;font-size:13.5px!important;line-height:19px!important}#kosel .hero h2{font-size:30px!important;margin:6px 0 8px}#kosel .hero .ey{font-size:10.5px!important}#kosel .kosteps{flex-wrap:wrap;margin-top:12px}#kosel .kostep{font-size:11.5px;padding:3px 10px 3px 3px}#kosel .kostep b{width:19px;height:19px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3480,7 +3481,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 641;
+const APP_V = 642;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -996,8 +996,8 @@ body.kosel,#kosel{background:#fff}
 #kosel .hero::before{content:""!important;position:absolute;inset:0;z-index:1;background:var(--kov)!important}
 #kosel.tod-m{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(10,30,20,.40),rgba(10,30,20,.58))}
 #kosel.tod-t{--kobg:url(cdmx-dia.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(70,30,5,.40),rgba(30,15,10,.60))}
-#kosel.tod-n{--kobg:url(cdmx-noche.svg);--kov:linear-gradient(180deg,rgba(5,10,25,.25),rgba(5,10,25,.45))}
-#kosel:not(.tod-n) .hero canvas,#kosel:not(.tod-n) .hero .stars{display:none}
+#kosel.tod-n{--kobg:url(cdmx-noche.jpg);--kopos:center 62%;--kov:linear-gradient(180deg,rgba(5,12,30,.18),rgba(5,12,30,.42))}
+#kosel .hero canvas,#kosel .hero .stars{display:none}
 #kosel .hero .tx{padding:0 40px 100px!important}#kosel .hero h2{font-size:42px!important;color:#fff!important}#kosel .hero h2 span{color:#86E09A!important}#kosel .hero p{color:#fff!important;font-size:16px!important;line-height:22px!important}
 #kosel .hero .ey{color:#CFF2D6!important;font-size:11px!important}#kosel .hero .ey::before,#kosel .hero .ey::after{background:#CFF2D6!important}
 #kosel .kostep:not(.on){background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.3)!important}#kosel .kostep.on{background:#2EAA4F!important;border-color:#2EAA4F!important;color:#fff!important}#kosel .kostep.on b{background:#fff!important;color:#2EAA4F!important}
@@ -3505,7 +3505,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 657;
+const APP_V = 658;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

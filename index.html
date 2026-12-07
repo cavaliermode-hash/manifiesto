@@ -3505,7 +3505,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 658;
+const APP_V = 659;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4096,14 +4096,15 @@ const koConfTxt = (r, e) => { const L = [], x = KOX[e.k], t = kTipo(r), legs = [
   if(t === 'vue'){ L.push('', 'PUNTOS IMPORTANTES DE SU VUELO'); document.querySelectorAll('section.important li').forEach(li => L.push('- ' + li.innerText.trim())); }
   L.push('', 'Importante.- ' + (t === 'loc' ? `Le recordamos que su registro es el ${x.reg.charAt(0).toLowerCase() + x.reg.slice(1)} en el ${e.sede}.` : KMET(x)), '', KBYE(r, e), '', CFG.firma || '');
   return L.join('\n'); };
-/* Reporte del .com separado por evento: KO Promotores / KO Agentes (quien va a los dos aparece en ambos, con sus montos) */
+/* Reporte del .com separado por evento: KO Promotores / KO Agentes, cada uno con sus nombres y totales (quien va a los dos aparece en cada evento) */
 { let REV = 'promotores'; const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
   const rr0 = repRender;
   repRender = function(){ if(!REP || !REP.filas) return rr0();
     if(!REP._all) REP._all = REP.filas; const all = REP._all;
     REP.filas = REV ? all.filter(x => evOf(x).includes(REV)) : all; rr0();
     const el = $('#rout'); if(!el) return; const cnt = k => all.filter(x => evOf(x).includes(k)).length, amb = all.filter(x => evOf(x).length > 1).length;
-    const opts = EVK.map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]).concat([['', 'Ambos eventos', all.length, amb ? amb + (amb === 1 ? ' va' : ' van') + ' a los dos' : 'lista completa']]);
+    if(!REV) REV = EVK[0].k;
+    const opts = EVK.map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]);
     el.insertAdjacentHTML('afterbegin', `<div class="korev" role="tablist" aria-label="Evento">${opts.map(([k, n, c, d]) => `<button type="button" role="tab" data-rev="${k}" aria-selected="${REV === k}"><b>${n}</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${d}</span></button>`).join('')}</div>`);
     if(!REV) el.querySelectorAll('.rlist tbody tr').forEach(tr => { const b = tr.querySelector('td b'); if(!b) return; const x = all.find(y => tcase(y.n) === b.textContent); if(x) b.insertAdjacentHTML('afterend', evOf(x).map(k => ` <span class="rtag ttag kevt">${(EVK.find(e => e.k === k) || {}).n || k}</span>`).join('')); }); };
   document.addEventListener('click', ev => { const b = ev.target.closest('#rout [data-rev]'); if(!b) return; REV = b.dataset.rev; repRender(); });

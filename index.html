@@ -1010,8 +1010,8 @@ html.koc .kban{margin:4px 0 12px}
 html.koc .kban .kbey{display:flex;align-items:center;gap:8px;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#2EAA4F}
 html.koc .kban .kbey::before{content:"";width:22px;height:2px;background:#2EAA4F;border-radius:2px}
 html.koc .kban h2.ct{margin:6px 0 4px!important}
-.koitm{display:none}
-@media (max-width:760px){.koitw.kod{display:none}.koitm{display:block;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;font-size:13.5px;line-height:1.45;color:#16301F}}
+.koitw.kod{display:none}.koitm{display:block;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 12px 14px;font-size:13.5px;line-height:1.45;color:#16301F}
+@media (min-width:761px){.koitm{font-size:15px;padding:22px 30px}.koitm .kmfr,.koitm .kmfc,.koitm .kmfh{max-width:560px}.koitm .kmr{font-size:14.5px}.koitm .kml{flex-basis:150px;font-size:13px}.koitm .kmls{font-size:13px}.koitm .kmt{font-size:14px}.koitm .kmd{font-size:14.5px!important}.koitm .kmh2{font-size:12.5px!important}.koitm .kmkey{font-size:12.5px}.koitm .kmfr b{font-size:24px!important}.koitm .kmfr span{font-size:16px}.koitm .kmfc{font-size:12.5px}.koitm .kmimp,.koitm table table td{font-size:14px!important}.koitm .kmp{font-size:15px}}
 .koitm .kmw,.koitm .kmw td{display:block;width:100%;padding:0;border:0}
 .koitm .kmw tbody,.koitm .kmw tr{display:block}
 .koitm .kmp{padding:2px 0 6px!important;font-size:13.5px}
@@ -3551,7 +3551,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 665;
+const APP_V = 666;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3881,7 +3881,7 @@ if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest(
   catch(x){ clearTimeout(to); s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
 /* Confirmados / emitidos: la reserva se ve como en el .net (itinerario día por día de la confirmación); pendientes conservan la propuesta */
 const koConfirmado = r => /EMITIDO|CONFIRMADO/i.test(r.st || '') && !/CANCEL/i.test(r.st || '');
-const KOM = 'b'; // celular: itinerario en línea de tiempo (en computadora se conserva el formato del .net)
+const KOM = 'b'; // itinerario de confirmados en línea de tiempo (celular y computadora)
 const koVista = (r, e) => koConfirmado(r) ? `<section class="itinweb koitw${KOM ? ' kod' : ''}" aria-label="Su itinerario día por día">${icoHTML(koConf(r, e, true))}</section>` + (KOM ? `<section class="koitm kom-${KOM}" aria-label="Su itinerario día por día">${icoHTML(koConf(r, e, 'm'))}</section>` : '') : koItin(r, e);
 function koExtra(r){ const vue = [r.c1, r.ida, r.reg, r.c2].some(Boolean) && !!(r.ci || r.cr) && !/CANCEL/i.test(r.st || '');
   return vue ? `<div class="koextra">${tripSteps(r)}${appBoxWeb(r)}${passBox(r)}</div>` : ''; }

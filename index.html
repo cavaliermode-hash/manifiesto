@@ -1591,7 +1591,7 @@ function detailView(r){
 const TZ = {TIJ:{off:-8,iana:'America/Tijuana',c:'Tijuana'},HMO:{off:-7,iana:'America/Hermosillo',c:'Hermosillo'},LMM:{off:-7,iana:'America/Mazatlan',c:'Los Mochis'},
   MEX:{off:-6,iana:'America/Mexico_City',c:'Ciudad de México'},NLU:{off:-6,iana:'America/Mexico_City',c:'AIFA'},PBC:{off:-6,iana:'America/Mexico_City',c:'Puebla'},
   TLC:{off:-6,iana:'America/Mexico_City',c:'Toluca'},GDL:{off:-6,iana:'America/Mexico_City',c:'Guadalajara'},MTY:{off:-6,iana:'America/Monterrey',c:'Monterrey'},
-  CUL:{off:-7,iana:'America/Mazatlan',c:'Culiacán'},MID:{off:-6,iana:'America/Merida',c:'Mérida'},QRO:{off:-6,iana:'America/Mexico_City',c:'Querétaro'}};
+  CUL:{off:-7,iana:'America/Mazatlan',c:'Culiacán'},MID:{off:-6,iana:'America/Merida',c:'Mérida'},QRO:{off:-6,iana:'America/Mexico_City',c:'Querétaro'},BJX:{off:-6,iana:'America/Mexico_City',c:'León'}};
 const tzOf = c => TZ[c] || {off:-6,iana:'America/Mexico_City',c:c};
 function when(l, which){ // Date absoluto de salida ('s') o llegada ('l')
   const code = which==='s' ? l.o : l.d, hm = (which==='s'?l.s:l.l)||'00:00';
@@ -3505,7 +3505,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 661;
+const APP_V = 662;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3833,9 +3833,12 @@ if(SEL) w.addEventListener('click', async ev => { const sec = ev.target.closest(
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
   try{ let q; for(let i = 0; i < 2; i++){ try{ q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d), signal: ac.signal, cache: 'no-store'}); if(q.ok) break; }catch(z){ if(ac.signal.aborted) throw z; } } clearTimeout(to); if(!q || !q.ok) throw 0; const j = await q.json().catch(() => ({})); if(j.ts) d.ts = j.ts; s.disabled = false; s.textContent = 'Enviar respuesta'; koRespShow(sec, t, d); }
   catch(x){ clearTimeout(to); s.disabled = false; s.textContent = 'Enviar respuesta'; const m = sec.querySelector('.korm'); m.hidden = false; m.innerHTML = '<p class="korerr">No se pudo registrar su respuesta en este momento. Intente de nuevo en unos minutos o responda por WhatsApp o correo.</p>'; } });
+function koExtra(r){ const vue = [r.c1, r.ida, r.reg, r.c2].some(Boolean) && !!(r.ci || r.cr) && !/CANCEL/i.test(r.st || '');
+  return vue ? `<div class="koextra">${tripSteps(r)}${appBoxWeb(r)}${passBox(r)}</div>` : ''; }
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
-  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + (RESP_ON ? koResp(KOR, e) : ''); if(RESP_ON) koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  if(!DATA.includes(KOR)) DATA.push(KOR);
+  out.innerHTML = `<button type="button" class="kolink kovolver">‹ Volver a la búsqueda</button>` + koItin(KOR, e) + koExtra(KOR) + (RESP_ON ? koResp(KOR, e) : ''); if(RESP_ON) koRespLoad(KOR, e); if(agS) agS.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'start'}); });
 if(SEL) w.addEventListener('click', ev => { if(!ev.target.closest('.kovolver')) return; const out = w.querySelector('.kores'), agS = w.querySelector('.koprog'), agI = w.querySelector('.koinfo'), inp = w.querySelector('.kosrch input');
   out.innerHTML = ''; if(agS) agS.hidden = true; if(agI) agI.hidden = true; KOR = null; if(inp){ inp.value = ''; inp.focus(); const kx = w.querySelector('.kox'); if(kx) kx.hidden = true; } KOQ = ''; });
 if(SEL) w.addEventListener('click', ev => { const ti = ev.target.closest('.kotinf'); if(ti){ const s2 = w.querySelector('.koinfo'); if(s2){ s2.hidden = !s2.hidden; if(!s2.hidden) s2.scrollIntoView({behavior:'smooth', block:'start'}); } return; } const b = ev.target.closest('[data-ev]'); if(b){ history.replaceState(null, '', '#' + b.dataset.ev); evento(b.dataset.ev); window.scrollTo({top:0}); return; }
@@ -3892,7 +3895,8 @@ const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
 }
 const nomTit = t => String(t || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).replace(/ (De|Del|La|Las|Los|Y) /g, m => m.toLowerCase());
 window.KO = {EVK, KOX, evDe, evsDe, koItin, agHTML};
-detailView = r => `<div class="detail"><button class="back" id="back"><span aria-hidden="true">‹</span> Volver a la búsqueda</button>${evsDe(r).map(e => `<div class="koev"><p class="koevt">${e.n} · ${e.d}</p>${koItin(r, e)}</div>`).join('') || koItin(r, EVK[0])}</div>`;
+/* Igual que el .net: tras el itinerario, para quien ya tiene boleto emitido (clave) se agregan PDF de vuelos, viaje paso a paso con check-in, app de la aerolínea y pase de viaje con calendario */
+detailView = r => `<div class="detail"><button class="back" id="back"><span aria-hidden="true">‹</span> Volver a la búsqueda</button>${evsDe(r).map(e => `<div class="koev"><p class="koevt">${e.n} · ${e.d}</p>${koItin(r, e)}</div>`).join('') || koItin(r, EVK[0])}${koExtra(r)}</div>`;
 /* Texto plano del itinerario KO (WhatsApp y correo en texto) */
 const koTxt = (r, e, md) => { const x = KOX[e.k], b = t => md ? `*${t}*` : t, L = [];
   L.push(`Estimado(a) ${b(nomTit(r.n))}`, '', `Le escribo de ${b((CFG && CFG.ag) || 'la agencia de viajes')} en representación de ${b('MetLife')} para compartirle los detalles de su itinerario y asistencia a ${b(e.n + ' 2027')}, ${e.d.charAt(0).toLowerCase() + e.d.slice(1)}, con sede en el ${b(e.sede)} (${e.dir}).`);

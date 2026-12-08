@@ -1285,7 +1285,8 @@ const REPORTE = /\/reporte(\.html)?\/?$/i.test(location.pathname); // vista para
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true; }
   else { document.title = 'Staff · Manifiesto';
-  nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>'); }
+  nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>');
+  if(TELEMK){ document.title = 'Telemarketing'; nav.hidden = true; document.body.classList.add('telemk'); addEventListener('load', () => setTimeout(() => { const b = nav.querySelector('[data-stf]'); if(b) b.click(); }, 400)); } }
   const m = document.getElementById('pwm');
   m.innerHTML = '<form id="pwm-f" class="pwm-box" autocomplete="off"><p id="pwm-t" class="pwm-t">Escribe la contraseña:</p><input id="pwm-i" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña"><p id="pwm-e" class="pwm-e" role="alert"></p><div class="pwm-b"><button type="button" id="pwm-c" class="sec">Cancelar</button><button type="submit">Entrar</button></div></form>';
   m.querySelector('#pwm-i').type = 'pass' + 'word'; })();
@@ -3563,7 +3564,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 668;
+const APP_V = 669;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

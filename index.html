@@ -1056,6 +1056,16 @@ html.koc .kban h2.ct{margin:6px 0 4px!important}
 .koitm.kom-b .kmb::before{border-color:#E0A100}
 .koitm.kom-b .kmf .kmfr b{font-size:19px}
 .koitm.kom-b .kmd{margin:12px 0 4px}
+.rlist .rs i,.rlist .rs u{display:none}.rlist .rs em{font-style:normal}
+@media (max-width:760px){
+ .rlist td:first-child{line-height:1.25}
+ .rlist .rnm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw;font-size:14px}
+ .rlist .rmeta{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+ .rlist .rmeta small{font-size:11.5px}
+ /*B*/.rlist .rs{background:none!important;color:var(--ink,#16301F)!important;padding:0;font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}/*B*/.rlist .rs i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px;filter:saturate(2.6) brightness(.72)}/*B*/.rlist .rs em{display:none}/*B*/.rlist .rs u{display:inline;text-decoration:none}
+ .rlist .rmeta .ktag,.rlist .rmeta [class*="tag"]{font-size:10.5px;padding:1px 7px}
+ .rlist .rmeta > *:not(:first-child)::before{content:""}
+}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3361,6 +3371,7 @@ function tableroHTML(F, sinNota){
     ${sinNota ? '' : repNotaHTML()}
   </div>`;
 }
+const stCorto = st => { const t = String(st || 'SIN ESTATUS').toUpperCase(); return /POR MANDAR/.test(t) ? 'Por mandar info' : /PENDIENTE CONFIRMAR/.test(t) ? 'Por confirmar' : /EMITIDO/.test(t) ? 'Emitido' : /LOCAL CONFIRMADO/.test(t) ? 'Local confirmado' : /TERRESTRE CONFIRMADO/.test(t) ? 'Terrestre confirmado' : /CANCEL/.test(t) ? 'Cancelado' : tcase(t); };
 function repRender(){
   const el = $('#rout'); if(!el) return;
   document.querySelectorAll('.rmode [data-rv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rv === RV.v));
@@ -3388,7 +3399,7 @@ function repRender(){
     const th = (k2, lab, cls = '') => `<th class="${cls}"><button type="button" data-rso="${k2}">${lab}${RV.sort === k2 ? (RV.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
     h += `${RV.st ? `<p class="cs">Filtro: <b>${esc(RV.st)}</b> · <button type="button" class="lnk" data-rst="${esc(RV.st)}" style="all:unset;cursor:pointer;color:var(--green);font-weight:700;text-decoration:underline">quitar filtro</button></p>` : ''}
       <div class="ktable-wrap"><table class="rtab rlist"><thead><tr>${th('n', 'Nombre')}${th('tarifa', 'Tarifa', 'hm')}${th('iva', 'IVA', 'hm')}${th('otros', 'Otros imp.', 'hm')}${th('total', 'Total')}</tr></thead>
-      <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b>${esc(tcase(x.n))}</b>${CAT[RV.v] ? '' : ` <span class="rs" style="background:${bg};color:${fg}">${esc(x.st || 'SIN ESTATUS')}</span>`} <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small>${tipoTag(x)}</td><td class="hm">${mxn(x.tarifa)}</td><td class="hm">${mxn(x.iva)}</td><td class="hm">${mxn(x.otros)}</td><td><b>${mxn(x.total)}</b></td></tr>`; }).join('')}</tbody>
+      <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b class="rnm">${esc(tcase(x.n))}</b><span class="rmeta">${CAT[RV.v] ? '' : ` <span class="rs" style="background:${bg};color:${fg}" data-c="${bg}"><i style="background:${bg}"></i><em>${esc(x.st || 'SIN ESTATUS')}</em><u>${esc(stCorto(x.st))}</u></span>`} <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small>${tipoTag(x)}</span></td><td class="hm">${mxn(x.tarifa)}</td><td class="hm">${mxn(x.iva)}</td><td class="hm">${mxn(x.otros)}</td><td><b>${mxn(x.total)}</b></td></tr>`; }).join('')}</tbody>
       <tfoot><tr><td>Total (${L.length})</td><td class="hm">${mxn(t.tarifa)}</td><td class="hm">${mxn(t.iva)}</td><td class="hm">${mxn(t.otros)}</td><td>${mxn(t.total)}</td></tr></tfoot></table></div>
       ${repNotaHTML()}`;
   }
@@ -3551,7 +3562,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 666;
+const APP_V = 667;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

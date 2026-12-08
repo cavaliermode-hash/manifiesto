@@ -1278,7 +1278,8 @@ h2,.cday{font-weight:600!important}
 <div id="pwm" class="pwm" role="dialog" aria-modal="true" aria-labelledby="pwm-t" hidden></div>
 <script>
 /* Accesos internos (Staff y Reporte) solo en /staff: la página pública no muestra pestañas internas ni campos de acceso */
-const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname);
+const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
+const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK;
 const REPORTE = /\/reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
@@ -3562,7 +3563,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 667;
+const APP_V = 668;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4220,7 +4221,7 @@ document.documentElement.classList.add('koc');
     for(const el of [document.getElementById('kosel'), document.documentElement]) if(el && !el.classList.contains(k)){ el.classList.remove('tod-m', 'tod-t', 'tod-n'); el.classList.add(k); } };
   tod(); setInterval(tod, 60000); new MutationObserver(tod).observe(document.body, {childList: true});
   /* Staff y Reporte: mismo encabezado con la foto de la ciudad en cada sección */
-  const ban = () => { const ey = /reporte/i.test(location.pathname) ? 'Reporte' : 'Staff';
+  const ban = () => { const ey = /reporte/i.test(location.pathname) ? 'Reporte' : /telemarketing/i.test(location.pathname) ? 'Telemarketing' : 'Staff';
     document.querySelectorAll('section.ctl > h2.ct').forEach(h => { if(h.parentElement.querySelector(':scope > .kban')) return;
       const b = document.createElement('div'); b.className = 'kban'; b.innerHTML = `<span class="kbey">Kick Off 2027 · ${ey}</span>`;
       const p = h.nextElementSibling; h.before(b); b.append(h); if(p && p.matches('p.cs')) b.append(p); }); };

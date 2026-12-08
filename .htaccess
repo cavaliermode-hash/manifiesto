@@ -22,7 +22,7 @@ RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME|_resp) - [F,L]
   <FilesMatch "\.(html|json|js|webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  <FilesMatch "^(staff|reporte)\.html$">
+  <FilesMatch "^(staff|reporte|telemarketing)\.html$">
     Header set X-Robots-Tag "noindex, nofollow, noarchive"
   </FilesMatch>
   Header set X-Content-Type-Options "nosniff"

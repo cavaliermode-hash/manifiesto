@@ -7,6 +7,7 @@ User-agent: Slackbot
 Allow: /
 Disallow: /staff
 Disallow: /reporte
+Disallow: /telemarketing
 
 # Buscadores: no rastrear (sitio privado para invitados)
 User-agent: *

@@ -940,6 +940,21 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
   #rep .rlist .rnm{font-size:14px}
 }
 
+/* .com: secciones bajo el itinerario (PDF, paso a paso, app, pase) con la misma letra y compactas que la línea de tiempo */
+.koextra .mailbox,.koextra .steps,.koextra .wpass-w,.koextra .appbox{padding:10px 14px!important;margin-top:10px!important;border-radius:12px}
+.koextra .mailbox h3,.koextra .steps h3,.koextra .wpass-w h3,.koextra .appbox h3{font:700 13px/1.25 var(--body)!important;letter-spacing:.06em!important;text-transform:uppercase;color:#136c34!important;margin:0 0 6px!important}
+.koextra .mailbox p,.koextra .wpass-w>p,.koextra .appbox p,.koextra .appd,.koextra .apptip{font-size:13px!important;line-height:1.45;margin:0 0 8px!important;max-width:none}
+.koextra .guide{gap:10px;margin-top:10px}
+.koextra .steps li{font-size:13px;padding-bottom:8px;gap:8px;grid-template-columns:16px 1fr}
+.koextra .steps li b{font-weight:600}
+.koextra .steps .dot{width:12px;height:12px;margin-top:3px}
+.koextra .steps li:not(:last-child)::before{left:5px;top:15px}
+.koextra .sd{font-size:12px}
+.koextra .pill-now{font-size:10.5px;padding:1px 7px}
+.koextra .abtn,.koextra .abtn2{font-size:13px!important;padding:7px 12px!important}
+.koextra .appbox li{font-size:13px;padding:1px 0}.koextra .appbox ul{margin:0 0 6px}@media (min-width:761px){.koextra .appbox li{font-size:14px}}
+@media (min-width:761px){.koextra .mailbox p,.koextra .wpass-w>p,.koextra .appbox p,.koextra .steps li{font-size:14px!important}.koextra .sd{font-size:12.5px}.koextra .mailbox h3,.koextra .steps h3,.koextra .wpass-w h3,.koextra .appbox h3{font-size:13.5px!important}}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3653,7 +3668,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 682;
+const APP_V = 683;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

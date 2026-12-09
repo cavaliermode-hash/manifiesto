@@ -955,6 +955,19 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 .koextra .appbox li{font-size:13px;padding:1px 0}.koextra .appbox ul{margin:0 0 6px}@media (min-width:761px){.koextra .appbox li{font-size:14px}}
 @media (min-width:761px){.koextra .mailbox p,.koextra .wpass-w>p,.koextra .appbox p,.koextra .steps li{font-size:14px!important}.koextra .sd{font-size:12.5px}.koextra .mailbox h3,.koextra .steps h3,.koextra .wpass-w h3,.koextra .appbox h3{font-size:13.5px!important}}
 
+/* .com: pase de viaje más pequeño */
+.koextra .wpasses{gap:10px;padding:2px}
+@media (min-width:900px){.koextra .wpasses{grid-template-columns:repeat(auto-fit,minmax(250px,280px))}}
+.koextra .wpass{width:min(280px,100%);border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.koextra .wpass small{font-size:8.5px}
+.koextra .wpass span{font-size:12.5px}
+.koextra .wtop{padding:10px 12px 2px}.koextra .wtop b{font-size:12.5px}.koextra .wtop span{font-size:13.5px}
+.koextra .wrt{padding:4px 12px 0}.koextra .wrt strong{font-size:30px}.koextra .wrt i{font-size:15px;padding-bottom:4px}
+.koextra .wrow{gap:4px;padding:6px 12px 0}
+.koextra .wcut{height:10px;margin-top:8px}
+.koextra .wfoot{padding:0 10px 9px;font-size:9.5px;color:rgba(255,255,255,.78)!important}
+.koextra .wbtns{margin-top:10px;gap:6px}.koextra .wbtns button,.koextra .wbtns a{font-size:12.5px!important;padding:6px 10px!important}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3668,7 +3681,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 683;
+const APP_V = 684;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -3476,8 +3476,8 @@ function repRender(){
     h = tableroHTML(F, true);
     const G = ['Invitados', 'Staff', 'Relleno (bloqueo)'].map(g => [g, F.filter(x => grupoRol(x) === g)]).filter(([, L]) => L.length);
     const ep = F.filter(x => /OK/.test(x.ep)).length, inv = F.filter(x => grupoRol(x) === 'Invitados');
-    const tabla = (tit, rows) => `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp. + TUA</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; const m = v => con ? mxn(v) : '—'; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${m(t.tarifa)}</td><td class="hm">${m(t.iva)}</td><td class="hm">${m(t.otros)}</td><td>${m(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${n}</td><td class="hm">${mxn(tot.tarifa)}</td><td class="hm">${mxn(tot.iva)}</td><td class="hm">${mxn(tot.otros)}</td><td>${mxn(tot.total)}</td><td>${F.filter(x => x.total > 0).length ? mxn(tot.total / F.filter(x => x.total > 0).length) : '—'}</td></tr></tfoot></table></div>`;
-    h += tabla('Por estatus', REP_ST.map(([l]) => [l, F.filter(x => stKey(x.st) === stKey(l))]).filter(([, L]) => L.length));
+    const tabla = (tit, rows, FT, sinPie) => { const FF = FT || F, tt = sumR(FF), nn = FF.length, cc = FF.filter(x => x.total > 0).length; return `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp. + TUA</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; const m = v => con ? mxn(v) : '—'; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${m(t.tarifa)}</td><td class="hm">${m(t.iva)}</td><td class="hm">${m(t.otros)}</td><td>${m(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody>${sinPie ? '' : `<tfoot><tr><td>Total</td><td>${nn}</td><td class="hm">${mxn(tt.tarifa)}</td><td class="hm">${mxn(tt.iva)}</td><td class="hm">${mxn(tt.otros)}</td><td>${mxn(tt.total)}</td><td>${cc ? mxn(tt.total / cc) : '—'}</td></tr></tfoot>`}</table></div>`; };
+    { const em = F.filter(x => /EMITID/i.test(x.st || '') && !/CANCEL/i.test(x.st || '')), gr = em.filter(x => /GRUP/i.test(x.st || '')); h += tabla('Emisiones grupales e individuales', [['Boletos emitidos', em]], em, true); }
     if(REP.totXls && Math.abs(REP.totXls.total - tot.total) > 0.5) h += `<p class="cs">⚠️ El total del Excel (${mxn(REP.totXls.total)}) no coincide con la suma por nombre (${mxn(tot.total)}).</p>`;
     h += repNotaHTML() + `<div class="ctools"><button type="button" class="rdl">⬇️ Descargar reporte en Excel</button></div>`;
   } else {
@@ -3492,7 +3492,7 @@ function repRender(){
       <div class="ktable-wrap"><table class="rtab rlist"><thead><tr>${th('n', 'Nombre')}${CC ? th('tarifa', 'Tarifa', 'hm') + th('iva', 'IVA', 'hm') + th('otros', 'Otros imp. + TUA', 'hm') + th('total', 'Total') : ''}</tr></thead>
       <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b class="rnm">${esc(tcase(x.n))}</b><span class="rmeta">${CAT[RV.v] ? '' : ` <span class="rs" style="background:${bg};color:${fg}" data-c="${bg}"><i style="background:${bg}"></i><em>${esc(x.st || 'SIN ESTATUS')}</em><u>${esc(stCorto(x.st))}</u></span>`} <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small>${tipoTag(x)}</span></td>${CC ? `<td class="hm">${mx(x)(x.tarifa)}</td><td class="hm">${mx(x)(x.iva)}</td><td class="hm">${mx(x)(x.otros)}</td><td><b>${mx(x)(x.total)}</b></td>` : ''}</tr>`; }).join('')}</tbody>
       <tfoot><tr><td>Total (${L.length})</td>${CC ? `<td class="hm">${mxn(t.tarifa)}</td><td class="hm">${mxn(t.iva)}</td><td class="hm">${mxn(t.otros)}</td><td>${mxn(t.total)}</td>` : ''}</tr></tfoot></table></div>
-      ${repNotaHTML()}`;
+      `;
   }
   el.innerHTML = h; paginar(el.querySelector('.rlist tbody'), 'rep');
 }
@@ -3653,7 +3653,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 680;
+const APP_V = 681;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

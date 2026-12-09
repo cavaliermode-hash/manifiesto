@@ -1079,6 +1079,8 @@ html.koc .kban h2.ct{margin:6px 0 4px!important}
  .rlist .rmeta .ktag,.rlist .rmeta [class*="tag"]{font-size:10.5px;padding:1px 7px}
  .rlist .rmeta > *:not(:first-child)::before{content:""}
 }
+.ksev{padding-top:4px;padding-bottom:0}.ksev .korev{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 4px}
+@media (min-width:761px){body.vctl .ksev{padding-left:0}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
 :root{--bg:#F7F7F5;--line:rgba(23,26,23,.10);--muted:#5F665F;--green-soft:#F1F3F0;--green-line:rgba(23,26,23,.12);--chip:#F1F1EE}
@@ -3581,7 +3583,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 670;
+const APP_V = 671;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4215,6 +4217,21 @@ const koConfTxt = (r, e) => { const L = [], x = KOX[e.k], t = kTipo(r), legs = [
     el.insertAdjacentHTML('afterbegin', `<div class="korev" role="tablist" aria-label="Evento">${opts.map(([k, n, c, d]) => `<button type="button" role="tab" data-rev="${k}" aria-selected="${REV === k}"><b>${n}</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${d}</span></button>`).join('')}</div>`);
     if(!REV) el.querySelectorAll('.rlist tbody tr').forEach(tr => { const b = tr.querySelector('td b'); if(!b) return; const x = all.find(y => tcase(y.n) === b.textContent); if(x) b.insertAdjacentHTML('afterend', evOf(x).map(k => ` <span class="rtag ttag kevt">${(EVK.find(e => e.k === k) || {}).n || k}</span>`).join('')); }); };
   document.addEventListener('click', ev => { const b = ev.target.closest('#rout [data-rev]'); if(!b) return; REV = b.dataset.rev; repRender(); });
+}
+/* Staff y /telemarketing del .com separados por evento: cada sección muestra solo los invitados del evento elegido */
+{ let SEV = EVK[0].k, ALL = null; const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
+  const ct0 = ctlTab;
+  ctlTab = function(t){
+    if(!DATA._sev) ALL = DATA;
+    const stf = t !== 'man' && t !== 'rep';
+    if(ALL){ DATA = stf ? ALL.filter(x => evOf(x).includes(SEV)) : ALL; DATA._sev = true; }
+    ct0(t);
+    let bar = document.getElementById('ksev');
+    if(!bar){ bar = document.createElement('div'); bar.id = 'ksev'; bar.className = 'wrap ksev'; const s0 = document.getElementById('con'); s0.parentNode.insertBefore(bar, s0);
+      bar.addEventListener('click', ev => { const b = ev.target.closest('[data-sev]'); if(!b) return; SEV = b.dataset.sev; ctlTab(CTL.tab); }); }
+    bar.hidden = !stf || !ALL;
+    if(ALL) bar.innerHTML = `<div class="korev" role="tablist" aria-label="Evento">${EVK.map(e => { const c = ALL.filter(x => evOf(x).includes(e.k)).length; return `<button type="button" role="tab" data-sev="${e.k}" aria-selected="${SEV === e.k}"><b>${e.n} 2027</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${e.d}</span></button>`; }).join('')}</div>`;
+  };
 }
 const kEvs = r => evsDe(r).length ? evsDe(r) : [EVK[0]];
 invHTML = r => icoHTML(kEvs(r).map(e => koInv(r, e)).join('<br><hr><br>'));

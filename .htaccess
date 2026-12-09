@@ -7,15 +7,6 @@ RewriteEngine On
 # Forzar HTTPS
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# Kick Off 2027 también en /kickoff2027 (solo .com): misma página, Staff, Telemarketing y Reporte
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
-RewriteRule ^kickoff2027/?$ index.html [L]
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
-RewriteRule ^kickoff2027/data\.json$ eventos/com/data.json [L]
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
-RewriteRule ^kickoff2027/(staff|reporte|telemarketing)/?$ $1.html [L]
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
-RewriteRule ^kickoff2027/(.+)$ $1 [L]
 # Cada dominio tiene su propio evento: el .com lee sus datos de eventos/com/ (el .net usa los de la raíz)
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteRule ^data\.json$ eventos/com/data.json [L]

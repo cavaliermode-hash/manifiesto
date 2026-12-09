@@ -900,6 +900,11 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 #rep .ux-stl .ux-dot{width:10px;height:10px;border-radius:50%;justify-self:center;filter:saturate(2.6) brightness(.72)}
 #rep .ux-stl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+/* Totales: orden 1) Estatus · Cómo llegan · Por zona  2) Hospedaje · Traslados · Declinaron  3) Confirmación · Inversión */
+#rep .ux{display:flex;flex-direction:column}
+#rep .ux > .ux-g2{order:1}#rep .ux > .ux-stats{order:2}#rep .ux > .ux-g1{order:3}#rep .ux > :not(.ux-g1):not(.ux-g2):not(.ux-stats){order:4}
+#rep .ux-g3 > .ux-card:nth-child(3){order:-1}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3613,7 +3618,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 675;
+const APP_V = 676;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

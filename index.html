@@ -968,6 +968,11 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 .koextra .wfoot{padding:0 10px 9px;font-size:9.5px;color:rgba(255,255,255,.78)!important}
 .koextra .wbtns{margin-top:10px;gap:6px}.koextra .wbtns button,.koextra .wbtns a{font-size:12.5px!important;padding:6px 10px!important}
 
+/* Pase de viaje: nombre en una sola línea; se reduce si es largo */
+.wpass .wpax{grid-template-columns:1fr}
+.wpass .wpn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10.5px, calc(15px * 26 / max(var(--l), 26)), 15px)}
+.koextra .wpass .wpn{font-size:clamp(9.5px, calc(12.5px * 30 / max(var(--l), 30)), 12.5px)}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -1716,7 +1721,7 @@ function passBox(r){
       ${L.map((l, k) => { const pern = k > 0 && L[k - 1].f !== l.f;
         return `${pern ? '<div class="wpe">🏨 Pernocta en ${esc(HOTEL.n)}</div>' : k > 0 ? '<div class="wpe">🔁 Conexión</div>' : ''}
         <div class="wrow"><div><small>Vuelo</small><span>${esc(vCorto(l.v))}</span></div><div><small>Fecha</small><span>${esc(fCorta(l.f))}</span></div><div><small>Sale ${esc(l.o)}</small><span>${esc(l.s || '—')}</span></div><div><small>Llega ${esc(l.d)}</small><span>${esc(l.l || '—')}</span></div></div>`; }).join('')}
-      <div class="wrow w2"><div><small>Pasajero</small><span>${esc(tcase(r.n))}</span></div></div>
+      <div class="wrow w2 wpax"><div><small>Pasajero</small><span class="wpn" style="--l:${String(r.n || '').length}">${esc(tcase(r.n))}</span></div></div>
       <div class="wcut"></div><p class="wfoot">No es pase de abordar. Haz tu check-in en la app de la aerolínea.</p></div>`; };
   return `<section class="wpass-w" aria-labelledby="wp-t"><h3 id="wp-t">🎫 Mi pase de viaje</h3>
     <p>Guárdalo en tu celular para tenerlo a la mano sin internet, y agrega tus vuelos a tu calendario con aviso 24 horas antes para tu check-in.</p>
@@ -3681,7 +3686,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 684;
+const APP_V = 685;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

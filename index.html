@@ -900,10 +900,17 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 #rep .ux-stl .ux-dot{width:10px;height:10px;border-radius:50%;justify-self:center;filter:saturate(2.6) brightness(.72)}
 #rep .ux-stl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Totales: orden 1) Estatus · Cómo llegan · Por zona  2) Hospedaje · Traslados · Declinaron  3) Confirmación · Inversión */
-#rep .ux{display:flex;flex-direction:column}
-#rep .ux > .ux-g2{order:1}#rep .ux > .ux-stats{order:2}#rep .ux > .ux-g1{order:3}#rep .ux > :not(.ux-g1):not(.ux-g2):not(.ux-stats){order:4}
-#rep .ux-g3 > .ux-card:nth-child(3){order:-1}
+/* Totales: 1) Estatus · Cómo llegan · Inversión aérea (más ancha)  2) Hospedaje · Traslados · Declinaron; sin Confirmación ni Por zona */
+#rep .ux{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:14px;align-items:stretch}
+#rep .ux > .ux-g1,#rep .ux > .ux-g2,#rep .ux > .ux-stats{display:contents}
+#rep .ux-g1 > .ux-card:nth-child(1),#rep .ux-g2 > .ux-card:nth-child(2){display:none}
+#rep .ux-g2 > .ux-card:nth-child(3){order:1}#rep .ux-g2 > .ux-card:nth-child(1){order:2}#rep .ux-g1 > .ux-card:nth-child(2){order:3;min-width:0}
+#rep .ux-stats > .ux-card:nth-child(1){order:4}#rep .ux-stats > .ux-card:nth-child(2){order:5}#rep .ux-stats > .ux-card:nth-child(3){order:6}
+#rep .ux > :not(.ux-g1):not(.ux-g2):not(.ux-stats){order:7;grid-column:1/-1}
+#rep .ux-ticket .fig{white-space:nowrap;font-size:clamp(30px,3.2vw,44px)!important}
+#rep .ux-ticket dl{grid-template-columns:repeat(4,minmax(0,auto))!important;gap:4px 18px}
+@media (max-width:1100px){#rep .ux-ticket dl{grid-template-columns:repeat(2,minmax(0,auto))!important}}
+@media (max-width:760px){#rep .ux{grid-template-columns:1fr}}
 
 /* Reporte en computadora: versión web amplia y compacta (más información por pantalla, letra profesional) */
 @media (min-width:1200px){
@@ -3646,7 +3653,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 678;
+const APP_V = 679;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

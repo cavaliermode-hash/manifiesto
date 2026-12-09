@@ -3675,6 +3675,10 @@ async function repExcel(btn){
     wd.autoFilter = {from:'A4', to:`H${k - 1}`};
     { const rn = k + 2; wd.mergeCells(rn, 1, rn, 8); const c = wd.getCell(rn, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:11, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; wd.getRow(rn).height = 24; }
     }
+    { /* solo lectura: cada hoja protegida con una clave aleatoria que no se guarda en ningún lado; se puede ver, seleccionar y filtrar, no editar */
+      const pw = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join('');
+      for(const h of wb.worksheets) await h.protect(pw, {selectLockedCells:true, selectUnlockedCells:true, autoFilter:true, sort:false, formatCells:false, formatColumns:false, formatRows:false, insertRows:false, insertColumns:false, deleteRows:false, deleteColumns:false, insertHyperlinks:false, objects:false, scenarios:false, pivotTables:false});
+      wb.properties = Object.assign(wb.properties || {}, {}); wb.lastModifiedBy = 'Solo lectura'; }
     const buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a = document.createElement('a'), f = new Date(), p2 = x => String(x).padStart(2, '0'); a.href = URL.createObjectURL(blob);
     a.download = `Reporte Telemarketing ${KE ? KE.n + ' 2027' : 'ConoceMet'} ${f.getFullYear()}-${p2(f.getMonth() + 1)}-${p2(f.getDate())}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -3770,7 +3774,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 694;
+const APP_V = 695;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -985,6 +985,8 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 @media (min-width:761px){.koextra .kcomb>p{font-size:14px}.koextra .kcomb>h3{font-size:13.5px}}
 @media (max-width:760px){.koextra .krow{grid-template-columns:1fr;gap:10px}.koextra .krow .wpass{margin:0 auto}}
 
+/* .com: dentro de la reserva del invitado no se muestran Servicios ni Preguntas frecuentes */
+#kosel:has(.kores .kovolver) .kosvc,#kosel:has(.kores .kovolver) .kofaq{display:none!important}
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3698,7 +3700,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 686;
+const APP_V = 687;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

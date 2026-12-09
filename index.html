@@ -3783,7 +3783,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 705;
+const APP_V = 706;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4482,9 +4482,6 @@ const kCorta = t => t
   /* compacto para no pasar de 2,000 caracteres en WhatsApp (Genesys) */
   .replace(/• \*Boleto de avión:\* Clase \*turista\*\n• \*Equipaje de mano:\* En cabina, máximo \*15 kg\*\n• \*Equipaje documentado:\* Opcional, maleta de hasta \*25 kg\*; confírmenos si desea agregarla\./g, '• Clase *turista* y equipaje de mano de hasta *15 kg*. Maleta documentada de *25 kg* opcional; confírmenos si desea agregarla.')
   .replace(/Le esperaremos en la \*salida de vuelos nacionales\* con una \*pancarta con el logotipo del evento\*\. El horario de regreso al aeropuerto se dará a conocer \*al concluir las sesiones\*\./g, 'Le esperaremos en la *salida de vuelos nacionales* con una *pancarta del evento*; el regreso al aeropuerto se informará *al concluir las sesiones*.')
-  .replace(/• Su hospedaje está contemplado en \*habitación compartida\*\. Si prefiere una \*habitación sencilla\* \(sin compartir\), la tarifa es de (\*[^*]+ por noche\*) y no incluye desayuno\. Con esta opción, \*MetLife\* cubrirá ([^\n]+?) noches (?:del evento|de su hospedaje) y a usted solo le correspondería pagar ([^(]+?) \((\*[^)]+\*)\)\.\n\*Le agradeceremos confirmarnos si desea solicitar la habitación sencilla\*, para gestionarla con anticipación ante el hotel\./g,
-    '• Tarifa de $1, sin desayuno. *MetLife* cubrirá $2 noches y usted solo pagaría $3 ($4). *Confírmenos si desea solicitarla.*')
-  .replace(" (incluye pernocta del ", ' (incluye pernocta por ruta del ').replace(/ por ruta del (\d+ \w+) por la ruta de su vuelo\)/g, ' por ruta del $1)')
   .replace(/Le recordamos que \*MetLife\* cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento\./g, '*MetLife* cubre solo noches y traslados dentro de las fechas indicadas.')
   .replace(/(▸ \*(?!PROPUESTA)[^\n]+\*)\n\n/g, '$1\n');
 document.documentElement.classList.add('koc');
@@ -4541,7 +4538,17 @@ if(STAFF && RESP_ON){ let RKEY = '', RIDS = null, RF = 'all', RDAT = {};
     try{ const q = await fetch(KRAPI, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': RKEY}, body: JSON.stringify({att: +a.dataset.v, k: a.dataset.rk})}); if(!q.ok) throw 0; resRender(); }catch(x){ a.disabled = false; a.textContent = 'Reintentar'; } });
 }
 
-window.KO.waSeg = r => kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n')));
+/* hotel como antes (texto completo) si cabe en 2,000 caracteres de Genesys; si no, versión media y al final la compacta */
+const kLen = t => t.length + (t.match(/\n/g) || []).length, K_MAX = 1960;
+const kHotelMed = t => t.replace(/• Su hospedaje está contemplado en \*habitación compartida\*\. Si prefiere/g, '• Si prefiere');
+const kHotelCorto = t => t
+  .replace(/• Su hospedaje está contemplado en \*habitación compartida\*\. Si prefiere una \*habitación sencilla\* \(sin compartir\), la tarifa es de (\*[^*]+ por noche\*) y no incluye desayuno\. Con esta opción, \*MetLife\* cubrirá ([^\n]+?) noches (?:del evento|de su hospedaje) y a usted solo le correspondería pagar ([^(]+?) \((\*[^)]+\*)\)\.\n\*Le agradeceremos confirmarnos si desea solicitar la habitación sencilla\*, para gestionarla con anticipación ante el hotel\./g,
+    '• Tarifa de $1, sin desayuno. *MetLife* cubrirá $2 noches y usted solo pagaría $3 ($4). *Confírmenos si desea solicitarla.*')
+  .replace(" (incluye pernocta del ", ' (incluye pernocta por ruta del ').replace(/ por ruta del (\d+ \w+) por la ruta de su vuelo\)/g, ' por ruta del $1)')
+  ;
+window.KO.waSeg = r => { const t = kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n')));
+  if(kLen(t) <= K_MAX) return t; const m = kHotelMed(t); if(kLen(m) <= K_MAX) return m;
+  const m2 = m.replace(/\n\n\*MetLife\* cubre solo noches y traslados dentro de las fechas indicadas\./, ''); return kLen(m2) <= K_MAX ? m2 : kHotelCorto(t); };
 mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */
 const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; while(tw.nextNode()) if(/ConoceMet/.test(tw.currentNode.nodeValue)) L.push(tw.currentNode);

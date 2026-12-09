@@ -874,6 +874,17 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
   body.vctl #rep .rmode [data-rv][aria-pressed=true]::after{background:#126B30!important;color:#fff!important}
 }
 
+/* Staff en computadora: mismo menú que el Reporte (pestañas arriba del contenido, con iconos) */
+@media (min-width:761px){
+  body.vctl:has(nav.vsub:not([hidden])){padding-left:0}
+  body.vctl nav.vsub:not([hidden]){position:static!important;top:auto;bottom:auto;left:auto;width:auto;height:auto;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:0 24px!important;margin:14px auto 6px!important;background:transparent;border:0!important;border-bottom:1px solid rgba(23,26,23,.12)!important;overflow-x:auto;box-shadow:none}
+  body.vctl nav.vsub [data-tab]{flex:0 0 auto;width:auto!important;flex-direction:row;gap:8px;padding:12px 16px 10px;border-radius:0;font:500 15px/20px var(--body,system-ui),sans-serif;white-space:nowrap;border-bottom:3px solid transparent!important}
+  body.vctl nav.vsub [data-tab] svg{width:18px;height:18px}
+  body.vctl nav.vsub [data-tab]:hover{background:transparent;color:#181B18;border-bottom-color:rgba(23,26,23,.18)!important}
+  body.vctl nav.vsub [data-tab][aria-selected=true]{background:transparent!important;color:#126B30!important;font-weight:600;border-bottom:3px solid #126B30!important}
+  body.vctl nav.vsub [data-tab][aria-selected=true]::before{display:none}
+}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -1926,7 +1937,7 @@ function invHTML(r, vImg){
     b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda el cual le adjuntamos.'), 'padding-bottom:4px');
     b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '<b>Los días del evento</b> · Torre Manacar' : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b>']]);
     b += verde('📅 Cita', 'Jueves 3 de diciembre a las <b>12:00 h</b> · MetLife Torre Manacar, piso 7.');
-    b += blk('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
+    b += blk('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]);
     b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
     b += p(T('Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.'), 'padding-top:8px');
     b += p(T('Continúo a sus órdenes.'), 'padding-top:8px') + p(T('Saludos cordiales,'), 'padding-top:8px');
@@ -1964,7 +1975,7 @@ function invHTML(r, vImg){
   }
   if(hotel && !r.pe2 && !tc && !cta) b += blk('🧳', 'Resguardo de equipaje', [['A su llegada', `Su equipaje será <b>resguardado en el ${esc(HOTEL.n)}</b>, donde se hospedará, para su mayor comodidad en el desplazamiento a la sede del evento; <b>se le entregará a su regreso al hotel</b>.`]]);
   if(hotel && !r.pe2) b += blk('🏨', 'Hospedaje', [['NH T2 Aeropuerto', '<b>Check in 3 dic</b> · <b>Check out 4 dic</b> · 1 noche']]);
-  b += blk('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
+  b += blk('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.']]);
   if(hotel) b += verde('🚐 Traslado al hotel', 'Al terminar la cena, a las <b>23:00 h</b>, traslado al <b>Hotel NH T2 Aeropuerto</b>.');
   if(cta) b += blk('🚙', 'Regreso por su cuenta', [['Fecha', hotel ? '<b>Viernes 4 de diciembre</b>' : '<b>Jueves 3 de diciembre</b>, al terminar el evento'], ['Desde', '<b>' + (hotel ? esc(HOTEL.n) : 'Sede del evento') + '</b>'], ['Regreso', 'Por su cuenta. <b>No aplica traslado terrestre.</b>']]);
   else if(tc) b += blk('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '<b>Viernes 4 de diciembre</b>' : '<b>Jueves 3 de diciembre</b>'], ['Desde', '<b>' + (hotel ? esc(HOTEL.n) : 'Sede del evento') + '</b>'], ['Hacia', r.pk ? 'La misma dirección de recogida (<b>' + tc + '</b>)' : '<b>' + tc + '</b>'], ['Horario', r.pk && r.pk.rh ? 'Salida' + (hotel ? ' del hotel' : '') + ' a las <b>' + esc(r.pk.rh) + ' h</b>' : 'Se le compartirá <b>al finalizar el evento</b>']]);
@@ -1996,7 +2007,7 @@ function invWa(r){
     L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda el cual le adjuntamos.');
     sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '*Los días del evento* · Torre Manacar' : '*No aplica*'], ['Hospedaje', '*No aplica*']]);
     sec('📅', 'Cita', [['', 'Jueves 3 de diciembre a las *12:00 h* · MetLife Torre Manacar, piso 7.']]);
-    sec('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);
+    sec('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
     L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
   } else {
     L.push('', SEP, '📋 *PARA SU PARTICIPACIÓN LE ESTAMOS CONSIDERANDO' + (vuelo ? ' - PROPUESTA DE VUELOS' : '') + '*', SEP);
@@ -2013,7 +2024,7 @@ function invWa(r){
     }
     if(hotel && !r.pe2){ if(!tc && !cta) sec('🧳', 'Resguardo de equipaje', [['A su llegada', `Su equipaje será *resguardado en el ${HOTEL.n}*, donde se hospedará, para su mayor comodidad en el desplazamiento a la sede del evento; *se le entregará a su regreso al hotel*.`]]);
       sec('🏨', 'Hospedaje', [['NH T2 Aeropuerto', '*Check in 3 dic* · *Check out 4 dic* · 1 noche']]); }
-    sec('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);
+    sec('🍽️', 'Durante el evento · jueves 3 de diciembre', [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.']]);
     if(hotel) sec('🚐', 'Traslado al hotel', [['', 'Al terminar la cena, a las *23:00 h*, traslado al *Hotel NH T2 Aeropuerto*.']]);
     if(cta) sec('🚙', 'Regreso por su cuenta', [['Fecha', hotel ? '*Viernes 4 de diciembre*' : '*Jueves 3 de diciembre*, al terminar el evento'], ['Desde', `*${hotel ? HOTEL.n : 'Sede del evento'}*`], ['Regreso', 'Por su cuenta. *No aplica traslado terrestre.*']]);
     else if(tc) sec('🚐', 'Traslado terrestre de regreso', [['Fecha', hotel ? '*Viernes 4 de diciembre*' : '*Jueves 3 de diciembre*'], ['Desde', `*${hotel ? HOTEL.n : 'Sede del evento'}*`], ['Hacia', r.pk ? `La misma dirección de recogida (*${tc}*)` : `*${tc}*`], ['Horario', r.pk && r.pk.rh ? `Salida${hotel ? ' del hotel' : ''} a las *${r.pk.rh} h*` : 'Se le compartirá *al finalizar el evento*']]);
@@ -3243,6 +3254,7 @@ $('#kreset').addEventListener('click', async () => {
   if(await sha256(pw.trim().toLowerCase()) !== RESET_H){ $('#kmsg').textContent = 'Contraseña incorrecta. No se borró nada.'; return; }
   CTL.marks[KON.m] = {}; ctlSave(); konRender(); syncPush({op:'clear', t:KON.m}); $('#kmsg').textContent = 'Marcas borradas.'; });
 function ctlTab(t){
+  { const nv = document.querySelector('nav.tabs.vsub'), c0 = document.getElementById('con'); if(nv && c0 && !nv.dataset.mv){ nv.dataset.mv = 1; nv.classList.add('wrap'); c0.parentNode.insertBefore(nv, c0); } }
   CTL.tab = t; CTL.filter = 'all';
   document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   const vb = document.querySelector('.tabs [data-stf]'); if(vb) vb.setAttribute('aria-selected', t !== 'man' && t !== 'rep');
@@ -3583,7 +3595,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 671;
+const APP_V = 672;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

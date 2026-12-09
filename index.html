@@ -885,6 +885,21 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
   body.vctl nav.vsub [data-tab][aria-selected=true]::before{display:none}
 }
 
+/* Totales en computadora: Cómo llegan · Por zona · Estatus en una sola fila, compacto */
+@media (min-width:761px){
+  #rep .ux-g2.ux-g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  #rep .ux-g3 .ux-card{padding:16px 18px}
+  #rep .ux-g3 .ux-lbl{margin-bottom:10px;font-size:13px}
+  #rep .ux-g3 .ux-stack{height:8px;margin-bottom:6px}
+  #rep .ux-g3 .ux-list button{height:30px;grid-template-columns:16px 1fr auto 44px 12px;gap:8px;font-size:13px}
+  #rep .ux-g3 .ux-list b{font-size:14px}#rep .ux-g3 .ux-list small{font-size:12px}
+  #rep .ux-g3 .ux-list svg.ux-i{width:15px;height:15px}
+  #rep .ux-g3 .ux-rank li{height:30px;grid-template-columns:118px 1fr 24px;gap:10px;font-size:13px}
+  #rep .ux-g3 .ux-rank b{font-size:14px}
+}
+#rep .ux-stl .ux-dot{width:10px;height:10px;border-radius:50%;justify-self:center;filter:saturate(2.6) brightness(.72)}
+#rep .ux-stl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3385,12 +3400,15 @@ function tableroHTML(F, sinNota){
         <div class="perf" aria-hidden="true"></div>
         <dl><div><dt>Tarifa</dt><dd>${mxn(tot.tarifa)}</dd></div><div><dt>IVA</dt><dd>${mxn(tot.iva)}</dd></div><div><dt>Otros + TUA</dt><dd>${mxn(tot.otros)}</dd></div><div><dt>Promedio por pasajero</dt><dd class="acc">${mxn(conV.length ? tot.total / conV.length : 0)}</dd></div></dl></section>
     </div>
-    <div class="ux-g2">
-      <section class="ux-card"><p class="ux-lbl">Cómo llegan los ${A.length} asistentes <span>toca para ver la lista</span></p>
+    <div class="ux-g2 ux-g3">
+      <section class="ux-card"><p class="ux-lbl">Cómo llegan los ${A.length} asistentes</p>
         <div class="ux-stack" aria-hidden="true">${CATS.filter(c => c.v).map(c => `<i style="flex:${c.v};background:${c.c}"></i>`).join('')}</div>
         <ul class="ux-list">${CATS.map(c => `<li><button type="button" class="tcat" data-rv="${c.k}">${ic(c.k)}<span>${c.l}</span><b>${c.v}</b><small>${pct(c.v, A.length)}%</small>${ic('')}</button></li>`).join('')}</ul></section>
       <section class="ux-card"><p class="ux-lbl">Por zona</p>
         <ul class="ux-rank">${porZn.map(([z, v], i) => `<li><span>${esc(z)}</span><span class="bar"><i style="width:${v * 100 / mxZ}%${i ? '' : ';background:var(--green)'}"></i></span><b>${v}</b></li>`).join('')}</ul></section>
+      <section class="ux-card"><p class="ux-lbl">Estatus de telemarketing <span>${n} invitados</span></p>
+        <ul class="ux-list ux-stl">${(() => { const ST = REP_ST.map(([l, bg]) => [l, bg, F.filter(x => stKey(x.st) === stKey(l)).length]); const ot = F.filter(x => !REP_ST.some(([l]) => stKey(l) === stKey(x.st))).length; if(ot) ST.push(['Otro / sin estatus', '#CFCFCF', ot]);
+          return ST.map(([l, bg, c]) => `<li><button type="button" data-rst="${esc(l)}" title="${esc(l)}"><i class="ux-dot" style="background:${bg}"></i><span>${esc(l === 'Otro / sin estatus' ? l : stCorto(l))}</span><b>${c}</b><small>${n ? (c * 100 / n).toFixed(1) : 0}%</small>${ic('')}</button></li>`).join(''); })()}</ul></section>
     </div>
     <div class="ux-stats">
       <section class="ux-card"><p class="ux-lbl">Hospedaje</p><b>${nPern}</b><small>${window.KO ? 'Se hospedan en el hotel sede del evento' : 'Pernoctan en Hotel NH T2'}</small></section>
@@ -3415,7 +3433,7 @@ function repRender(){
   let h = RV.v !== 'tot' ? '' : `<h3 class="rh">Estatus de telemarketing</h3><div class="rstw"><table class="rstat"><tbody>${REP_ST.map(stRow).join('')}${otros.length ? `<tr><td>Otro / sin estatus</td><td class="n">${otros.length}</td><td class="p">${(otros.length * 100 / n).toFixed(1)}%</td></tr>` : ''}<tr class="tt"><td>TOTAL DE INVITADOS</td><td class="n">${n}</td><td class="p">100%</td></tr></tbody></table></div>`;
   if(RV.v === 'tab') RV.v = 'tot';
   if(RV.v === 'tot'){
-    h = tableroHTML(F, true) + h.replace('<h3 class="rh">Estatus de telemarketing</h3>', '<h3 class="rh ux-sep">Estatus de telemarketing</h3>');
+    h = tableroHTML(F, true);
     const G = ['Invitados', 'Staff', 'Relleno (bloqueo)'].map(g => [g, F.filter(x => grupoRol(x) === g)]).filter(([, L]) => L.length);
     const ep = F.filter(x => /OK/.test(x.ep)).length, inv = F.filter(x => grupoRol(x) === 'Invitados');
     const tabla = (tit, rows) => `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp. + TUA</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; const m = v => con ? mxn(v) : '—'; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${m(t.tarifa)}</td><td class="hm">${m(t.iva)}</td><td class="hm">${m(t.otros)}</td><td>${m(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${n}</td><td class="hm">${mxn(tot.tarifa)}</td><td class="hm">${mxn(tot.iva)}</td><td class="hm">${mxn(tot.otros)}</td><td>${mxn(tot.total)}</td><td>${F.filter(x => x.total > 0).length ? mxn(tot.total / F.filter(x => x.total > 0).length) : '—'}</td></tr></tfoot></table></div>`;
@@ -3595,7 +3613,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 674;
+const APP_V = 675;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

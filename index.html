@@ -987,6 +987,19 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 
 /* .com: dentro de la reserva del invitado no se muestran Servicios ni Preguntas frecuentes */
 #kosel:has(.kores .kovolver) .kosvc,#kosel:has(.kores .kovolver) .kofaq{display:none!important}
+/* .com: página principal más compacta (en computadora) */
+@media (min-width:761px){
+  html #kosel .hero{height:300px!important}html #kosel .hero .tx{padding:0 40px 70px!important}
+  html #kosel .evs{margin-top:-58px!important;gap:14px}
+  html #kosel .ev{padding:12px 18px 10px!important;gap:3px!important}
+  html #kosel .ev b{font-size:22px!important}html #kosel .ev .dt{font-size:13px!important}
+  html #kosel .ev .go{margin-top:6px!important;padding-top:7px!important;font-size:13px!important}
+  html #kosel .ttl2{margin:18px 0 8px!important;font-size:17px!important}
+  html #kosel .inc>div{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:6px 16px!important}
+  html #kosel .inc svg{padding:8px!important;width:18px!important;height:18px!important;margin:0!important;flex:0 0 auto}
+  html #kosel .inc b{font-size:14px!important}html #kosel .inc span{font-size:12.5px!important;line-height:16px!important}
+}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3700,7 +3713,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 687;
+const APP_V = 688;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

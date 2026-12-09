@@ -861,6 +861,19 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
   body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode [data-rv][aria-pressed=true]::before{display:none}
 }
 
+/* Reporte en computadora: menú como pestañas arriba del contenido (opción B), con el número de cada sección */
+@media (min-width:761px){
+  body.vctl:has(#rep:not([hidden])):not(:has(nav.vsub:not([hidden]))){padding-left:0}
+  body.vctl #rep .rmode{position:sticky!important;top:var(--hh,0px);bottom:auto;left:auto;width:auto;height:auto;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:0!important;margin:10px 0 18px!important;background:var(--bg,#F7F7F5);border:0!important;border-bottom:1px solid rgba(23,26,23,.12)!important;overflow-x:auto;scrollbar-width:none;z-index:15}
+  body.vctl #rep .rmode [data-rv]{flex:0 0 auto;width:auto!important;flex-direction:row;gap:8px;padding:12px 16px 10px;border-radius:0;font:500 15px/20px var(--body,system-ui),sans-serif;white-space:nowrap;border-bottom:3px solid transparent!important}
+  body.vctl #rep .rmode [data-rv] svg{width:18px;height:18px}
+  body.vctl #rep .rmode [data-rv]:hover{background:transparent;color:#181B18;border-bottom-color:rgba(23,26,23,.18)!important}
+  body.vctl #rep .rmode [data-rv][aria-pressed=true]{background:transparent!important;color:#126B30!important;font-weight:600;border-bottom:3px solid #126B30!important}
+  body.vctl #rep .rmode [data-rv][aria-pressed=true]::before{display:none}
+  body.vctl #rep .rmode [data-rv][data-n]:not([data-n=""])::after{content:attr(data-n);font:600 12px/1 var(--body,system-ui),sans-serif;color:#8A928A;background:#EDEEEB;border-radius:999px;padding:3px 8px}
+  body.vctl #rep .rmode [data-rv][aria-pressed=true]::after{background:#126B30!important;color:#fff!important}
+}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3379,6 +3392,10 @@ function repRender(){
   document.querySelectorAll('.rmode [data-rv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rv === RV.v));
   if(!REP || !REP.filas){ el.innerHTML = '<p class="cs">No hay datos del reporte todavía.</p>'; return; }
   const F = REP.filas, tot = sumR(F), n = F.length;
+  { // contador de cada pestaña del menú (se muestra junto al nombre en computadora)
+    const Av = F.filter(x => !/CANCEL/i.test(x.st || '')), cat = x => x.cat || (/EMITIDO/i.test(x.st) ? 'vuelo' : /TERRESTRE/i.test(x.st) ? 'terrestre' : 'local');
+    const N = {tot: Av.length, nom: n}; ['vuelo','terrestre','local','cuenta'].forEach(k => { N[k] = Av.filter(x => cat(x) === k).length; });
+    document.querySelectorAll('.rmode [data-rv]').forEach(b => b.dataset.n = N[b.dataset.rv] ?? ''); }
   const stRow = ([lab, bg, fg]) => { const c = F.filter(x => stKey(x.st) === stKey(lab)).length; return `<tr data-rst="${esc(lab)}" class="${RV.st === lab ? 'on' : ''}"><td style="background:${bg};color:${fg}">${esc(lab)}</td><td class="n" style="background:${bg};color:${fg}">${c}</td><td class="p" style="background:${bg};color:${fg}">${n ? (c * 100 / n).toFixed(1) : 0}%</td></tr>`; };
   const otros = F.filter(x => !REP_ST.some(([l]) => stKey(l) === stKey(x.st)));
   let h = RV.v !== 'tot' ? '' : `<h3 class="rh">Estatus de telemarketing</h3><div class="rstw"><table class="rstat"><tbody>${REP_ST.map(stRow).join('')}${otros.length ? `<tr><td>Otro / sin estatus</td><td class="n">${otros.length}</td><td class="p">${(otros.length * 100 / n).toFixed(1)}%</td></tr>` : ''}<tr class="tt"><td>TOTAL DE INVITADOS</td><td class="n">${n}</td><td class="p">100%</td></tr></tbody></table></div>`;

@@ -1002,6 +1002,19 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 
 .kpend{display:flex;gap:12px;align-items:flex-start;margin:12px 0 4px;padding:12px 16px;border:1px solid #F0D58C;border-left:5px solid #E0A100;border-radius:12px;background:#FFF9E8;font-size:14px;line-height:1.5;color:#3A3220}.kpend svg{flex:0 0 22px;margin-top:2px;color:#B07D00}.kpend p{margin:0}.kpend p b{font-weight:600;color:#2A2416}@media(max-width:760px){.kpend{font-size:13px;padding:10px 12px}}
 .kpendw{margin:12px 0 4px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px}.kpendn{margin:0;font-size:16px}.kpende{margin:2px 0 6px;font-size:13.5px;color:var(--muted)}.kpendw .kpend{margin:8px 0 0}
+/* Listados del Reporte en computadora: renglones compactos y estatus corto con punto de color */
+@media (min-width:761px){
+  #rep .rlist td{padding:4px 12px!important;font-size:13.5px!important;line-height:1.3}
+  #rep .rlist th{padding:6px 12px!important}
+  #rep .rlist .rnm{font-size:13.5px!important}
+  #rep .rlist .rmeta{display:inline-flex;align-items:center;gap:8px;margin-left:8px;font-size:12px}
+  #rep .rlist .rmeta small{font-size:12px}
+  #rep .rlist .rs{background:none!important;color:#3B423B!important;padding:0!important;font-size:12px!important;font-weight:600;display:inline-flex;align-items:center;gap:5px;border:0!important}
+  #rep .rlist .rs i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 8px;filter:saturate(2.6) brightness(.72)}
+  #rep .rlist .rs em{display:none}#rep .rlist .rs u{display:inline;text-decoration:none}
+  #rep .rlist .rmeta [class*="tag"]{font-size:11px;padding:0 6px}
+}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3574,14 +3587,15 @@ document.addEventListener('click', e => {
 /* ---------- Reporte en Excel (.xlsx) con formato profesional ---------- */
 let xlP = null; const loadXL = () => window.ExcelJS ? Promise.resolve(window.ExcelJS) : (xlP = xlP || new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'exceljs.min.js?v=' + APP_V; sc.onload = () => ok(window.ExcelJS); sc.onerror = ko; document.head.appendChild(sc); }));
 async function repExcel(btn){
-  if(!REP) return; const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Generando Excel…'; DLG = true;
+  if(!REP) return; const KE = window.KO && window.KO.revEv ? window.KO.revEv() : null;
+  const EVTXT = KE ? `${KE.n} 2027 · ${KE.sede} · ${KE.d}` : 'ConoceMet by MetLife · Torre Manacar, Ciudad de México · 3 de diciembre de 2026'; const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Generando Excel…'; DLG = true;
   try{
     const XL = await loadXL(), wb = new XL.Workbook(); wb.creator = 'Manifiesto de vuelos'; wb.created = new Date();
     const F = REP.filas, tot = sumR(F), n = F.length, G = 'FF136C34', G2 = 'FFEAF5EE', BRD = {style:'thin', color:{argb:'FFCFD8D3'}};
     const borde = c => { c.border = {top:BRD, left:BRD, bottom:BRD, right:BRD}; }, MON = '"$"#,##0.00', hoy = new Date().toLocaleDateString('es-MX', {day:'2-digit', month:'long', year:'numeric'});
     const hx = h => 'FF' + h.replace('#', '').toUpperCase();
     const encab = (ws, cols, tit) => { ws.mergeCells(1, 1, 1, cols); const a = ws.getCell(1, 1); a.value = tit; a.font = {bold:true, size:16, color:{argb:'FFFFFFFF'}}; a.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G}}; a.alignment = {vertical:'middle', horizontal:'left', indent:1}; ws.getRow(1).height = 30;
-      ws.mergeCells(2, 1, 2, cols); const b = ws.getCell(2, 1); b.value = `ConoceMet by MetLife · Torre Manacar, Ciudad de México · 3 de diciembre de 2026`; b.font = {italic:true, size:10, color:{argb:'FF5C6B80'}}; b.alignment = {indent:1}; };
+      ws.mergeCells(2, 1, 2, cols); const b = ws.getCell(2, 1); b.value = EVTXT; b.font = {italic:true, size:10, color:{argb:'FF5C6B80'}}; b.alignment = {indent:1}; };
     const head = (row, vals) => { vals.forEach((v, j) => { const c = row.getCell(j + 1); c.value = v; c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G}}; c.alignment = {horizontal: j ? 'center' : 'left', vertical:'middle', wrapText:true}; borde(c); }); row.height = 22; };
     // ===== Hoja 1: Resumen =====
     const ws = wb.addWorksheet('Resumen', {views:[{showGridLines:false}], pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:1}});
@@ -3595,7 +3609,7 @@ async function repExcel(btn){
     { const row = ws.getRow(r++); row.values = ['TOTAL DE INVITADOS', n, 1]; [1, 2, 3].forEach(j => { const x = row.getCell(j); x.font = {bold:true}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFD9D9D9'}}; borde(x); }); row.getCell(2).alignment = {horizontal:'center'}; row.getCell(3).numFmt = '0%'; row.getCell(3).alignment = {horizontal:'center'}; }
     r++; ws.getCell(r, 1).value = 'INDICADORES'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
     head(ws.getRow(r), ['Concepto', 'Personas']); r++;
-    [['Invitados', F.filter(x => grupoRol(x) === 'Invitados').length], ['Staff', F.filter(x => grupoRol(x) === 'Staff').length], ['Lugares de relleno (bloqueo)', F.filter(x => grupoRol(x) === 'Relleno (bloqueo)').length], ['Con pernocta en Hotel NH', F.filter(x => x.pern).length], ['Con traslado terrestre', F.filter(x => x.tras).length]]
+    (KE ? [['Invitados', n], ['Con vuelo', F.filter(x => x.cat === 'vuelo').length], ['Con traslado terrestre', F.filter(x => x.cat === 'terrestre').length], ['Locales', F.filter(x => x.cat === 'local').length], ['Por su cuenta', F.filter(x => x.cat === 'cuenta').length], ['Boletos emitidos', F.filter(x => /EMITID/i.test(x.st || '')).length]] : [['Invitados', F.filter(x => grupoRol(x) === 'Invitados').length], ['Staff', F.filter(x => grupoRol(x) === 'Staff').length], ['Lugares de relleno (bloqueo)', F.filter(x => grupoRol(x) === 'Relleno (bloqueo)').length], ['Con pernocta en Hotel NH', F.filter(x => x.pern).length], ['Con traslado terrestre', F.filter(x => x.tras).length]])
       .forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; [1, 2].forEach(j => { borde(row.getCell(j)); }); row.getCell(2).alignment = {horizontal:'center'}; row.getCell(2).font = {bold:true}; });
     r++; ws.getCell(r, 1).value = 'PRESUPUESTO AÉREO POR ESTATUS'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
     head(ws.getRow(r), ['Estatus', 'Personas', 'Con boleto', 'Tarifa', 'IVA', 'Otros impuestos + TUA', 'Total', 'Promedio por boleto']); ws.getRow(r).height = 32; const r1 = r + 1; r++;
@@ -3624,7 +3638,7 @@ async function repExcel(btn){
     { const rn = k + 2; wd.mergeCells(rn, 1, rn, 8); const c = wd.getCell(rn, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:11, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; wd.getRow(rn).height = 24; }
     const buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a = document.createElement('a'), f = new Date(), p2 = x => String(x).padStart(2, '0'); a.href = URL.createObjectURL(blob);
-    a.download = `Reporte Telemarketing ConoceMet ${f.getFullYear()}-${p2(f.getMonth() + 1)}-${p2(f.getDate())}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    a.download = `Reporte Telemarketing ${KE ? KE.n + ' 2027' : 'ConoceMet'} ${f.getFullYear()}-${p2(f.getMonth() + 1)}-${p2(f.getDate())}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     $('#rmsg').textContent = '✓ Reporte descargado en Excel.';
   }catch(e){ $('#rmsg').textContent = 'No se pudo generar el Excel. Revisa tu conexión e inténtalo de nuevo.'; }
   finally{ btn.disabled = false; btn.textContent = t0; setTimeout(() => { DLG = false; awaySince = 0; }, 1500); }
@@ -3715,7 +3729,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 691;
+const APP_V = 692;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4369,6 +4383,7 @@ const koConfTxt = (r, e) => { const L = [], x = KOX[e.k], t = kTipo(r), legs = [
     el.insertAdjacentHTML('afterbegin', `<div class="korev" role="tablist" aria-label="Evento">${opts.map(([k, n, c, d]) => `<button type="button" role="tab" data-rev="${k}" aria-selected="${REV === k}"><b>${n}</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${d}</span></button>`).join('')}</div>`);
     if(!REV) el.querySelectorAll('.rlist tbody tr').forEach(tr => { const b = tr.querySelector('td b'); if(!b) return; const x = all.find(y => tcase(y.n) === b.textContent); if(x) b.insertAdjacentHTML('afterend', evOf(x).map(k => ` <span class="rtag ttag kevt">${(EVK.find(e => e.k === k) || {}).n || k}</span>`).join('')); }); };
   document.addEventListener('click', ev => { const b = ev.target.closest('#rout [data-rev]'); if(!b) return; REV = b.dataset.rev; repRender(); });
+  window.KO.rev = () => REV; window.KO.revEv = () => EVK.find(e => e.k === REV);
 }
 /* Staff y /telemarketing del .com separados por evento: cada sección muestra solo los invitados del evento elegido */
 { let SEV = EVK[0].k, ALL = null; const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);

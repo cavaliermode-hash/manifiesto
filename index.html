@@ -3599,9 +3599,36 @@ async function repExcel(btn){
     const head = (row, vals) => { vals.forEach((v, j) => { const c = row.getCell(j + 1); c.value = v; c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G}}; c.alignment = {horizontal: j ? 'center' : 'left', vertical:'middle', wrapText:true}; borde(c); }); row.height = 22; };
     // ===== Hoja 1: Resumen =====
     const ws = wb.addWorksheet('Resumen', {views:[{showGridLines:false}], pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:1}});
-    ws.columns = [{width:46}, {width:13}, {width:13}, {width:17}, {width:16}, {width:17}, {width:18}, {width:16}];
+    const UNA = !!KE; // resumen y detalle por nombre en una sola pestaña
+    ws.columns = UNA ? [{width:47}, {width:18}, {width:19}, {width:17}, {width:22}, {width:14}, {width:17}, {width:16}] : [{width:46}, {width:13}, {width:13}, {width:17}, {width:16}, {width:17}, {width:18}, {width:16}];
     encab(ws, 8, 'REPORTE DE TELEMARKETING Y PRESUPUESTO AÉREO');
-    let r = 4; ws.getCell(r, 1).value = 'ESTATUS DE TELEMARKETING'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
+    let r = 4;
+    if(UNA){ /* una sola pestaña: estatus y detalle por nombre con el presupuesto */
+      const sec = (t, c = 1) => { ws.getCell(r, c).value = t; ws.getCell(r, c).font = {bold:true, size:12, color:{argb:G}}; };
+      sec('ESTATUS DE TELEMARKETING'); r++;
+      head(ws.getRow(r), ['Estatus', 'Cantidad', '% del total']);
+      let rs = r + 1, ri = 0;
+      REP_ST.forEach(([l, bg, fg]) => { const c = F.filter(x => stKey(x.st) === stKey(l)).length, row = ws.getRow(rs++);
+        [l, c, n ? c / n : 0].forEach((v, k) => { const x = row.getCell(k + 1); x.value = v; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:hx(bg)}}; x.font = {color:{argb:hx(fg)}, bold: k === 1, size:10}; borde(x); });
+        row.getCell(2).alignment = {horizontal:'center'}; row.getCell(3).numFmt = '0.0%'; row.getCell(3).alignment = {horizontal:'center'}; });
+      { const row = ws.getRow(rs++); ['TOTAL DE INVITADOS', n, 1].forEach((v, k) => { const x = row.getCell(k + 1); x.value = v; x.font = {bold:true, size:10}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFD9D9D9'}}; borde(x); }); row.getCell(2).alignment = {horizontal:'center'}; row.getCell(3).numFmt = '0%'; row.getCell(3).alignment = {horizontal:'center'}; }
+      r = Math.max(rs, ri) + 1;
+      sec('DETALLE POR NOMBRE Y PRESUPUESTO AÉREO (EMISIONES GRUPALES E INDIVIDUALES)'); r++;
+      head(ws.getRow(r), ['Nombre', 'Rol', 'Estatus', 'Tipo', 'Tarifa base', 'IVA', 'Otros imp. + TUA', 'Total']); ws.getRow(r).height = 22; const h0 = r; r++;
+      const TP = {vuelo:'Vuelo', terrestre:'Traslado terrestre', local:'Local', cuenta:'Por su cuenta'}, d0 = r;
+      F.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).forEach((x, i) => { const row = ws.getRow(r), [, bg, fg] = REP_ST.find(([l]) => stKey(l) === stKey(x.st)) || ['', '#FFFFFF', '#16301F'], em = x.total > 0;
+        row.values = [tcase(x.n), rolVer(x.rol), stCorto(x.st), TP[x.cat] || '', em ? x.tarifa : null, em ? x.iva : null, em ? x.otros : null, em ? x.total : null];
+        for(let j = 1; j <= 8; j++){ const c = row.getCell(j); borde(c); c.font = {size:10, bold: j === 8}; if(j >= 5){ c.numFmt = MON + ';;"—"'; c.alignment = {horizontal:'right'}; } if(i % 2) c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFF7FAF8'}}; }
+        const e = row.getCell(3); e.fill = {type:'pattern', pattern:'solid', fgColor:{argb:hx(bg)}}; e.font = {color:{argb:hx(fg)}, size:10}; r++; });
+      ws.autoFilter = {from:{row:h0, column:1}, to:{row:r - 1, column:8}};
+      const EM = F.filter(x => x.total > 0), te = sumR(EM);
+      { const row = ws.getRow(r); row.values = [`TOTAL BOLETOS EMITIDOS (${EM.length})`, '', '', '', {formula:`SUBTOTAL(9,E${d0}:E${r - 1})`, result:te.tarifa}, {formula:`SUBTOTAL(9,F${d0}:F${r - 1})`, result:te.iva}, {formula:`SUBTOTAL(9,G${d0}:G${r - 1})`, result:te.otros}, {formula:`SUBTOTAL(9,H${d0}:H${r - 1})`, result:te.total}];
+        for(let j = 1; j <= 8; j++){ const x = row.getCell(j); x.font = {bold:true}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G2}}; x.border = {top:{style:'medium', color:{argb:G}}, bottom:{style:'medium', color:{argb:G}}}; if(j >= 5) x.numFmt = MON; } r++; }
+      { const row = ws.getRow(r); row.getCell(7).value = 'Promedio por boleto'; row.getCell(7).font = {italic:true, size:10, color:{argb:'FF5C6B80'}}; row.getCell(7).alignment = {horizontal:'right'}; row.getCell(8).value = EM.length ? te.total / EM.length : 0; row.getCell(8).numFmt = MON; row.getCell(8).font = {bold:true, size:10}; r += 2; }
+      { ws.mergeCells(r, 1, r, 8); const c = ws.getCell(r, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:10, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; ws.getRow(r).height = 22; }
+      ws.views = [{showGridLines:false}];
+    } else {
+    ws.getCell(r, 1).value = 'ESTATUS DE TELEMARKETING'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
     head(ws.getRow(r), ['Estatus', 'Cantidad', '% del total']); r++;
     REP_ST.forEach(([l, bg, fg]) => { const c = F.filter(x => stKey(x.st) === stKey(l)).length, row = ws.getRow(r++);
       row.values = [l, c, n ? c / n : 0]; [1, 2, 3].forEach(j => { const x = row.getCell(j); x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:hx(bg)}}; x.font = {color:{argb:hx(fg)}, bold: j === 2}; borde(x); });
@@ -3611,6 +3638,14 @@ async function repExcel(btn){
     head(ws.getRow(r), ['Concepto', 'Personas']); r++;
     (KE ? [['Invitados', n], ['Con vuelo', F.filter(x => x.cat === 'vuelo').length], ['Con traslado terrestre', F.filter(x => x.cat === 'terrestre').length], ['Locales', F.filter(x => x.cat === 'local').length], ['Por su cuenta', F.filter(x => x.cat === 'cuenta').length], ['Boletos emitidos', F.filter(x => /EMITID/i.test(x.st || '')).length]] : [['Invitados', F.filter(x => grupoRol(x) === 'Invitados').length], ['Staff', F.filter(x => grupoRol(x) === 'Staff').length], ['Lugares de relleno (bloqueo)', F.filter(x => grupoRol(x) === 'Relleno (bloqueo)').length], ['Con pernocta en Hotel NH', F.filter(x => x.pern).length], ['Con traslado terrestre', F.filter(x => x.tras).length]])
       .forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; [1, 2].forEach(j => { borde(row.getCell(j)); }); row.getCell(2).alignment = {horizontal:'center'}; row.getCell(2).font = {bold:true}; });
+    if(KE){ /* .com: presupuesto solo de boletos emitidos (grupales e individuales) */
+      const EM = F.filter(x => /EMITID/i.test(x.st || '') && !/CANCEL/i.test(x.st || '')), te = sumR(EM), ce = EM.length;
+      r++; ws.getCell(r, 1).value = 'PRESUPUESTO AÉREO · EMISIONES GRUPALES E INDIVIDUALES'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
+      head(ws.getRow(r), ['Concepto', 'Personas', 'Tarifa base', 'IVA', 'Otros impuestos + TUA', 'Total', 'Promedio por boleto']); ws.getRow(r).height = 32; r++;
+      { const row = ws.getRow(r); row.values = ['Boletos emitidos', ce, te.tarifa, te.iva, te.otros, te.total, ce ? te.total / ce : '—'];
+        for(let j = 1; j <= 7; j++){ const x = row.getCell(j); x.font = {bold:true, size:12}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G2}}; x.border = {top:{style:'medium', color:{argb:G}}, bottom:{style:'medium', color:{argb:G}}, left:BRD, right:BRD}; if(j >= 3) x.numFmt = MON; }
+        row.getCell(2).alignment = {horizontal:'center'}; row.height = 22; r += 2; }
+    } else {
     r++; ws.getCell(r, 1).value = 'PRESUPUESTO AÉREO POR ESTATUS'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
     head(ws.getRow(r), ['Estatus', 'Personas', 'Con boleto', 'Tarifa', 'IVA', 'Otros impuestos + TUA', 'Total', 'Promedio por boleto']); ws.getRow(r).height = 32; const r1 = r + 1; r++;
     REP_ST.map(([l]) => [l, F.filter(x => stKey(x.st) === stKey(l))]).filter(([, L]) => L.length).forEach(([l, L]) => { const t = sumR(L), cb = L.filter(x => x.total > 0).length, row = ws.getRow(r);
@@ -3621,8 +3656,11 @@ async function repExcel(btn){
     head(ws.getRow(r), ['Concepto', 'Importe']); r++;
     [['Tarifa', tot.tarifa], ['IVA', tot.iva], ['Otros impuestos + TUA', tot.otros]].forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; borde(row.getCell(1)); borde(row.getCell(2)); row.getCell(2).numFmt = MON; });
     { const row = ws.getRow(r++); row.values = ['TOTAL', tot.total]; [1, 2].forEach(j => { const x = row.getCell(j); x.font = {bold:true, size:12, color:{argb:'FFFFFFFF'}}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G}}; borde(x); }); row.getCell(2).numFmt = MON; }
+    }
     { ws.mergeCells(r, 1, r, 8); const c = ws.getCell(r, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:11, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; ws.getRow(r).height = 24; r++; }
+    }
     // ===== Hoja 2: Detalle por nombre =====
+    if(!UNA){
     const wd = wb.addWorksheet('Por nombre', {views:[{state:'frozen', ySplit:4, showGridLines:false}], pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:1}});
     wd.columns = [{width:6}, {width:40}, {width:22}, {width:38}, {width:15}, {width:14}, {width:17}, {width:16}];
     encab(wd, 8, 'PRESUPUESTO AÉREO POR NOMBRE');
@@ -3636,6 +3674,7 @@ async function repExcel(btn){
       for(let j = 1; j <= 8; j++){ const x = row.getCell(j); x.font = {bold:true}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G2}}; x.border = {top:{style:'medium', color:{argb:G}}, bottom:{style:'medium', color:{argb:G}}}; if(j >= 5) x.numFmt = MON; } }
     wd.autoFilter = {from:'A4', to:`H${k - 1}`};
     { const rn = k + 2; wd.mergeCells(rn, 1, rn, 8); const c = wd.getCell(rn, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:11, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; wd.getRow(rn).height = 24; }
+    }
     const buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a = document.createElement('a'), f = new Date(), p2 = x => String(x).padStart(2, '0'); a.href = URL.createObjectURL(blob);
     a.download = `Reporte Telemarketing ${KE ? KE.n + ' 2027' : 'ConoceMet'} ${f.getFullYear()}-${p2(f.getMonth() + 1)}-${p2(f.getDate())}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -3731,7 +3770,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 693;
+const APP_V = 694;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

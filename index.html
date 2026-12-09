@@ -3715,7 +3715,9 @@ $('#ccopy').addEventListener('click', async () => { const t = ctlResumen();
   catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
   $('#cmsg').textContent = 'Resumen copiado. Pégalo en WhatsApp.'; });
 $('#cprint').addEventListener('click', () => window.print());
-const RESET_H = '08eefd8fb75d26d53d50caa85b482d550ce8122d405b632294102ddd4f0e6f35'; // contraseña del equipo Staff (se compara sin mayúsculas)
+/* .com /staff tiene su propia contraseña; /telemarketing y el .net conservan la del equipo */
+const STF_COM = STAFF && !TELEMK && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search));
+const RESET_H = STF_COM ? '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' : '08eefd8fb75d26d53d50caa85b482d550ce8122d405b632294102ddd4f0e6f35'; // contraseña del equipo Staff (se compara sin mayúsculas)
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 $('#creset').addEventListener('click', async () => {
   const pw = await askPw('Para borrar las marcas de ' + (CTL.tab === 'lle' ? 'Llegadas' : 'Salidas') + ' escribe la contraseña:');
@@ -3729,7 +3731,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 692;
+const APP_V = 693;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3820,7 +3822,7 @@ async function cargaData(){
 cargaData().then(j=>{
   if(j.app && j.app > APP_V){ let tried=false; try{ tried=sessionStorage.getItem('reload'+j.app)==='1'; sessionStorage.setItem('reload'+j.app,'1'); }catch(e){}
     if(!tried){ location.replace(location.pathname+'?v='+j.app+Date.now()); return; } }
-  PACK = j; if(OPEN_PIN) unlock(OPEN_PIN); else showGate(''); })
+  if(STF_COM && j.tel_s){ j.tel = j.tel_s; j.rep = j.rep_s; } PACK = j; if(OPEN_PIN) unlock(OPEN_PIN); else showGate(''); })
   .catch(()=>{ $('#out').innerHTML='<div class="empty">No se pudo cargar la información. Recarga la página.</div>'; });
 
 

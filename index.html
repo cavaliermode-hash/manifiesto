@@ -3383,7 +3383,7 @@ function tableroHTML(F, sinNota){
       <section class="ux-card ux-ticket"><div class="top"><p class="ux-lbl" style="margin:0">Inversión aérea total <span>${conV.length} pasajeros</span></p>
         <div class="fig">${mxn(tot.total)}</div><p class="ux-meta">Incluye asientos y equipaje · sin telemarketing ni emisión</p></div>
         <div class="perf" aria-hidden="true"></div>
-        <dl><div><dt>Tarifa</dt><dd>${mxn(tot.tarifa)}</dd></div><div><dt>IVA</dt><dd>${mxn(tot.iva)}</dd></div><div><dt>Otros</dt><dd>${mxn(tot.otros)}</dd></div><div><dt>Promedio por pasajero</dt><dd class="acc">${mxn(conV.length ? tot.total / conV.length : 0)}</dd></div></dl></section>
+        <dl><div><dt>Tarifa</dt><dd>${mxn(tot.tarifa)}</dd></div><div><dt>IVA</dt><dd>${mxn(tot.iva)}</dd></div><div><dt>Otros + TUA</dt><dd>${mxn(tot.otros)}</dd></div><div><dt>Promedio por pasajero</dt><dd class="acc">${mxn(conV.length ? tot.total / conV.length : 0)}</dd></div></dl></section>
     </div>
     <div class="ux-g2">
       <section class="ux-card"><p class="ux-lbl">Cómo llegan los ${A.length} asistentes <span>toca para ver la lista</span></p>
@@ -3418,7 +3418,7 @@ function repRender(){
     h = tableroHTML(F, true) + h.replace('<h3 class="rh">Estatus de telemarketing</h3>', '<h3 class="rh ux-sep">Estatus de telemarketing</h3>');
     const G = ['Invitados', 'Staff', 'Relleno (bloqueo)'].map(g => [g, F.filter(x => grupoRol(x) === g)]).filter(([, L]) => L.length);
     const ep = F.filter(x => /OK/.test(x.ep)).length, inv = F.filter(x => grupoRol(x) === 'Invitados');
-    const tabla = (tit, rows) => `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp.</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; const m = v => con ? mxn(v) : '—'; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${m(t.tarifa)}</td><td class="hm">${m(t.iva)}</td><td class="hm">${m(t.otros)}</td><td>${m(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${n}</td><td class="hm">${mxn(tot.tarifa)}</td><td class="hm">${mxn(tot.iva)}</td><td class="hm">${mxn(tot.otros)}</td><td>${mxn(tot.total)}</td><td>${F.filter(x => x.total > 0).length ? mxn(tot.total / F.filter(x => x.total > 0).length) : '—'}</td></tr></tfoot></table></div>`;
+    const tabla = (tit, rows) => `<h3 class="rh">${tit}</h3><div class="ktable-wrap"><table class="rtab"><thead><tr><th></th><th>Personas</th><th class="hm">Tarifa</th><th class="hm">IVA</th><th class="hm">Otros imp. + TUA</th><th>Total</th><th>Promedio</th></tr></thead><tbody>${rows.map(([l, L]) => { const t = sumR(L), con = L.filter(x => x.total > 0).length; const m = v => con ? mxn(v) : '—'; return `<tr><td>${esc(l)}</td><td>${L.length}</td><td class="hm">${m(t.tarifa)}</td><td class="hm">${m(t.iva)}</td><td class="hm">${m(t.otros)}</td><td>${m(t.total)}</td><td>${con ? mxn(t.total / con) : '—'}</td></tr>`; }).join('')}</tbody><tfoot><tr><td>Total</td><td>${n}</td><td class="hm">${mxn(tot.tarifa)}</td><td class="hm">${mxn(tot.iva)}</td><td class="hm">${mxn(tot.otros)}</td><td>${mxn(tot.total)}</td><td>${F.filter(x => x.total > 0).length ? mxn(tot.total / F.filter(x => x.total > 0).length) : '—'}</td></tr></tfoot></table></div>`;
     h += tabla('Por estatus', REP_ST.map(([l]) => [l, F.filter(x => stKey(x.st) === stKey(l))]).filter(([, L]) => L.length));
     if(REP.totXls && Math.abs(REP.totXls.total - tot.total) > 0.5) h += `<p class="cs">⚠️ El total del Excel (${mxn(REP.totXls.total)}) no coincide con la suma por nombre (${mxn(tot.total)}).</p>`;
     h += repNotaHTML() + `<div class="ctools"><button type="button" class="rdl">⬇️ Descargar reporte en Excel</button></div>`;
@@ -3431,7 +3431,7 @@ function repRender(){
     const t = sumR(L), CC = L.some(x => x.total > 0), mx = x => x.total > 0 ? mxn : () => '—', stc = st => (REP_ST.find(([l]) => stKey(l) === stKey(st)) || ['', '#eee', '#333']);
     const th = (k2, lab, cls = '') => `<th class="${cls}"><button type="button" data-rso="${k2}">${lab}${RV.sort === k2 ? (RV.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
     h += `${RV.st ? `<p class="cs">Filtro: <b>${esc(RV.st)}</b> · <button type="button" class="lnk" data-rst="${esc(RV.st)}" style="all:unset;cursor:pointer;color:var(--green);font-weight:700;text-decoration:underline">quitar filtro</button></p>` : ''}
-      <div class="ktable-wrap"><table class="rtab rlist"><thead><tr>${th('n', 'Nombre')}${CC ? th('tarifa', 'Tarifa', 'hm') + th('iva', 'IVA', 'hm') + th('otros', 'Otros imp.', 'hm') + th('total', 'Total') : ''}</tr></thead>
+      <div class="ktable-wrap"><table class="rtab rlist"><thead><tr>${th('n', 'Nombre')}${CC ? th('tarifa', 'Tarifa', 'hm') + th('iva', 'IVA', 'hm') + th('otros', 'Otros imp. + TUA', 'hm') + th('total', 'Total') : ''}</tr></thead>
       <tbody>${L.map(x => { const [, bg, fg] = stc(x.st); return `<tr><td><b class="rnm">${esc(tcase(x.n))}</b><span class="rmeta">${CAT[RV.v] ? '' : ` <span class="rs" style="background:${bg};color:${fg}" data-c="${bg}"><i style="background:${bg}"></i><em>${esc(x.st || 'SIN ESTATUS')}</em><u>${esc(stCorto(x.st))}</u></span>`} <small style="color:var(--muted)">${esc(rolVer(x.rol))}</small>${tipoTag(x)}</span></td>${CC ? `<td class="hm">${mx(x)(x.tarifa)}</td><td class="hm">${mx(x)(x.iva)}</td><td class="hm">${mx(x)(x.otros)}</td><td><b>${mx(x)(x.total)}</b></td>` : ''}</tr>`; }).join('')}</tbody>
       <tfoot><tr><td>Total (${L.length})</td>${CC ? `<td class="hm">${mxn(t.tarifa)}</td><td class="hm">${mxn(t.iva)}</td><td class="hm">${mxn(t.otros)}</td><td>${mxn(t.total)}</td>` : ''}</tr></tfoot></table></div>
       ${repNotaHTML()}`;
@@ -3445,9 +3445,9 @@ document.addEventListener('click', e => {
   const cp = e.target.closest('#rcopy, #rxls'); if(!cp || !REP) return;
   let t;
   if(cp.id === 'rxls'){ const q = norm(RV.q).trim(); const L = REP.filas.filter(x => (!RV.st || stKey(x.st) === stKey(RV.st)) && (!q || norm(x.n + ' ' + x.rol).includes(q)) && (!['vuelo','terrestre','local','cuenta'].includes(RV.v) || x.cat === RV.v));
-    t = ['Nombre\tRol\tEstatus\tTarifa\tIVA\tOtros impuestos\tTotal'].concat(L.map(x => [tcase(x.n), x.rol, x.st, x.tarifa, x.iva, x.otros, x.total].join('\t'))).join('\n'); }
+    t = ['Nombre\tRol\tEstatus\tTarifa\tIVA\tOtros impuestos + TUA\tTotal'].concat(L.map(x => [tcase(x.n), x.rol, x.st, x.tarifa, x.iva, x.otros, x.total].join('\t'))).join('\n'); }
   else { const F = REP.filas, tot = sumR(F);
-    t = ['*Reporte de telemarketing · ConoceMet by MetLife*', ''].concat(REP_ST.map(([l]) => `${l}: ${F.filter(x => stKey(x.st) === stKey(l)).length}`), [`*TOTAL DE INVITADOS: ${F.length}*`, '', '*Presupuesto aéreo*', `Tarifa: ${mxn(tot.tarifa)}`, `IVA: ${mxn(tot.iva)}`, `Otros impuestos: ${mxn(tot.otros)}`, `*Total: ${mxn(tot.total)}*`]).join('\n'); }
+    t = ['*Reporte de telemarketing · ConoceMet by MetLife*', ''].concat(REP_ST.map(([l]) => `${l}: ${F.filter(x => stKey(x.st) === stKey(l)).length}`), [`*TOTAL DE INVITADOS: ${F.length}*`, '', '*Presupuesto aéreo*', `Tarifa: ${mxn(tot.tarifa)}`, `IVA: ${mxn(tot.iva)}`, `Otros impuestos + TUA: ${mxn(tot.otros)}`, `*Total: ${mxn(tot.total)}*`]).join('\n'); }
   const ok = () => { $('#rmsg').textContent = cp.id === 'rxls' ? 'Tabla copiada: pégala en Excel.' : 'Resumen copiado: pégalo en WhatsApp o correo.'; };
   Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(ok).catch(() => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); ok(); });
 });
@@ -3478,21 +3478,21 @@ async function repExcel(btn){
     [['Invitados', F.filter(x => grupoRol(x) === 'Invitados').length], ['Staff', F.filter(x => grupoRol(x) === 'Staff').length], ['Lugares de relleno (bloqueo)', F.filter(x => grupoRol(x) === 'Relleno (bloqueo)').length], ['Con pernocta en Hotel NH', F.filter(x => x.pern).length], ['Con traslado terrestre', F.filter(x => x.tras).length]]
       .forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; [1, 2].forEach(j => { borde(row.getCell(j)); }); row.getCell(2).alignment = {horizontal:'center'}; row.getCell(2).font = {bold:true}; });
     r++; ws.getCell(r, 1).value = 'PRESUPUESTO AÉREO POR ESTATUS'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
-    head(ws.getRow(r), ['Estatus', 'Personas', 'Con boleto', 'Tarifa', 'IVA', 'Otros impuestos', 'Total', 'Promedio por boleto']); ws.getRow(r).height = 32; const r1 = r + 1; r++;
+    head(ws.getRow(r), ['Estatus', 'Personas', 'Con boleto', 'Tarifa', 'IVA', 'Otros impuestos + TUA', 'Total', 'Promedio por boleto']); ws.getRow(r).height = 32; const r1 = r + 1; r++;
     REP_ST.map(([l]) => [l, F.filter(x => stKey(x.st) === stKey(l))]).filter(([, L]) => L.length).forEach(([l, L]) => { const t = sumR(L), cb = L.filter(x => x.total > 0).length, row = ws.getRow(r);
       row.values = [l, L.length, cb, t.tarifa, t.iva, t.otros, t.total, cb ? {formula:`G${r}/C${r}`, result: t.total / cb} : '—']; for(let j = 1; j <= 8; j++){ borde(row.getCell(j)); if(j >= 4) row.getCell(j).numFmt = MON; } [2, 3].forEach(j => row.getCell(j).alignment = {horizontal:'center'}); r++; });
     { const row = ws.getRow(r), cb = F.filter(x => x.total > 0).length; row.values = ['TOTAL', {formula:`SUM(B${r1}:B${r - 1})`, result:n}, {formula:`SUM(C${r1}:C${r - 1})`, result:cb}, {formula:`SUM(D${r1}:D${r - 1})`, result:tot.tarifa}, {formula:`SUM(E${r1}:E${r - 1})`, result:tot.iva}, {formula:`SUM(F${r1}:F${r - 1})`, result:tot.otros}, {formula:`SUM(G${r1}:G${r - 1})`, result:tot.total}, {formula:`G${r}/C${r}`, result: cb ? tot.total / cb : 0}];
       for(let j = 1; j <= 8; j++){ const x = row.getCell(j); x.font = {bold:true}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G2}}; x.border = {top:{style:'medium', color:{argb:G}}, bottom:{style:'medium', color:{argb:G}}, left:BRD, right:BRD}; if(j >= 4) x.numFmt = MON; } [2, 3].forEach(j => row.getCell(j).alignment = {horizontal:'center'}); r++; }
     r++; ws.getCell(r, 1).value = 'PRESUPUESTO AÉREO · TOTALES'; ws.getCell(r, 1).font = {bold:true, size:12, color:{argb:G}}; r++;
     head(ws.getRow(r), ['Concepto', 'Importe']); r++;
-    [['Tarifa', tot.tarifa], ['IVA', tot.iva], ['Otros impuestos', tot.otros]].forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; borde(row.getCell(1)); borde(row.getCell(2)); row.getCell(2).numFmt = MON; });
+    [['Tarifa', tot.tarifa], ['IVA', tot.iva], ['Otros impuestos + TUA', tot.otros]].forEach(([l, v]) => { const row = ws.getRow(r++); row.values = [l, v]; borde(row.getCell(1)); borde(row.getCell(2)); row.getCell(2).numFmt = MON; });
     { const row = ws.getRow(r++); row.values = ['TOTAL', tot.total]; [1, 2].forEach(j => { const x = row.getCell(j); x.font = {bold:true, size:12, color:{argb:'FFFFFFFF'}}; x.fill = {type:'pattern', pattern:'solid', fgColor:{argb:G}}; borde(x); }); row.getCell(2).numFmt = MON; }
     { ws.mergeCells(r, 1, r, 8); const c = ws.getCell(r, 1); c.value = REP_NOTA; c.font = {italic:true, bold:true, size:11, color:{argb:'FF6B4A00'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFF7E6'}}; c.alignment = {wrapText:true, vertical:'middle', indent:1}; ws.getRow(r).height = 24; r++; }
     // ===== Hoja 2: Detalle por nombre =====
     const wd = wb.addWorksheet('Por nombre', {views:[{state:'frozen', ySplit:4, showGridLines:false}], pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:1}});
     wd.columns = [{width:6}, {width:40}, {width:22}, {width:38}, {width:15}, {width:14}, {width:17}, {width:16}];
     encab(wd, 8, 'PRESUPUESTO AÉREO POR NOMBRE');
-    head(wd.getRow(4), ['No.', 'Nombre', 'Rol', 'Estatus', 'Tarifa', 'IVA', 'Otros impuestos', 'Total']);
+    head(wd.getRow(4), ['No.', 'Nombre', 'Rol', 'Estatus', 'Tarifa', 'IVA', 'Otros impuestos + TUA', 'Total']);
     const L = F.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')); let k = 5;
     L.forEach((x, i) => { const row = wd.getRow(k), [, bg, fg] = REP_ST.find(([l]) => stKey(l) === stKey(x.st)) || ['', '#FFFFFF', '#16301F'];
       row.values = [i + 1, tcase(x.n), rolVer(x.rol), x.st, x.tarifa, x.iva, x.otros, x.total];
@@ -3595,7 +3595,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 673;
+const APP_V = 674;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

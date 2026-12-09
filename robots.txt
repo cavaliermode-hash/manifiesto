@@ -8,6 +8,9 @@ Allow: /
 Disallow: /staff
 Disallow: /reporte
 Disallow: /telemarketing
+Disallow: /kickoff2027/staff
+Disallow: /kickoff2027/reporte
+Disallow: /kickoff2027/telemarketing
 
 # Buscadores: no rastrear (sitio privado para invitados)
 User-agent: *

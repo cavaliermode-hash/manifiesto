@@ -861,10 +861,10 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
   body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode [data-rv][aria-pressed=true]::before{display:none}
 }
 
-/* Reporte en computadora: menú como pestañas arriba del contenido (opción B), con el número de cada sección */
+/* Reporte en computadora: menú como pestañas arriba del contenido (opción B), fijo en su lugar (no flota al bajar), con el número de cada sección */
 @media (min-width:761px){
   body.vctl:has(#rep:not([hidden])):not(:has(nav.vsub:not([hidden]))){padding-left:0}
-  body.vctl #rep .rmode{position:sticky!important;top:var(--hh,0px);bottom:auto;left:auto;width:auto;height:auto;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:0!important;margin:10px 0 18px!important;background:var(--bg,#F7F7F5);border:0!important;border-bottom:1px solid rgba(23,26,23,.12)!important;overflow-x:auto;scrollbar-width:none;z-index:15}
+  body.vctl #rep .rmode{position:static!important;top:auto;bottom:auto;left:auto;width:auto;height:auto;flex-direction:row;flex-wrap:nowrap;gap:2px;padding:0!important;margin:10px 0 18px!important;background:var(--bg,#F7F7F5);border:0!important;border-bottom:1px solid rgba(23,26,23,.12)!important;overflow-x:auto;scrollbar-width:none;z-index:15}
   body.vctl #rep .rmode [data-rv]{flex:0 0 auto;width:auto!important;flex-direction:row;gap:8px;padding:12px 16px 10px;border-radius:0;font:500 15px/20px var(--body,system-ui),sans-serif;white-space:nowrap;border-bottom:3px solid transparent!important}
   body.vctl #rep .rmode [data-rv] svg{width:18px;height:18px}
   body.vctl #rep .rmode [data-rv]:hover{background:transparent;color:#181B18;border-bottom-color:rgba(23,26,23,.18)!important}

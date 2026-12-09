@@ -973,6 +973,18 @@ body.vctl nav.vsub [data-tab][aria-selected=true]::before, body.vctl #rep .rmode
 .wpass .wpn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10.5px, calc(15px * 26 / max(var(--l), 26)), 15px)}
 .koextra .wpass .wpn{font-size:clamp(9.5px, calc(12.5px * 30 / max(var(--l), 30)), 12.5px)}
 
+/* .com: Mi viaje paso a paso (pase + pasos por trayecto) */
+.koextra .kcomb{margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;background:var(--surface)}
+.koextra .kcomb>h3{font:700 13.5px/1.25 var(--body)!important;letter-spacing:.06em!important;text-transform:uppercase;color:#136c34!important;margin:0 0 4px!important}
+.koextra .kcomb>p{font-size:13px;margin:0 0 8px;color:var(--muted)}
+.koextra .krow{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.koextra .kcomb>p + .krow{border-top:0;padding-top:2px}
+.koextra .krow .wpass{margin:0}
+.koextra .krow .steps{border:0!important;padding:0!important;margin:0!important;background:none!important}
+.koextra .kcomb .wbtns{margin-top:10px}
+@media (min-width:761px){.koextra .kcomb>p{font-size:14px}.koextra .kcomb>h3{font-size:13.5px}}
+@media (max-width:760px){.koextra .krow{grid-template-columns:1fr;gap:10px}.koextra .krow .wpass{margin:0 auto}}
+
 /* ===== Selector de eventos (solo .com): banner con movimiento, pasos y tarjetas ===== */
 #kosel{display:none}
 body.kosel:not(.vctl) #kosel{display:block}
@@ -3686,7 +3698,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 685;
+const APP_V = 686;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4019,7 +4031,19 @@ const koConfirmado = r => /EMITIDO|CONFIRMADO/i.test(r.st || '') && !/CANCEL/i.t
 const KOM = 'b'; // itinerario de confirmados en línea de tiempo (celular y computadora)
 const koVista = (r, e) => koConfirmado(r) ? `<section class="itinweb koitw${KOM ? ' kod' : ''}" aria-label="Su itinerario día por día">${icoHTML(koConf(r, e, true))}</section>` + (KOM ? `<section class="koitm kom-${KOM}" aria-label="Su itinerario día por día">${icoHTML(koConf(r, e, 'm'))}</section>` : '') : koItin(r, e);
 function koExtra(r){ const vue = [r.c1, r.ida, r.reg, r.c2].some(Boolean) && !!(r.ci || r.cr) && !/CANCEL/i.test(r.st || '');
-  return vue ? `<div class="koextra">${tripSteps(r)}${appBoxWeb(r)}${passBox(r)}</div>` : ''; }
+  if(!vue) return '';
+  /* Pase de viaje y paso a paso en un solo apartado: por trayecto, pase a la izquierda y sus pasos a la derecha */
+  const t = document.createElement('template'); t.innerHTML = tripSteps(r) + passBox(r);
+  const g = t.content.querySelector('.guide'), pw = t.content.querySelector('.wpass-w'), ps = pw ? [...pw.querySelectorAll('.wpass')] : [], st = g ? [...g.querySelectorAll('.steps')] : [];
+  if(ps.length && st.length){
+    const c = document.createElement('section'); c.className = 'kcomb'; c.setAttribute('aria-label', 'Mi viaje paso a paso');
+    c.innerHTML = '<h3>🎫 Mi viaje paso a paso</h3><p>Tu pase de viaje y lo que sigue en cada trayecto. Guárdalo en tu celular y agrega tus vuelos a tu calendario con aviso 24 horas antes para tu check-in.</p>';
+    ps.forEach((x, k) => { const rw = document.createElement('div'); rw.className = 'krow'; rw.append(x); if(st[k]) rw.append(st[k]); c.append(rw); });
+    st.slice(ps.length).forEach(x => c.append(x));
+    pw.querySelectorAll('.wbtns, .wmsg').forEach(x => c.append(x));
+    g.replaceWith(c); pw.remove(); }
+  const d = document.createElement('div'); d.append(t.content.cloneNode(true));
+  return `<div class="koextra">${d.innerHTML}${appBoxWeb(r)}</div>`; }
 let KOR = null;
 if(SEL) w.addEventListener('click', ev => { const b = ev.target.closest('[data-kop]'); if(!b || !KOR) return; const e = EVK.find(x => x.k === b.dataset.kop), out = w.querySelector('.kores'), agS = w.querySelector('.koprog');
   if(!DATA.includes(KOR)) DATA.push(KOR);

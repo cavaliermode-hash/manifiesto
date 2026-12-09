@@ -3783,7 +3783,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 704;
+const APP_V = 705;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4478,7 +4478,15 @@ const kCorta = t => t
   .replace("*Importante.-* Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un *cargo por cambio* y posiblemente *diferencia de tarifa*, los cuales tendrán que ser cubiertos por su parte.", '*Importante.-* Cambios posteriores a su confirmación generan *cargo por cambio* y posible *diferencia de tarifa*, a cubrir por su parte.')
   .replace("Esperamos su validación respondiendo con la siguiente leyenda:", 'Para proceder, responda con la leyenda:')
   .replace(/\n\n\S*\s*\*Agenda del evento:\*\n\S+/g, '')
-  .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.');
+  .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.')
+  /* compacto para no pasar de 2,000 caracteres en WhatsApp (Genesys) */
+  .replace(/• \*Boleto de avión:\* Clase \*turista\*\n• \*Equipaje de mano:\* En cabina, máximo \*15 kg\*\n• \*Equipaje documentado:\* Opcional, maleta de hasta \*25 kg\*; confírmenos si desea agregarla\./g, '• Clase *turista* y equipaje de mano de hasta *15 kg*. Maleta documentada de *25 kg* opcional; confírmenos si desea agregarla.')
+  .replace(/Le esperaremos en la \*salida de vuelos nacionales\* con una \*pancarta con el logotipo del evento\*\. El horario de regreso al aeropuerto se dará a conocer \*al concluir las sesiones\*\./g, 'Le esperaremos en la *salida de vuelos nacionales* con una *pancarta del evento*; el regreso al aeropuerto se informará *al concluir las sesiones*.')
+  .replace(/• Su hospedaje está contemplado en \*habitación compartida\*\. Si prefiere una \*habitación sencilla\* \(sin compartir\), la tarifa es de (\*[^*]+ por noche\*) y no incluye desayuno\. Con esta opción, \*MetLife\* cubrirá ([^\n]+?) noches (?:del evento|de su hospedaje) y a usted solo le correspondería pagar ([^(]+?) \((\*[^)]+\*)\)\.\n\*Le agradeceremos confirmarnos si desea solicitar la habitación sencilla\*, para gestionarla con anticipación ante el hotel\./g,
+    '• Tarifa de $1, sin desayuno. *MetLife* cubrirá $2 noches y usted solo pagaría $3 ($4). *Confírmenos si desea solicitarla.*')
+  .replace(" (incluye pernocta del ", ' (incluye pernocta por ruta del ').replace(/ por ruta del (\d+ \w+) por la ruta de su vuelo\)/g, ' por ruta del $1)')
+  .replace(/Le recordamos que \*MetLife\* cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento\./g, '*MetLife* cubre solo noches y traslados dentro de las fechas indicadas.')
+  .replace(/(▸ \*(?!PROPUESTA)[^\n]+\*)\n\n/g, '$1\n');
 document.documentElement.classList.add('koc');
 { const tod = () => { const h = +new Intl.DateTimeFormat('en-US', {hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Mexico_City'}).format(new Date()); const k = h >= 6 && h < 12 ? 'tod-m' : h >= 12 && h < 19 ? 'tod-t' : 'tod-n';
     for(const el of [document.getElementById('kosel'), document.documentElement]) if(el && !el.classList.contains(k)){ el.classList.remove('tod-m', 'tod-t', 'tod-n'); el.classList.add(k); } };

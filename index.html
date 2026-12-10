@@ -3783,7 +3783,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 706;
+const APP_V = 707;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4241,7 +4241,7 @@ const koMail = (r, e) => { const x = kXr(r, e), F = 'font-family:Calibri,Arial,s
 /* Invitación y confirmación del .com con el MISMO diseño del .net (ConoceMet): Calibri 11, barras verdes, bloques amarillos,
    cuadros verdes, tarjetas de vuelo con logo y aviso amarillo; solo cambia el contenido al evento KO de cada invitado. */
 const KCIU = md => { const B = t => md ? `*${t}*` : `<b>${t}</b>`; return `Para coordinar su traslado terrestre, ${B('le agradeceremos confirmarnos su ciudad de origen')}. El ${B('punto de encuentro y el horario de pick up')} se le asignarán ${B('al cierre del registro')}.`; };
-const kTipo = r => r.loc || r.tipo === 'local' ? 'loc' : (r.tipo === 'terrestre' || (!r.tipo && r.tc !== undefined && !r.vu && ![r.c1, r.ida, r.reg, r.c2].some(Boolean))) ? 'ter' : 'vue';
+const kTipo = r => r.loc || r.tipo === 'local' ? 'loc' : r.tipo === 'cuenta' ? 'cue' /* llega por su cuenta: hospedaje y estacionamiento, sin traslado */ : (r.tipo === 'terrestre' || (!r.tipo && r.tc !== undefined && !r.vu && ![r.c1, r.ida, r.reg, r.c2].some(Boolean))) ? 'ter' : 'vue';
 const kDia = f => { const d = new Date(f + 'T12:00:00'); return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
 const kCorto = f => { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]; };
 const kFechas = e => e.d.charAt(0).toLowerCase() + e.d.slice(1);
@@ -4320,8 +4320,9 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
   } else {
     b += h2(t === 'vue' ? 'Para su participación le estamos considerando - Propuesta de vuelos' : 'Para su participación le estamos considerando');
     if(t === 'ter') b += blk('🚐', 'Traslado terrestre de llegada', [['Fecha', `<b>${x.ci}</b>`], ['Punto de salida y horario', 'Por confirmar. Se lo compartiremos <b>al cierre del registro</b> del evento.'], ['Hacia', `<b>${e.sede}</b>`]]);
-    if(t === 'ter' && !r.cd) b += blk('📍', 'Ciudad de origen', [['', KCIU(false)]]);
-    else { const L = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
+    if(t === 'cue') b += blk('🚗', 'Llegada por su cuenta', [['', `Usted llega por su cuenta al <b>${e.sede}</b>; <b>no requiere traslado</b>.`], ['Estacionamiento', r.est ? '<b>Incluido</b> los días del evento' : 'No aplica']]);
+    else if(t === 'ter' && !r.cd) b += blk('📍', 'Ciudad de origen', [['', KCIU(false)]]);
+    else if(t === 'vue'){ const L = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
       b += L.length ? L.map(([l, d]) => card(d, l)).join('') + p(T('Horarios en hora local de cada aeropuerto.', MUT), 'font-size:9pt;padding-bottom:4px') : p(T('Su vuelo se encuentra en proceso de emisión.'));
       if(L.length && (r.ci || r.cr)) b += p(T('Clave de reserva (ida y regreso): ') + '<b>' + esc2(r.ci || r.cr) + '</b>');
       b += blk('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase <b>turista</b>'], ['Equipaje de mano', 'En cabina, máximo <b>15 kg</b>'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta <b>25 kg</b>; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
@@ -4355,6 +4356,7 @@ const koConf = (r, e, web) => { const H = web === 'm' ? kHtmlM() : kHtml(), {T, 
     add(x.ini, 2, blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '<b>Los días del evento</b>' : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']])); }
   else {
     legs.forEach(([l, d]) => add(l.f, d === 'Ida' ? 1 : 5, (dosClaves(r) && (d === 'Ida' ? l === (r.c1 || r.ida) : l === (r.reg || r.c2)) ? key(d === 'Ida' ? 'Clave de reserva de ida' : 'Clave de reserva de regreso', d === 'Ida' ? r.ci : r.cr) : '') + card(d, l)));
+    if(t === 'cue') add(x.ini, 1, verde('🚗 Llegada por su cuenta', `Usted llega por su cuenta al <b>${e.sede}</b>; no requiere traslado.${r.est ? ' <b>Estacionamiento incluido</b> los días del evento.' : ''}`));
     if(t === 'ter'){ add(x.ini, 1, verde('🚐 Traslado terrestre de llegada', `Desde su ciudad a <b>${e.sede}</b>. El <b>punto de salida y el horario</b> se le compartirán al cierre del registro.`));
       add(x.fin, 5, verde('🚐 Traslado terrestre de regreso', `De <b>${e.sede}</b> a su ciudad. El horario se le compartirá al cierre del registro.`)); }
     if(t === 'vue' && legs.length){ const li = [r.ida, r.c1].find(Boolean), lr = [r.reg, r.c2].find(Boolean);
@@ -4393,8 +4395,9 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
     if(seg) L.push('', 'Con base en su registro y alineado a la agenda del evento, *MetLife* tiene considerados para usted los siguientes servicios:');
     else L.push('', SEP, '📋 *PARA SU PARTICIPACIÓN LE ESTAMOS CONSIDERANDO' + (t === 'vue' ? ' - PROPUESTA DE VUELOS' : '') + '*', SEP);
     if(t === 'ter') sec('🚐', 'Traslado terrestre de llegada', [['Fecha', `*${x.ci}*`], ['Punto de salida y horario', 'Por confirmar. Se lo compartiremos *al cierre del registro* del evento.'], ['Hacia', `*${e.sede}*`]]);
-    if(t === 'ter' && !r.cd) sec('📍', 'Ciudad de origen', [['', KCIU(true)]]);
-    else if(t !== 'ter'){ const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
+    if(t === 'cue') sec('🚗', 'Llegada por su cuenta', [['', `Usted llega por su cuenta al *${e.sede}*; *no requiere traslado*.`], ['Estacionamiento', r.est ? '*Incluido* los días del evento' : 'No aplica']]);
+    else if(t === 'ter' && !r.cd) sec('📍', 'Ciudad de origen', [['', KCIU(true)]]);
+    else if(t === 'vue'){ const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
       L.push(''); if(seg && lg.length) L.push('✈️ *PROPUESTA DE VUELOS*', ''); if(lg.length) lg.forEach((y, j) => L.push(...(j ? [''] : []), ...y)); else L.push('Su vuelo se encuentra en proceso de emisión.');
       if(lg.length && (r.ci || r.cr)) L.push('', `🔑 *Clave de reserva (ida y regreso):* ${r.ci || r.cr}`);
       sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta *25 kg*; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
@@ -4419,6 +4422,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   L.push('SU ITINERARIO DÍA POR DÍA'); const E = [], add = (f, o, ls) => E.push({f, o, ls});
   if(t === 'loc') add(x.ini, 1, ['📅 REGISTRO', `${x.reg} · ${e.sede}, ${e.dir}.`, `Estacionamiento: ${r.est ? 'los días del evento' : 'no aplica'} · Hospedaje: no aplica (participante local)`]);
   else { legs.forEach(([l, d]) => add(l.f, d === 'Ida' ? 1 : 5, [`✈️ Vuelo de ${d.toLowerCase()}: ${l.v} · ${l.o} ${l.s} > ${l.d} ${l.l} (hora local)`]));
+    if(t === 'cue') add(x.ini, 1, ['🚗 LLEGADA POR SU CUENTA', `Usted llega por su cuenta al ${e.sede}; no requiere traslado.${r.est ? ' Estacionamiento incluido los días del evento.' : ''}`]);
     if(t === 'ter'){ add(x.ini, 1, ['🚐 TRASLADO TERRESTRE DE LLEGADA', `Desde su ciudad a ${e.sede}. El punto de salida y el horario se le compartirán al cierre del registro.`]); add(x.fin, 5, ['🚐 TRASLADO TERRESTRE DE REGRESO', `De ${e.sede} a su ciudad. El horario se le compartirá al cierre del registro.`]); }
     if(t === 'vue' && legs.length){ const li = [r.ida, r.c1].find(Boolean), lr = [r.reg, r.c2].find(Boolean);
       if(li) add(li.f, 1.5, ['🚐 TRASLADO AEROPUERTO – HOTEL', `A su llegada le esperaremos en la salida de vuelos nacionales con una pancarta con el logotipo del evento, para trasladarle al ${e.sede}.`]);

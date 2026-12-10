@@ -3783,7 +3783,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 709;
+const APP_V = 710;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4031,10 +4031,14 @@ const kTrTxt = (r, x, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, k =
   if(k.ida && !k.reg) return ['Traslado aeropuerto – hotel incluido', `Le esperaremos en la ${B('salida de vuelos nacionales')} con una ${B('pancarta con el logotipo del evento')}. Su regreso es posterior a las fechas del evento, por lo que ${B('el traslado al aeropuerto corre por su cuenta')}.`];
   return ['Traslados', `Su llegada y su regreso están fuera de las fechas del evento, por lo que ${B('los traslados aeropuerto – hotel corren por su cuenta')}.`]; };
 /* Pernocta por ruta: quien por su ruta llega un día antes tiene check-in ese día (r.pr = fecha), con las noches que correspondan */
-const kXr = (r, e) => { const x = KOX[e.k]; if(!r || !r.pr || r.pr >= x.ini) return x;
-  const d = new Date(r.pr + 'T12:00:00'), dif = Math.round((new Date(x.ini + 'T12:00:00') - d) / 864e5);
-  const ci = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()];
-  return Object.assign({}, x, {ini:r.pr, ci, noches:x.noches + dif, nev:x.noches}); };
+const kXr = (r, e) => { const x = KOX[e.k], pre = r && r.pr && r.pr < x.ini, post = r && r.pr2 && r.pr2 > x.fin; if(!pre && !post) return x;
+  /* r.pr: llega antes por ruta (check-in ese día); r.pr2: regresa después por ruta (check-out ese día). MetLife cubre esas noches y los traslados. */
+  const D = f => new Date(f + 'T12:00:00'), dias = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+  const larga = f => { const d = D(f); return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
+  const y = Object.assign({}, x, {nev:x.noches, pn:[]});
+  if(pre){ y.noches += dias(r.pr, x.ini); y.ini = r.pr; y.ci = larga(r.pr); y.pn.push(r.pr); }
+  if(post){ y.noches += dias(x.fin, r.pr2); y.pn.push(x.fin); y.fin = r.pr2; y.co = larga(r.pr2); }
+  return y; };
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
   w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span>
     <h3>Consulta tu itinerario</h3><p>Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
@@ -4253,7 +4257,7 @@ const kTipo = r => r.loc || r.tipo === 'local' ? 'loc' : r.tipo === 'cuenta' ? '
 const kDia = f => { const d = new Date(f + 'T12:00:00'); return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
 const kCorto = f => { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]; };
 const kFechas = e => e.d.charAt(0).toLowerCase() + e.d.slice(1);
-const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches') + (x.nev ? ` (incluye pernocta del ${kCorto(x.ini)} por la ruta de su vuelo)` : '');
+const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches') + (x.nev ? ` (incluye pernocta del ${(x.pn || [x.ini]).map(kCorto).join(' y del ')} por la ruta de su vuelo)` : '');
 const KBYE = (r, e) => (kTipo(r) === 'loc' ? 'Quedamos a sus órdenes para cualquier duda sobre su participación.' : 'Le deseamos un excelente viaje y quedamos a sus órdenes para cualquier duda sobre su itinerario.') + ` Será un gusto contar con su presencia en ${e.n} 2027.`;
 window.KO.bye = r => KBYE(r, evDe(r));
 const KMET = x => `Le recordamos que MetLife cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento.`;

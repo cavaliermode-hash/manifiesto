@@ -3783,7 +3783,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 712;
+const APP_V = 713;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4321,6 +4321,11 @@ const kHotRows = (e, x, md) => { const B = md === true ? t => `*${t}*` : md === 
   const n1 = x.noches - x.ne, pre = x.pn && x.pn.length;
   return [[e.sede, `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(x.sf))} · ${N(n1)}${pre ? ` (incluye pernocta del ${x.pn.map(kCorto).join(' y del ')} por la ruta de su vuelo)` : ''}`],
     [x.ext, `${B('Check in ' + kCorto(x.sf))} · ${B('Check out ' + kCorto(x.fin))} · ${N(x.ne)} (pernocta por la ruta de su vuelo)`]]; };
+/* Equipaje documentado según el registro (r.eq): 'si' = se agrega una maleta; 'no' = no se menciona; sin dato = se pregunta */
+const kEq = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`;
+  if(r.eq === 'no') return [];
+  if(r.eq === 'si') return [['Equipaje documentado', `${B('Incluido')}: una maleta documentada de hasta ${B('25 kg')}, de acuerdo con su registro.`]];
+  return [['Equipaje documentado', `Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta ${B('25 kg')}; confírmenos si desea incluir este servicio para gestionarlo con anticipación.`]]; };
 const kHosp = (r, e, x) => kHotRows(e, x, false).concat(kHab(r) ? [['Habitación', kHab(r)]] : []);
 const kNotas = r => (r.notas || []).filter(n => n.k === 'ko').map(n => n.t);
 /* INVITACIÓN (correo) */
@@ -4344,7 +4349,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
     else if(t === 'vue'){ const L = [[r.c1, 'Ida'], [r.ida, 'Ida'], [r.reg, 'Regreso'], [r.c2, 'Regreso']].filter(y => y[0]);
       b += L.length ? L.map(([l, d]) => card(d, l)).join('') + p(T('Horarios en hora local de cada aeropuerto.', MUT), 'font-size:9pt;padding-bottom:4px') : p(T('Su vuelo se encuentra en proceso de emisión.'));
       if(L.length && (r.ci || r.cr)) b += p(T('Clave de reserva (ida y regreso): ') + '<b>' + esc2(r.ci || r.cr) + '</b>');
-      b += blk('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase <b>turista</b>'], ['Equipaje de mano', 'En cabina, máximo <b>15 kg</b>'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta <b>25 kg</b>; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
+      b += blk('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase <b>turista</b>'], ['Equipaje de mano', 'En cabina, máximo <b>15 kg</b>']].concat(kEq(r, false)));
       { const [tt, tx] = kTrTxt(r, x, false); b += verde('🚐 ' + tt, tx); } }
     b += blk('🏨', 'Hospedaje', kHosp(r, e, x));
     if(kHsAmt(r)) b += blk('🛏️', 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
@@ -4422,7 +4427,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
     else if(t === 'vue'){ const lg = [r.c1, r.ida].filter(Boolean).map(l => fl('IDA', l)).concat([r.reg, r.c2].filter(Boolean).map(l => fl('REGRESO', l)));
       L.push(''); if(seg && lg.length) L.push('✈️ *PROPUESTA DE VUELOS*', ''); if(lg.length) lg.forEach((y, j) => L.push(...(j ? [''] : []), ...y)); else L.push('Su vuelo se encuentra en proceso de emisión.');
       if(lg.length && (r.ci || r.cr)) L.push('', `🔑 *Clave de reserva (ida y regreso):* ${r.ci || r.cr}`);
-      sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*'], ['Equipaje documentado', 'Si requiere documentar equipaje adicional, podemos agregar una maleta documentada de hasta *25 kg*; confírmenos si desea incluir este servicio para gestionarlo con anticipación.']]);
+      sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*']].concat(kEq(r, true)));
       { const [tt, tx] = kTrTxt(r, x, true); L.push('', '🚐 *' + tt.toUpperCase() + '*', '', tx); } }
     sec('🏨', 'Hospedaje', kHotRows(e, x, true).concat(kHab(r, true) ? [['Habitación', kHab(r, true)]] : []));
     if(kHsAmt(r)) sec('🛏️', 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
@@ -4509,6 +4514,8 @@ const kCorta = t => t
   .replace(/\n\n\S*\s*\*Agenda del evento:\*\n\S+/g, '')
   .replace("Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.\n\nContinúo a sus órdenes.\n\nSaludos cordiales,", 'Quedo a sus órdenes.')
   /* compacto para no pasar de 2,000 caracteres en WhatsApp (Genesys) */
+  .replace(/• \*Boleto de avión:\* Clase \*turista\*\n• \*Equipaje de mano:\* En cabina, máximo \*15 kg\*\n• \*Equipaje documentado:\* \*Incluido\*: una maleta documentada de hasta \*25 kg\*, de acuerdo con su registro\./g, '• Clase *turista*, equipaje de mano de hasta *15 kg* y *una maleta documentada de 25 kg* (de acuerdo con su registro).')
+  .replace(/• \*Boleto de avión:\* Clase \*turista\*\n• \*Equipaje de mano:\* En cabina, máximo \*15 kg\*(?!\n• \*Equipaje documentado)/g, '• Clase *turista* y equipaje de mano de hasta *15 kg*.')
   .replace(/• \*Boleto de avión:\* Clase \*turista\*\n• \*Equipaje de mano:\* En cabina, máximo \*15 kg\*\n• \*Equipaje documentado:\* Opcional, maleta de hasta \*25 kg\*; confírmenos si desea agregarla\./g, '• Clase *turista* y equipaje de mano de hasta *15 kg*. Maleta documentada de *25 kg* opcional; confírmenos si desea agregarla.')
   .replace(/Le esperaremos en la \*salida de vuelos nacionales\* con una \*pancarta con el logotipo del evento\*\. El horario de regreso al aeropuerto se dará a conocer \*al concluir las sesiones\*\./g, 'Le esperaremos en la *salida de vuelos nacionales* con una *pancarta del evento*; el regreso al aeropuerto se informará *al concluir las sesiones*.')
   .replace(/Le recordamos que \*MetLife\* cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento\./g, '*MetLife* cubre solo noches y traslados dentro de las fechas indicadas.')

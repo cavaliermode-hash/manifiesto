@@ -657,6 +657,7 @@ button.ptile{font:inherit;cursor:pointer;width:100%;transition:transform .08s,bo
 .ktable tr[hidden],.rtab tr[hidden]{display:none!important}
 .zprog{display:block;width:100%;max-width:360px;height:10px;margin-top:6px;accent-color:var(--green-dark)}
 .zipbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px}.zipbar button{font:700 13px var(--body);padding:8px 12px;border-radius:8px;border:1.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer}.zipbar button+button{background:#fff;color:var(--green)}.zipbar button:disabled{opacity:.55;cursor:wait}#zipmsg{font-size:12.5px;color:var(--muted)}
+.kxlbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 2px}.kxlbar button{font:600 14px var(--body);padding:9px 14px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer}.kxlbar span{font-size:13px;color:var(--mut,#5C6B66)}
 .clafase{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.clafase button{flex:1 1 200px;text-align:left;font:600 13px var(--body);padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink,#16301F);cursor:pointer;display:flex;align-items:center;gap:8px}.clafase button b{font-size:18px;font-weight:800;margin-left:auto}.clafase button small{display:block;font-weight:500;font-size:11.5px;opacity:.75}.clafase button.on[data-fase=pen]{background:#FFF7E6;border-color:#D79A1E;color:#6B4A00}.clafase button.on[data-fase=ok]{background:#EAF4EC;border-color:var(--green);color:var(--green)}.clafase button.on[data-fase=all]{background:var(--green);border-color:var(--green);color:#fff}
 .rolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.rolbar button{font:600 12px var(--body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink,#16301F);cursor:pointer}.rolbar button b{font-weight:800;margin-left:2px}.rolbar button.st{border-color:#9DB8DA;color:#1E5BA8}.rolbar button.on{background:var(--green);border-color:var(--green);color:#fff}.rolbar button.st.on{background:#1E5BA8;border-color:#1E5BA8;color:#fff}
 .ziproles{margin-top:18px}.ziproles h3{margin:0 0 2px;font:700 16px/1.2 var(--display);color:var(--green-dark);text-transform:uppercase;letter-spacing:.04em}.ziproles .ktable{border:1px solid var(--line);border-radius:10px;overflow:hidden;width:100%}.ziproles td{padding:6px 8px!important}.zrb{text-align:right;white-space:nowrap}.zrb button{font:700 12px var(--body);padding:6px 10px;margin-left:6px;border-radius:7px;border:1.5px solid var(--green);background:#fff;color:var(--green);cursor:pointer}.zrb button[data-zr]{background:var(--green);color:#fff}.zrb button:disabled{opacity:.45;cursor:not-allowed}
@@ -3093,6 +3094,7 @@ function accBtns(i, vuelos){ const n = DATA[i].n; return `<td class="cpdf"><div 
 function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
   const A0 = DATA.filter(r => !esDec(r)), nD = DATA.length - A0.length, A = A0.filter(enFase);
   { let f = document.getElementById('clafase'); if(window.KO){ if(!f){ el.insertAdjacentHTML('beforebegin', '<div class="clafase" id="clafase" role="tablist" aria-label="Apartado"></div>'); f = document.getElementById('clafase'); }
+      if(STF_COM && !document.getElementById('kxlb')) f.insertAdjacentHTML('beforebegin', '<div class="kxlbar"><button type="button" id="kxlb">⬆️ Actualizar desde Excel</button><span>Sube el Excel de telemarketing del evento, revisa los cambios y publícalos.</span></div>');
       const nP = A0.filter(r => !claOk(r)).length, nO = A0.length - nP, t = (k, ic, h, sub, n) => `<button type="button" role="tab" data-fase="${k}" class="${!CLA.dec && CLA.fase === k ? 'on' : ''}" aria-selected="${!CLA.dec && CLA.fase === k}"><span>${ic}</span><span>${h}<small>${sub}</small></span><b>${n}</b></button>`;
       f.innerHTML = t('pen', '🕒', 'Por trabajar', 'Pendientes de confirmar o de mandar invitación', nP) + t('ok', '✅', 'Confirmados', 'Boleto emitido, local o terrestre confirmado', nO) + t('all', '📋', 'Todos', 'Lista completa', A0.length); } }
   const c = {}; A.forEach(r => { const k = (r.rol || 'SIN ROL').toUpperCase(); c[k] = (c[k] || 0) + 1; });
@@ -3103,6 +3105,8 @@ function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
   el.innerHTML = chip('', 'Todos', A.length) + orden.filter(k => !/^STAFF/.test(k)).map(k => chip(k, k, c[k])).join('') + (nSt ? chip('STAFF*', 'STAFF', nSt) : '')
     + `<button type="button" data-cvue="1" class="cvchip${CLA.vue ? ' on' : ''}" aria-pressed="${!!CLA.vue}" title="Mostrar solo quienes tienen vuelo o clave de reserva">✈️ CON VUELO O CLAVE <b>${nV}</b></button>`
     + (nD ? `<button type="button" data-cdec="1" class="cvchip cdec${CLA.dec ? ' on' : ''}" aria-pressed="${!!CLA.dec}" title="Invitados que declinaron la invitación (cancelados / no asisten)">❌ DECLINARON <b>${nD}</b></button>` : ''); }
+document.addEventListener('click', e => { if(!e.target.closest('#kxlb')) return; const go = () => window.KOXL.abrir();
+  if(window.KOXL) return go(); const sc = document.createElement('script'); sc.src = 'ko-excel.js?v=' + APP_V; sc.onload = go; sc.onerror = () => alert('No se pudo abrir el actualizador. Revisa tu conexión.'); document.head.appendChild(sc); });
 document.addEventListener('click', e => { const b = e.target.closest('#clafase [data-fase]'); if(!b) return; CLA.fase = b.dataset.fase; CLA.dec = false; CLA.rol = ''; claRender(); });
 document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-cdec]'); if(!b) return; CLA.dec = !CLA.dec; if(CLA.dec){ CLA.rol = ''; CLA.vue = false; } claRender(); });
 document.addEventListener('click', e => { const b = e.target.closest('#rolbar [data-cvue], #ziproles [data-zver]'); if(!b) return; CLA.vue = b.dataset.zver ? true : !CLA.vue; CLA.dec = false; claRender();
@@ -3783,7 +3787,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 714;
+const APP_V = 715;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

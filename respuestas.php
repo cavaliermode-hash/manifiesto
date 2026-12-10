@@ -19,8 +19,9 @@ function out($code, $data) { http_response_code($code); echo json_encode($data, 
 function leer($file) { if (!file_exists($file)) return []; $j = json_decode(@file_get_contents($file), true); return is_array($j) ? $j : []; }
 function staff_ok() { $k = $_SERVER['HTTP_X_KEY'] ?? ''; return $k !== '' && hash_equals(STAFF_KEY_HASH, hash('sha256', $k)); }
 function existe_id($id, $dom) { /* el identificador debe pertenecer a un invitado publicado en ese dominio */
-  $p = $dom === 'com' ? __DIR__ . '/eventos/com/data.json' : __DIR__ . '/data.json';
-  $d = json_decode(@file_get_contents($p), true); return is_array($d) && isset($d['pub'][$id]); }
+  $ps = $dom === 'com' ? [__DIR__ . '/eventos/com/data.json', __DIR__ . '/_live/com.json'] : [__DIR__ . '/data.json'];
+  foreach ($ps as $p) { $d = json_decode(@file_get_contents($p), true); if (is_array($d) && isset($d['pub'][$id])) return true; }
+  return false; }
 
 if (isset($_GET['ping'])) out(200, ['ok' => 1, 'php' => PHP_VERSION, 'dom' => $dom]);
 /* versión de las respuestas (para que Staff detecte cambios sin descargar la lista) */

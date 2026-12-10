@@ -7,16 +7,16 @@ RewriteEngine On
 # Forzar HTTPS
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# Cada dominio tiene su propio evento: el .com lee sus datos de eventos/com/ (el .net usa los de la raíz)
+# Cada dominio tiene su propio evento: el .com lee sus datos de eventos/com/ o de lo publicado desde /staff (datos.php elige el más reciente; el .net usa los de la raíz)
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
-RewriteRule ^data\.json$ eventos/com/data.json [L]
+RewriteRule ^data\.json$ datos.php [L]
 # /staff -> staff.html (y cualquier /pagina -> pagina.html si existe)
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 # No servir archivos internos del repositorio
-RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME|_resp) - [F,L]
+RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME|_resp|_live) - [F,L]
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(html|json|js|webmanifest)$">

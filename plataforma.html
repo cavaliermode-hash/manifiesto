@@ -143,7 +143,7 @@ const EVENTOS = [
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 document.getElementById('evs').innerHTML = EVENTOS.filter(e => e.estado !== 'prep').map(e => `<article class="ev"><div>
   <h3>${esc(e.n)}${e.activo ? ' <span class="tag">Activo</span>' : ''}</h3>
-  <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}<li>manifiestodevuelos.com${esc(e.inv)}</li></ul></div>
+  <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul></div>
   <div class="acts"><a class="btn p" href="${e.inv}">Itinerarios de invitados</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`).join('');
 const dlg = document.getElementById('acc'), $ = id => document.getElementById(id);
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');

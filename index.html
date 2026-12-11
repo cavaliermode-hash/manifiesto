@@ -3094,7 +3094,7 @@ function accBtns(i, vuelos){ const n = DATA[i].n; return `<td class="cpdf"><div 
 function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
   const A0 = DATA.filter(r => !esDec(r)), nD = DATA.length - A0.length, A = A0.filter(enFase);
   { let f = document.getElementById('clafase'); if(window.KO){ if(!f){ el.insertAdjacentHTML('beforebegin', '<div class="clafase" id="clafase" role="tablist" aria-label="Apartado"></div>'); f = document.getElementById('clafase'); }
-      if(STF_COM && !document.getElementById('kxlb')) f.insertAdjacentHTML('beforebegin', '<div class="kxlbar"><button type="button" id="kxlb">⬆️ Actualizar desde Excel</button><button type="button" id="kxeb" class="kxe2">✏️ Editar invitado</button><span>Sube el Excel del evento o edita a un invitado; antes de publicar verás la vista previa.</span></div>');
+      if(STF_COM && !document.getElementById('kxlb')) f.insertAdjacentHTML('beforebegin', '<div class="kxlbar"><button type="button" id="kxlb">⬆️ Actualizar desde Excel</button><button type="button" id="kxeb" class="kxe2">✏️ Editar invitado</button><span>Sube el Excel del evento o edita a un invitado; antes de guardar verás la vista previa.</span></div>');
       const nP = A0.filter(r => !claOk(r)).length, nO = A0.length - nP, t = (k, ic, h, sub, n) => `<button type="button" role="tab" data-fase="${k}" class="${!CLA.dec && CLA.fase === k ? 'on' : ''}" aria-selected="${!CLA.dec && CLA.fase === k}"><span>${ic}</span><span>${h}<small>${sub}</small></span><b>${n}</b></button>`;
       f.innerHTML = t('pen', '🕒', 'Por trabajar', 'Pendientes de confirmar o de mandar invitación', nP) + t('ok', '✅', 'Confirmados', 'Boleto emitido, local o terrestre confirmado', nO) + t('all', '📋', 'Todos', 'Lista completa', A0.length); } }
   const c = {}; A.forEach(r => { const k = (r.rol || 'SIN ROL').toUpperCase(); c[k] = (c[k] || 0) + 1; });
@@ -3787,7 +3787,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 719;
+const APP_V = 720;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

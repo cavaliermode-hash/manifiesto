@@ -255,7 +255,7 @@ function pinta(h){ document.querySelector('#kxl .kxb').innerHTML = h; }
 function abrir(){
   css(); cerrar();
   const m = document.createElement('div'); m.id = 'kxl'; m.innerHTML = `<div class="kx" role="dialog" aria-modal="true" aria-label="Actualizar desde Excel"><button class="kxx" type="button" aria-label="Cerrar">×</button>
-    <h3>Actualizar desde Excel</h3><p class="kxm2">Sube el Excel de telemarketing del evento. Primero verás los cambios; nada se publica hasta que confirmes.</p><div class="kxb"></div></div>`;
+    <h3>Actualizar desde Excel</h3><p class="kxm2">Sube el Excel de telemarketing del evento. Primero verás los cambios; nada se guarda hasta que confirmes.</p><div class="kxb"></div></div>`;
   document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar; m.addEventListener('click', e => { if(e.target === m) cerrar(); });
   paso1();
 }
@@ -276,25 +276,24 @@ function paso2(){
     ${r.avisos.length ? `<div class="kxa"><b>Revisa antes de publicar</b><ul>${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
     ${r.cambios.length ? lista : '<div class="kxo">No hay cambios: lo publicado ya coincide con este Excel.</div>'}
     ${r.coms.length ? `<details><summary>Comentarios de seguimiento del Excel (${r.coms.length}) · no se aplican solos</summary><ul>${r.coms.map(c => `<li><b>${esc(c.n)}:</b> ${esc(c.t)}</li>`).join('')}</ul></details>` : ''}
-    <div class="kxr"><input type="password" id="kxp" placeholder="Contraseña de Staff" autocomplete="current-password" aria-label="Contraseña de Staff para publicar">
-    <button class="kxp1" id="kxgo" ${r.cambios.length ? '' : 'disabled'}>Publicar ${r.cambios.length} cambio${r.cambios.length === 1 ? '' : 's'}</button><button class="kxp2" id="kxotro">Elegir otro Excel</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
+    <div class="kxr"><button class="kxp1" id="kxgo" ${r.cambios.length ? '' : 'disabled'}>Guardar ${r.cambios.length} cambio${r.cambios.length === 1 ? '' : 's'}</button><button class="kxp2" id="kxotro">Elegir otro Excel</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
   document.getElementById('kxotro').onclick = () => paso1();
   document.getElementById('kxgo').onclick = publicar;
 }
 async function publicar(){
-  const pw = (document.getElementById('kxp').value || '').trim().toLowerCase(), m = document.getElementById('kxm'), b = document.getElementById('kxgo');
-  if(!pw){ m.textContent = 'Escribe tu contraseña de Staff para publicar.'; return; }
+  const pw = (pwSes() || '').trim().toLowerCase(), m = document.getElementById('kxm'), b = document.getElementById('kxgo');
+  if(!pw){ m.textContent = 'Tu sesión de Staff terminó. Vuelve a entrar con tu contraseña y repite.'; return; }
   b.disabled = true; m.textContent = 'Preparando y cifrando los datos…';
   try{
     const d = await datosFrescos();
     if(d.actualizado !== ST.act) throw new Error('Los datos se actualizaron mientras revisabas. Vuelve a subir el Excel para ver los cambios al día.');
-    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Contraseña incorrecta.'); }
+    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
     const res = comparar(ST.xl, T, R, kox(), ST.res.ev), out = await armar(d, res.tel, res.rep, pw);
-    m.textContent = 'Publicando…';
+    m.textContent = 'Guardando…';
     const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify(out)});
     const j = await rq.json().catch(() => ({}));
     if(!rq.ok || !j.ok) throw new Error(j.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
-    pinta(`<div class="kxo"><b>Publicado.</b> ${res.cambios.length} invitado${res.cambios.length === 1 ? '' : 's'} con cambios en ${esc(EVN[res.ev] || res.ev)} · ${esc(out.actualizado)}.<br>Los invitados, las invitaciones, Claves y el Reporte ya muestran la información nueva.</div>
+    pinta(`<div class="kxo"><b>Guardado.</b> ${res.cambios.length} invitado${res.cambios.length === 1 ? '' : 's'} con cambios en ${esc(EVN[res.ev] || res.ev)} · ${esc(out.actualizado)}.<br>Los invitados, las invitaciones, Claves y el Reporte ya muestran la información nueva.</div>
       <div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
     document.getElementById('kxrl').onclick = () => { try{ sessionStorage.setItem('kxl-ok', '1'); }catch(e){} location.reload(); };
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
@@ -322,7 +321,7 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 async function editar(nombre){
   cssEd(); cerrar();
   const m = document.createElement('div'); m.id = 'kxl'; m.innerHTML = `<div class="kx wide" role="dialog" aria-modal="true" aria-label="Editar invitado"><button class="kxx" type="button" aria-label="Cerrar">×</button>
-    <h3>Editar invitado</h3><p class="kxm2">Cambia sus datos, revisa la vista previa de su invitación y publica. Los cambios quedan al instante en la página, Claves y el Reporte.</p><div class="kxb"><p>Cargando…</p></div></div>`;
+    <h3>Editar invitado</h3><p class="kxm2">Cambia sus datos, revisa la vista previa de su invitación y guarda. Los cambios quedan al instante en la página, Claves y el Reporte.</p><div class="kxb"><p>Cargando…</p></div></div>`;
   document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar;
   try{ const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
     const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
@@ -442,24 +441,24 @@ function edPreview({x, y}){
   pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${ch.length} cambio${ch.length === 1 ? '' : 's'}</span></div>
     <div class="two"><div><b>Cambios</b>${ch.length ? `<ul>${ch.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="kxo">No hay cambios.</div>'}</div>
     <div><b>Así queda su invitación por WhatsApp</b> <span class="kxm2" style="font-size:12.5px">(${len.toLocaleString('es-MX')} de 2,000 caracteres)</span><div class="pv">${esc(wa)}</div></div></div>
-    <div class="kxr"><input type="password" id="kxp" placeholder="Contraseña de Staff" autocomplete="current-password" aria-label="Contraseña de Staff para publicar"><button class="kxp1" id="e_pub" ${ch.length ? '' : 'disabled'}>Publicar</button><button class="kxp2" id="e_edit">Seguir editando</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
+    <div class="kxr"><button class="kxp1" id="e_pub" ${ch.length ? '' : 'disabled'}>Guardar</button><button class="kxp2" id="e_edit">Seguir editando</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
   document.getElementById('e_edit').onclick = () => { ED.x = x; ED.y = y; edForm(x.n, x); };
   document.getElementById('e_pub').onclick = () => edPublicar(x, y, ch.length);
 }
 async function edPublicar(x, y, n){
-  const pw = (document.getElementById('kxp').value || '').trim().toLowerCase(), m = document.getElementById('kxm'), b = document.getElementById('e_pub');
-  if(!pw){ m.textContent = 'Escribe tu contraseña de Staff para publicar.'; return; }
-  b.disabled = true; m.textContent = 'Cifrando y publicando…';
+  const pw = (pwSes() || '').trim().toLowerCase(), m = document.getElementById('kxm'), b = document.getElementById('e_pub');
+  if(!pw){ m.textContent = 'Tu sesión de Staff terminó. Vuelve a entrar con tu contraseña y repite.'; return; }
+  b.disabled = true; m.textContent = 'Guardando…';
   try{
     const d = await datosFrescos(); if(d.actualizado !== ED.act) throw new Error('Los datos se actualizaron mientras editabas. Cierra y vuelve a abrir el invitado.');
-    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Contraseña incorrecta.'); }
+    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
     const i = T.filas.findIndex(r => r.n === x.n); if(i < 0) throw new Error('No encontré al invitado.'); T.filas[i] = x;
     const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)); if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
     catAll(T, R);
     const out = await armar(d, T, R, pw); out.via = 'staff-manual';
     const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify(out)});
     const j2 = await rq.json().catch(() => ({})); if(!rq.ok || !j2.ok) throw new Error(j2.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
-    pinta(`<div class="kxo"><b>Publicado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
+    pinta(`<div class="kxo"><b>Guardado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
     document.getElementById('kxrl').onclick = () => location.reload();
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
 }

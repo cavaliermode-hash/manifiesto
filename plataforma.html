@@ -169,7 +169,7 @@ const tarjeta = e => e.estado === 'prep'
   : `<article class="pe"><div class="pt"><b>${esc(e.n)}</b><span class="tag">Activo</span></div>
       ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}
       <div class="links"><span>Invitados: manifiestodevuelos.com${esc(e.inv)}</span><span>Cliente: manifiestodevuelos.com${esc(e.rep)}</span></div>
-      <div class="aeb"><a class="btn p" data-st href="${e.staff}">Telemarketing</a><a class="btn" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
+      <div class="aeb"><a class="btn p" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
 const panel = L => { const A = L.filter(e => e.estado !== 'prep'), P = L.filter(e => e.estado === 'prep');
   $('pres').innerHTML = `<div><b>${A.length}</b><span>en curso</span></div><div><b>${P.length}</b><span>en preparación</span></div>`;
   $('p_act').innerHTML = A.map(tarjeta).join('') || '<p class="sub">Sin eventos en curso.</p>';
@@ -183,6 +183,7 @@ $('acc_f').onsubmit = async ev => { ev.preventDefault();
   if(!await abrir($('acc_pw').value)){ $('acc_e').textContent = 'Contraseña incorrecta.'; $('acc_pw').select(); return; }
   $('acc_e').textContent = ''; $('acc_pw').value = ''; dlg.close(); };
 document.querySelectorAll('[data-acceso]').forEach(b => b.onclick = async () => { const v = ses(); if(v && await abrir(v.pw)) return; dlg.showModal(); $('acc_pw').focus(); });
+if(location.hash === '#staff'){ history.replaceState(null, '', '/'); const v = ses(); if(v) abrir(v.pw); else document.getElementById('eventos').scrollIntoView(); }
 $('salir').onclick = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} PW = ''; $('panel').hidden = true; document.body.classList.remove('enpanel'); };
 dlg.querySelector('[data-cerrar]').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });

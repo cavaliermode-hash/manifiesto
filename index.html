@@ -1448,6 +1448,7 @@ if(STAFF && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](
   else { document.title = 'Staff · Manifiesto';
   nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>');
   if(!TELEMK && /[?&]tm=1/.test(location.search)){ document.title = 'Telemarketing · Staff'; nav.hidden = true; /* desde el Panel de Staff: directo a Claves de reserva, sin el menú Manifiesto/Reporte/Staff */
+    { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a href="/#staff" class="tmback" style="color:inherit;text-decoration:none">← Regresar al menú de eventos</a>'; }
     const H = document.documentElement; H.classList.add('tmload'); /* oculta la página del evento mientras abre: no se ve el KO antes de Telemarketing */
     document.head.insertAdjacentHTML('beforeend', '<style>html.tmload body>*:not(#pwm){visibility:hidden!important}html.tmload body::after{content:"Abriendo Telemarketing…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px system-ui,sans-serif;color:#126B30;background:#F7FAF8;z-index:9999}</style>');
     const listo = () => H.classList.remove('tmload'); setTimeout(listo, 12000);
@@ -3799,7 +3800,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 731;
+const APP_V = 732;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

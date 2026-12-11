@@ -164,6 +164,9 @@ function comparar(xl, tel, rep, kox, evForzado){
     if(x.tipo !== 'local' && !x.loc){ const h = habDe(e.hab); if(h && h !== x.hab){ ch.push(`Habitación: ${x.hab === 'nocomp' ? 'sin compartir' : x.hab || '—'} → ${h === 'nocomp' ? 'sin compartir' : h}`); x.hab = h; } }
     { const a = amt(e.hs); if(a && a !== amt(x.hs)){ ch.push(`Habitación sencilla: ${x.hs ? mx(amt(x.hs)) : '—'} → ${mx(a)} por noche`); x.hs = e.hs; }
       else if(!a && x.hs){ ch.push(`Habitación sencilla: ${mx(amt(x.hs))} → sin costo`); delete x.hs; } }
+    { const ok = !!amt(e.hs) && /S[IÍ] LA PAGA|LA PAGAR|PAGARA|ACEPTA/.test(N(e.hs + ' ' + e.seg)), pag = ok && /PAGAD[OA]|PAGO RECIBIDO|YA PAGO/.test(N(e.hs + ' ' + e.seg));
+      if(ok !== !!x.hsOk){ ch.push(ok ? 'Habitación sencilla: el invitado la confirmó (la paga él)' : 'Habitación sencilla: ya no está confirmada'); if(ok) x.hsOk = 1; else delete x.hsOk; }
+      if(pag !== !!x.hsPag){ ch.push(pag ? 'Habitación sencilla: pago recibido' : 'Habitación sencilla: pago pendiente (link de pago)'); if(pag) x.hsPag = 1; else delete x.hsPag; } }
     /* estacionamiento (solo se activa con evidencia en el Excel) */
     if((/ESTACIONAMIENTO/.test(N(e.tras)) || /^S[IÍ]$/.test(N(e.est))) && !x.est){ ch.push('Estacionamiento: incluido'); x.est = 1; }
     /* equipaje documentado (KO Agentes) */

@@ -68,7 +68,7 @@ body.enpanel>header,body.enpanel>main,body.enpanel>footer{display:none}
 .pres button b{font:700 18px/1 var(--display);color:var(--ink)}.pres button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}.pres button[aria-selected=true] b{color:#fff}
 .pq{width:100%;font:500 16px var(--body);padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}.pq:focus{outline:none;border-color:var(--green)}
 .tb{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.tr{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.5fr) 140px 320px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.6fr) 140px 260px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
 .tr.th{border-top:0;background:#F2F7F3;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-block:9px}
 .c-n b{font:700 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .c-s{display:flex;flex-direction:column;font-size:14px;color:var(--muted);line-height:1.4}.c-s strong{color:var(--ink);font-weight:600;margin-right:4px}
@@ -181,7 +181,7 @@ const fila = e => { const prep = e.estado === 'prep';
     <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${prep ? ' gris' : ''}">${prep ? 'En preparación' : 'En curso'}</span></span>
     <span class="c-a" role="cell">${prep ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
-      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}" target="_blank" rel="noopener">Itinerarios</a><a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Reporte</a>`}</span></div>`; };
+      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase();
   const L = LST.filter(e => (FIL === 'todos' || (FIL === 'prep') === (e.estado === 'prep'))).sort((a, b) => (a.estado === 'prep') - (b.estado === 'prep'));
   $('p_rows').innerHTML = L.map(fila).join('');

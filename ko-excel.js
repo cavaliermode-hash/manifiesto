@@ -286,7 +286,7 @@ function paso1(msg){
   document.getElementById('kxf').onchange = async e => { const f = e.target.files[0]; if(!f) return; pinta('<p>Leyendo el Excel…</p>');
     try{ await loadXL(); const xl = await leerExcel(await f.arrayBuffer()); const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
       const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
-      const res = comparar(xl, T, R, kox()); ST = {f: f.name, xl, res, act: d.actualizado}; paso2(); }
+      const res = comparar(xl, T, R, kox()); ST = {f: f.name, xl, res, act: d.actualizado, rev: d.rev}; paso2(); }
     catch(err){ paso1(err.message || String(err)); } };
 }
 function paso2(){
@@ -306,12 +306,13 @@ async function publicar(){
   b.disabled = true; m.textContent = 'Preparando y cifrando los datos…';
   try{
     const d = await datosFrescos();
-    if(d.actualizado !== ST.act) throw new Error('Los datos se actualizaron mientras revisabas. Vuelve a subir el Excel para ver los cambios al día.');
+    if(d.rev !== ST.rev) throw new Error('Alguien más guardó cambios mientras revisabas. Vuelve a subir el Excel para ver los cambios al día (no se pierde nada de lo que guardó la otra persona).');
     let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
     const res = comparar(ST.xl, T, R, kox(), ST.res.ev), out = await armar(d, res.tel, res.rep, pw);
     m.textContent = 'Guardando…';
-    const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify(out)});
+    const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw, 'X-Base-Rev': String(d.rev)}, body: JSON.stringify(out)});
     const j = await rq.json().catch(() => ({}));
+    if(rq.status === 409) throw new Error('Alguien más guardó cambios en este momento. Vuelve a subir el Excel para ver los cambios al día (no se pierde nada de lo que guardó la otra persona).');
     if(!rq.ok || !j.ok) throw new Error(j.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
     pinta(`<div class="kxo"><b>Guardado.</b> ${res.cambios.length} invitado${res.cambios.length === 1 ? '' : 's'} con cambios en ${esc(EVN[res.ev] || res.ev)} · ${esc(out.actualizado)}.<br>Los invitados, las invitaciones, Claves y el Reporte ya muestran la información nueva.</div>
       <div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
@@ -358,7 +359,7 @@ async function editar(nombre){
   document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar;
   try{ const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
     const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
-    ED = {d, T, R, act: d.actualizado}; nombre ? edForm(nombre) : edPick(''); }
+    ED = {d, T, R, act: d.actualizado, rev: d.rev}; nombre ? edForm(nombre) : edPick(''); }
   catch(err){ pinta(`<div class="kxe">${esc(err.message || String(err))}</div>`); }
 }
 function edPick(q, ev){
@@ -538,14 +539,26 @@ async function edPublicar(x, y, n){
   if(!pw){ m.textContent = 'Tu sesión de Staff terminó. Vuelve a entrar con tu contraseña y repite.'; return; }
   b.disabled = true; m.textContent = 'Guardando…';
   try{
-    const d = await datosFrescos(); if(d.actualizado !== ED.act) throw new Error('Los datos se actualizaron mientras editabas. Cierra y vuelve a abrir el invitado.');
-    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
-    const i = T.filas.findIndex(r => r.n === x.n); if(i < 0) throw new Error('No encontré al invitado.'); T.filas[i] = x;
-    const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)); if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
-    catAll(T, R);
-    const out = await armar(d, T, R, pw); out.via = 'staff-manual';
-    const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify(out)});
-    const j2 = await rq.json().catch(() => ({})); if(!rq.ok || !j2.ok) throw new Error(j2.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
+    /* combina: vuelve a leer lo vigente y solo reemplaza a este invitado; si otra persona lo cambió a él mismo, se detiene */
+    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total'];
+    let out;
+    for(let intento = 0; ; intento++){
+      const d = await datosFrescos();
+      let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
+      const i = T.filas.findIndex(r => r.n === x.n); if(i < 0) throw new Error('No encontré al invitado.');
+      const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)), yr = j >= 0 ? R.rep.filas[j] : {};
+      if(d.rev !== ED.rev && (!igual(T.filas[i], ED.orig) || CAMPOS.some(k => !igual(yr[k], (ED.origR || {})[k]))))
+        throw new Error('Otra persona guardó cambios en este mismo invitado mientras editabas. Cierra y vuelve a abrirlo para ver lo más reciente.');
+      T.filas[i] = x;
+      if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
+      catAll(T, R);
+      out = await armar(d, T, R, pw); out.via = 'staff-manual';
+      const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw, 'X-Base-Rev': String(d.rev)}, body: JSON.stringify(out)});
+      const j2 = await rq.json().catch(() => ({}));
+      if(rq.status === 409 && intento < 4){ m.textContent = 'Alguien más acaba de guardar; combinando tus cambios…'; await new Promise(z => setTimeout(z, 400 + Math.random() * 600)); continue; }
+      if(!rq.ok || !j2.ok) throw new Error(j2.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
+      ED.rev = j2.rev; break;
+    }
     pinta(`<div class="kxo"><b>Guardado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
     document.getElementById('kxrl').onclick = () => location.reload();
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }

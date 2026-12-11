@@ -3787,7 +3787,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 720;
+const APP_V = 721;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4595,6 +4595,7 @@ window.KO.waSeg = r => { const t = kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e
   if(kLen(t) <= K_MAX) return t; const m = kHotelMed(t); if(kLen(m) <= K_MAX) return m;
   const m2 = m.replace(/\n\n\*MetLife\* cubre solo noches y traslados dentro de las fechas indicadas\./, ''); return kLen(m2) <= K_MAX ? m2 : kHotelCorto(t); };
 mailTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
+window.KO.confTxt = r => waSobrio(kEvs(r).map(e => koConfTxt(r, e)).join('\n\n— — —\n\n'));
 /* Textos fijos del sitio: sin ConoceMet en el .com */
 const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const L = []; while(tw.nextNode()) if(/ConoceMet/.test(tw.currentNode.nodeValue)) L.push(tw.currentNode);
   L.forEach(n => n.nodeValue = n.nodeValue.replace(/ConoceMet by MetLife/g, 'Kick Off 2027').replace(/ConoceMet/g, 'Kick Off 2027')); };

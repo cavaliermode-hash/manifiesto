@@ -314,6 +314,7 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 #kxl .chips{display:flex;gap:8px;flex-wrap:wrap}#kxl .chips label{border:1.5px solid #D9E3DC;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}#kxl .chips input{margin:0}
 #kxl .chips label:has(input:checked){border-color:#0F5A2E;background:#E8F2EB;font-weight:600}
 #kxl .hint{font-size:13px;color:#B7791F;font-weight:600;margin:4px 0 0}#kxl .pv{white-space:pre-wrap;background:#F4FAF6;border:1px solid #D9E3DC;border-radius:10px;padding:12px 14px;font-size:13.5px;max-height:420px;overflow:auto}
+#kxl .kxt{display:flex;gap:6px;margin-bottom:6px}#kxl .kxt button{font:600 13.5px inherit;padding:7px 12px;border-radius:999px;border:1.5px solid #D9E3DC;background:#fff;color:#16301F}#kxl .kxt button.on{background:#0F5A2E;border-color:#0F5A2E;color:#fff}
 #kxl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kxl .picker{max-height:340px;overflow:auto;border:1px solid #D9E3DC;border-radius:10px}#kxl .picker button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #EEF3F0;border-radius:0;background:#fff;color:#16301F;font-weight:500;text-align:left}
 #kxl .picker button:hover{background:#E8F2EB}#kxl .picker small{color:#5C6B66}
 @media(max-width:820px){#kxl .sg1,#kxl .sg2{grid-template-columns:1fr 1fr}#kxl .sg1 .tp{grid-column:1/-1}#kxl .g3,#kxl .g4{grid-template-columns:1fr 1fr}#kxl .two{grid-template-columns:1fr}#kxl .seg{grid-template-columns:1fr}#kxl .seg .num{padding:0;text-align:left}}`;
@@ -321,7 +322,7 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 async function editar(nombre){
   cssEd(); cerrar();
   const m = document.createElement('div'); m.id = 'kxl'; m.innerHTML = `<div class="kx wide" role="dialog" aria-modal="true" aria-label="Editar invitado"><button class="kxx" type="button" aria-label="Cerrar">×</button>
-    <h3>Editar invitado</h3><p class="kxm2">Cambia sus datos, revisa la vista previa de su invitación y guarda. Los cambios quedan al instante en la página, Claves y el Reporte.</p><div class="kxb"><p>Cargando…</p></div></div>`;
+    <h3>Editar invitado</h3><p class="kxm2">Cambia sus datos, revisa la vista previa de su invitación y su confirmación, y guarda. Los cambios quedan al instante en la página, Claves y el Reporte.</p><div class="kxb"><p>Cargando…</p></div></div>`;
   document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar;
   try{ const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
     const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
@@ -437,11 +438,15 @@ function edCambios(a, b, ya, yb){
 function edPreview({x, y}){
   const ch = edCambios(ED.orig, x, ED.origR, y);
   let wa = ''; try{ wa = root.KO.waSeg(x); }catch(e){ wa = '(No se pudo generar la vista previa: ' + e.message + ')'; }
+  let cf = ''; try{ cf = root.KO.confTxt ? root.KO.confTxt(x) : ''; }catch(e){ cf = '(No se pudo generar la confirmación: ' + e.message + ')'; }
   const len = wa.length + (wa.match(/\n/g) || []).length;
   pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${ch.length} cambio${ch.length === 1 ? '' : 's'}</span></div>
     <div class="two"><div><b>Cambios</b>${ch.length ? `<ul>${ch.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="kxo">No hay cambios.</div>'}</div>
-    <div><b>Así queda su invitación por WhatsApp</b> <span class="kxm2" style="font-size:12.5px">(${len.toLocaleString('es-MX')} de 2,000 caracteres)</span><div class="pv">${esc(wa)}</div></div></div>
+    <div><div class="kxt" role="tablist"><button type="button" class="on" data-pv="inv" role="tab">Invitación (WhatsApp)</button><button type="button" data-pv="conf" role="tab">Confirmación</button></div>
+      <div data-pvb="inv"><span class="kxm2" style="font-size:12.5px">${len.toLocaleString('es-MX')} de 2,000 caracteres</span><div class="pv">${esc(wa)}</div></div>
+      <div data-pvb="conf" hidden><span class="kxm2" style="font-size:12.5px">Itinerario con claves e información importante, como se copia para el correo de confirmación</span><div class="pv">${esc(cf || 'Sin confirmación disponible.')}</div></div></div></div>
     <div class="kxr"><button class="kxp1" id="e_pub" ${ch.length ? '' : 'disabled'}>Guardar</button><button class="kxp2" id="e_edit">Seguir editando</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
+  document.querySelectorAll('#kxl .kxt [data-pv]').forEach(b => b.onclick = () => { document.querySelectorAll('#kxl .kxt [data-pv]').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('#kxl [data-pvb]').forEach(z => z.hidden = z.dataset.pvb !== b.dataset.pv); });
   document.getElementById('e_edit').onclick = () => { ED.x = x; ED.y = y; edForm(x.n, x); };
   document.getElementById('e_pub').onclick = () => edPublicar(x, y, ch.length);
 }

@@ -191,14 +191,18 @@ function comparar(xl, tel, rep, kox, evForzado){
   /* invitados publicados que ya no vienen en el Excel */
   const enXl = new Set(xl.map(e => e.nk));
   T.filas.filter(x => (x.ev || []).includes(ev) && !enXl.has(N(x.n))).forEach(x => avisos.push(`${tcase(x.n)}: está publicado en este evento pero no aparece en el Excel. No se quitó.`));
+  catAll(T, R);
+  delete R.rep.totXls;
+  return {ev, tel: T, rep: R, cambios, avisos, nuevos, coms, n: xl.length};
+}
+
+function catAll(T, R){
   /* categoría de cada fila del Reporte (igual que al publicar desde soporte) */
   const fil = new Map(T.filas.map(x => [N(x.n), x]));
   R.rep.filas.forEach(z => { const r = fil.get(N(z.n)); delete z.cat; if(!r || /CANCEL/i.test(z.st || '')) return;
     const vue = [r.c1, r.ida, r.reg, r.c2].some(Boolean), cta = /por tu cuenta/i.test((r.notas || []).map(n => n.t).join(' '));
     z.cat = r.tipo === 'cuenta' ? 'cuenta' : r.tipo === 'local' ? 'local' : r.tipo === 'vuelo' ? 'vuelo' : r.tipo === 'terrestre' ? (cta ? 'cuenta' : 'terrestre') : r.loc ? 'local' : vue ? 'vuelo' : r.tc && !cta ? 'terrestre' : cta ? 'cuenta' : 'local'; });
-  delete R.rep.totXls;
-  return {ev, tel: T, rep: R, cambios, avisos, nuevos, coms, n: xl.length};
-}
+  delete R.rep.totXls; }
 
 /* ---------- cifrar y publicar ---------- */
 async function armar(d, T, R, pw){
@@ -295,5 +299,169 @@ async function publicar(){
     document.getElementById('kxrl').onclick = () => { try{ sessionStorage.setItem('kxl-ok', '1'); }catch(e){} location.reload(); };
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
 }
-root.KOXL = {abrir};
+
+/* ================= Editar invitado (manual) ================= */
+const AER = [['AEROMEXICO', 'Aeroméxico'], ['VOLARIS', 'Volaris'], ['VIVA AEROBUS', 'Viva Aerobus'], ['OTRA', 'Otra…']];
+const STS = () => { try{ /* global REP_ST */ return REP_ST.map(x => x[0]); }catch(e){ return ['PENDIENTE POR MANDAR LA INFORMACIÓN', 'PENDIENTE CONFIRMAR PARTICIPANTE O INVITADO', 'INDIVIDUAL EMITIDO OK', 'LOCAL CONFIRMADO', 'TERRESTRE CONFIRMADO', 'CANCELADO']; } };
+const TIPOS = [['vuelo', '✈️ Con vuelo'], ['terrestre', '🚐 Traslado terrestre'], ['local', '📍 Local (vive en la ciudad)'], ['cuenta', '🚗 Llega por su cuenta (con hospedaje)']];
+let ED = null;
+function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s = document.createElement('style'); s.id = 'kxe-css';
+  s.textContent = `#kxl .kx.wide{max-width:1040px}#kxl fieldset{border:1px solid #D9E3DC;border-radius:12px;padding:12px 14px 14px;margin:12px 0}#kxl legend{font-weight:700;color:#0F5A2E;padding:0 6px}
+#kxl label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#5C6B66;font-weight:600}#kxl label.f input,#kxl label.f select,#kxl label.f textarea{font:15px inherit;color:#16301F;padding:8px 10px;border:1.5px solid #D9E3DC;border-radius:9px;background:#fff;min-width:0}
+#kxl label.f textarea{min-height:64px;resize:vertical;font-family:inherit}#kxl label.f select{flex:none!important;height:40px!important;min-height:0!important;max-height:40px!important;padding:6px 10px!important;font-size:15px!important;appearance:auto}#kxl label.f input,#kxl label.f select{height:40px;line-height:normal;box-sizing:border-box;width:100%;margin:0}#kxl fieldset{min-width:0;overflow:hidden}#kxl .seg .tp{flex-wrap:wrap}#kxl .seg .tp label{display:flex;gap:5px;align-items:center;cursor:pointer}#kxl .g{display:grid;gap:10px}#kxl .g2{grid-template-columns:repeat(2,1fr)}#kxl .g3{grid-template-columns:repeat(3,1fr)}#kxl .g4{grid-template-columns:repeat(4,1fr)}
+#kxl .seg{border:1px solid #D9E3DC;border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:46px 1fr;gap:10px;background:#FBFDFC}
+#kxl .seg .num{font:700 20px inherit;color:#0F5A2E;text-align:center;padding-top:22px}#kxl .sgw{min-width:0}#kxl .seg .sg{display:grid;gap:8px;align-items:end}#kxl .sg1{grid-template-columns:140px minmax(0,1.4fr) repeat(4,minmax(0,1fr))}#kxl .sg2{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.8fr) 42px;margin-top:8px}
+#kxl .seg .tp{display:flex;gap:10px;align-items:center;font-size:14px;padding-bottom:8px}#kxl .seg .del{background:#E5484D;border:0;color:#fff;padding:0;width:42px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px}
+#kxl .chips{display:flex;gap:8px;flex-wrap:wrap}#kxl .chips label{border:1.5px solid #D9E3DC;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}#kxl .chips input{margin:0}
+#kxl .chips label:has(input:checked){border-color:#0F5A2E;background:#E8F2EB;font-weight:600}
+#kxl .hint{font-size:13px;color:#B7791F;font-weight:600;margin:4px 0 0}#kxl .pv{white-space:pre-wrap;background:#F4FAF6;border:1px solid #D9E3DC;border-radius:10px;padding:12px 14px;font-size:13.5px;max-height:420px;overflow:auto}
+#kxl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kxl .picker{max-height:340px;overflow:auto;border:1px solid #D9E3DC;border-radius:10px}#kxl .picker button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #EEF3F0;border-radius:0;background:#fff;color:#16301F;font-weight:500;text-align:left}
+#kxl .picker button:hover{background:#E8F2EB}#kxl .picker small{color:#5C6B66}
+@media(max-width:820px){#kxl .sg1,#kxl .sg2{grid-template-columns:1fr 1fr}#kxl .sg1 .tp{grid-column:1/-1}#kxl .g3,#kxl .g4{grid-template-columns:1fr 1fr}#kxl .two{grid-template-columns:1fr}#kxl .seg{grid-template-columns:1fr}#kxl .seg .num{padding:0;text-align:left}}`;
+  document.head.appendChild(s); }
+async function editar(nombre){
+  cssEd(); cerrar();
+  const m = document.createElement('div'); m.id = 'kxl'; m.innerHTML = `<div class="kx wide" role="dialog" aria-modal="true" aria-label="Editar invitado"><button class="kxx" type="button" aria-label="Cerrar">×</button>
+    <h3>Editar invitado</h3><p class="kxm2">Cambia sus datos, revisa la vista previa de su invitación y publica. Los cambios quedan al instante en la página, Claves y el Reporte.</p><div class="kxb"><p>Cargando…</p></div></div>`;
+  document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar;
+  try{ const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
+    const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
+    ED = {d, T, R, act: d.actualizado}; nombre ? edForm(nombre) : edPick(''); }
+  catch(err){ pinta(`<div class="kxe">${esc(err.message || String(err))}</div>`); }
+}
+function edPick(q){
+  const L = ED.T.filas.filter(x => !q || N(x.n).includes(N(q))).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  pinta(`<label class="f">Buscar invitado<input id="kxq" value="${esc(q)}" placeholder="Nombre o apellido" autocomplete="off"></label><div class="picker" style="margin-top:8px">${L.map(x => `<button type="button" data-n="${esc(x.n)}"><span>${esc(tcase(x.n))}</span><small>${esc((x.ev || []).map(k => EVN[k] || k).join(', '))} · ${esc(x.tipo || '')}</small></button>`).join('') || '<p style="padding:10px">Sin resultados</p>'}</div>`);
+  const i = document.getElementById('kxq'); i.focus(); i.setSelectionRange(q.length, q.length); i.oninput = () => edPick(i.value);
+  document.querySelectorAll('#kxl .picker [data-n]').forEach(b => b.onclick = () => edForm(b.dataset.n));
+}
+const vSplit = v => { const s = N(v); const a = AER.find(([k]) => k !== 'OTRA' && s.startsWith(k)); return a ? {a: a[0], n: s.slice(a[0].length).trim(), o: ''} : {a: s ? 'OTRA' : 'AEROMEXICO', n: (s.match(/(\d+)\s*$/) || [])[1] || '', o: s.replace(/\s*\d+\s*$/, '')}; };
+function segHTML(sg, i){
+  const v = vSplit(sg.v || ''), TR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return `<div class="seg" data-i="${i}"><div class="num">${i + 1}</div><div class="sgw">
+    <div class="sg sg1"><div class="tp"><label><input type="radio" name="tp${i}" value="ida" ${sg.dir !== 'reg' ? 'checked' : ''}> Ida</label><label><input type="radio" name="tp${i}" value="reg" ${sg.dir === 'reg' ? 'checked' : ''}> Regreso</label></div>
+    <label class="f">Fecha<input type="date" data-k="f" value="${esc(sg.f || '')}" min="2027-01-01" max="2027-12-31"></label>
+    <label class="f">Sale (0–24 h)<input data-k="s" value="${esc(sg.s || '')}" placeholder="07:35" inputmode="numeric" maxlength="5"></label>
+    <label class="f">Origen<input data-k="o" value="${esc(sg.o || '')}" placeholder="GDL" maxlength="3" style="text-transform:uppercase"></label>
+    <label class="f">Llega<input data-k="l" value="${esc(sg.l || '')}" placeholder="09:10" inputmode="numeric" maxlength="5"></label>
+    <label class="f">Destino<input data-k="d" value="${esc(sg.d || '')}" placeholder="MEX" maxlength="3" style="text-transform:uppercase"></label></div>
+    <div class="sg sg2"><label class="f">Aerolínea<select data-k="a">${AER.map(([k, t]) => `<option value="${k}" ${v.a === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="f" data-otra style="${v.a === 'OTRA' ? '' : 'visibility:hidden'}">Nombre de la aerolínea<input data-k="ao" value="${esc(v.o)}" placeholder="Ej. UNITED"></label>
+    <label class="f">Vuelo<input data-k="n" value="${esc(v.n)}" placeholder="207" inputmode="numeric"></label>
+    <button type="button" class="del" title="Quitar segmento" aria-label="Quitar segmento">${TR}</button></div></div></div>`;
+}
+function edForm(nombre, keep){
+  const x = keep || JSON.parse(JSON.stringify(ED.T.filas.find(r => r.n === nombre))), y = ED.R.rep.filas.find(r => N(r.n) === N(x.n)) || {};
+  if(!keep){ ED.orig = JSON.parse(JSON.stringify(x)); ED.origR = JSON.parse(JSON.stringify(y)); ED.x = x; ED.y = JSON.parse(JSON.stringify(y)); }
+  const segs = [['c1', 'ida'], ['ida', 'ida'], ['reg', 'reg'], ['c2', 'reg']].filter(([k]) => x[k]).map(([k, dir]) => Object.assign({dir}, x[k]));
+  const ev = (x.ev || [])[0], E = (kox()[ev] || {}), notas = (x.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('\n\n');
+  const hsA = amt(x.hs), hsE = x.hsPag ? 'pag' : x.hsOk ? 'ok' : 'opc', Y = ED.y;
+  pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span></div>
+  <div class="g g2"><label class="f">Estatus<select id="e_st">${STS().map(t => `<option ${N(t) === N(x.st) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+  <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">¿Cómo llega?</div><div class="chips" id="e_tipo">${TIPOS.map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${(x.tipo || 'vuelo') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div>
+  <fieldset data-show="vuelo"><legend>Segmentos de vuelo</legend>
+    <div class="g g3"><label class="f">PNR (clave de reserva)<input id="e_cl" value="${esc(x.cl || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (llegada)<input id="e_ci" value="${esc(x.ci || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (regreso)<input id="e_cr" value="${esc(x.cr || '')}" style="text-transform:uppercase"></label></div>
+    <p class="hint">El formato de la hora es de 0 a 24 h (ej. 07:35, 18:47). Máximo 2 segmentos de ida y 2 de regreso.</p>
+    <div id="e_segs">${segs.map(segHTML).join('')}</div>
+    <div class="kxr" style="justify-content:flex-end;margin-top:4px"><button type="button" class="kxp2" id="e_add">＋ Agregar segmento</button></div>
+    <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">IVA<input id="e_iva" value="${Y.iva || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total || ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
+    <div class="g g2" style="margin-top:10px"><div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Equipaje documentado</div><div class="chips">${[['', 'Preguntar al invitado'], ['si', 'Sí, una maleta 25 kg'], ['no', 'No requiere']].map(([k, t]) => `<label><input type="radio" name="eq" value="${k}" ${(x.eq || '') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div>
+    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Pernocta por ruta (MetLife cubre hospedaje y traslados)</div><div class="chips"><label><input type="checkbox" id="e_pern" ${x.pr || x.pr2 ? 'checked' : ''}>Aplica según las fechas de sus vuelos</label></div>
+      <label class="f" style="margin-top:6px">Hotel de la noche extra al regreso (si es otro)<input id="e_ext" value="${esc(x.ext || '')}" placeholder="Hotel NH Terminal 2 (Aeropuerto CDMX)"></label></div></div>
+  </fieldset>
+  <fieldset data-show="terrestre"><legend>Traslado terrestre</legend><div class="g g2"><label class="f">Ciudad de origen<input id="e_cd" value="${esc(x.cd || '')}" placeholder="Ej. Metepec"></label><div class="kxm2" style="align-self:end">Si se deja vacía, la invitación le pide confirmar su ciudad de origen.</div></div></fieldset>
+  <fieldset data-show="local cuenta"><legend>Estacionamiento</legend><div class="chips"><label><input type="radio" name="est" value="1" ${x.est ? 'checked' : ''}>Incluido</label><label><input type="radio" name="est" value="0" ${x.est ? '' : 'checked'}>No aplica</label></div></fieldset>
+  <fieldset data-show="vuelo terrestre cuenta"><legend>Hospedaje</legend><div class="g g3">
+    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Habitación</div><div class="chips"><label><input type="radio" name="hab" value="compartida" ${x.hab !== 'nocomp' ? 'checked' : ''}>Compartida</label><label><input type="radio" name="hab" value="nocomp" ${x.hab === 'nocomp' ? 'checked' : ''}>Prefiere no compartir</label></div></div>
+    <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${hsA || ''}" inputmode="decimal" placeholder="Ej. 6396.80"></label>
+    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Sencilla</div><div class="chips">${[['opc', 'Opcional'], ['ok', 'Confirmada (pago pendiente)'], ['pag', 'Pagada']].map(([k, t]) => `<label><input type="radio" name="hse" value="${k}" ${hsE === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div></fieldset>
+  <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs" placeholder="Ej. Las noches fuera de las fechas del evento corren por su cuenta.">${esc(notas)}</textarea></label>
+    <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
+  <div id="e_err"></div>
+  <div class="kxr"><button type="button" class="kxp1" id="e_prev">Vista previa</button><button type="button" class="kxp2" id="e_back">Elegir otro invitado</button></div>`);
+  const $ = id => document.getElementById(id), box = $('e_segs');
+  const showT = () => { const t = (document.querySelector('#kxl [name=tipo]:checked') || {}).value; document.querySelectorAll('#kxl fieldset[data-show]').forEach(f => f.style.display = f.dataset.show.split(' ').includes(t) ? '' : 'none'); };
+  document.querySelectorAll('#kxl [name=tipo]').forEach(r => r.onchange = showT); showT();
+  const tot = () => { $('e_tot').value = (num($('e_tar').value) + num($('e_iva').value) + num($('e_otr').value)).toFixed(2); }; ['e_tar', 'e_iva', 'e_otr'].forEach(k => $(k).oninput = tot);
+  const wire = () => box.querySelectorAll('.seg').forEach((sg, i) => { sg.querySelector('.num').textContent = i + 1; sg.querySelector('.del').onclick = () => { sg.remove(); wire(); };
+    sg.querySelector('[data-k=a]').onchange = e => sg.querySelector('[data-otra]').style.visibility = e.target.value === 'OTRA' ? 'visible' : 'hidden';
+    sg.querySelectorAll('[data-k=s],[data-k=l]').forEach(t => t.onblur = () => { const k = t.value.replace(/\D/g, ''); if(k.length >= 3){ const h = k.slice(0, k.length - 2), mm = k.slice(-2); t.value = p2(+h) + ':' + mm; } }); });
+  wire();
+  $('e_add').onclick = () => { const n = box.querySelectorAll('.seg').length; const prev = box.querySelectorAll('.seg')[n - 1]; box.insertAdjacentHTML('beforeend', segHTML({dir: n >= 1 ? 'reg' : 'ida', f: '', o: prev ? prev.querySelector('[data-k=d]').value : '', d: prev ? prev.querySelector('[data-k=o]').value : ''}, n)); wire(); };
+  $('e_back').onclick = () => edPick('');
+  $('e_prev').onclick = () => { try{ const nx = edLeer(); edPreview(nx); }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
+}
+function edLeer(){
+  const x = JSON.parse(JSON.stringify(ED.x)), y = JSON.parse(JSON.stringify(ED.y)), $ = id => document.getElementById(id), q = s => document.querySelector('#kxl ' + s);
+  const ev = (x.ev || [])[0], E = kox()[ev] || {};
+  x.st = $('e_st').value; const tipo = (q('[name=tipo]:checked') || {}).value || 'vuelo';
+  x.tipo = tipo; if(tipo === 'local'){ x.loc = 1; delete x.vu; delete x.pe; } else { delete x.loc; if(tipo === 'vuelo'){ x.vu = 1; x.pe = 1; } }
+  if(tipo === 'vuelo'){
+    const segs = [...document.querySelectorAll('#kxl .seg')].map((sg, i) => { const g = k => (sg.querySelector(`[data-k=${k}]`) || {}).value || '';
+      const dir = (sg.querySelector(`[name=tp${sg.dataset.i}]:checked`) || {}).value || 'ida', a = g('a'), aer = a === 'OTRA' ? N(g('ao')) : a;
+      const sgm = {dir, f: g('f'), s: hora(g('s')), l: hora(g('l')), o: N(g('o')), d: N(g('d')), v: (aer + ' ' + g('n').replace(/\D/g, '')).trim()};
+      const falta = ['f', 's', 'l', 'o', 'd'].filter(k => !sgm[k]); if(falta.length || !g('n')) throw new Error(`Segmento ${i + 1}: completa fecha, horas, origen, destino y número de vuelo.`);
+      if(!/^[A-Z]{3}$/.test(sgm.o) || !/^[A-Z]{3}$/.test(sgm.d)) throw new Error(`Segmento ${i + 1}: origen y destino van con el código de 3 letras del aeropuerto (ej. GDL, MEX).`);
+      return sgm; });
+    const ord = L => L.sort((a, b) => (a.f + a.s).localeCompare(b.f + b.s)), I = ord(segs.filter(s => s.dir === 'ida')), Rg = ord(segs.filter(s => s.dir === 'reg'));
+    if(I.length > 2 || Rg.length > 2) throw new Error('Máximo 2 segmentos de ida y 2 de regreso.');
+    const L = s => s ? {v: s.v, f: s.f, o: s.o, d: s.d, s: s.s, l: s.l} : null;
+    x.c1 = I.length === 2 ? L(I[0]) : null; x.ida = L(I[I.length - 1]); x.reg = L(Rg[0]); x.c2 = Rg.length === 2 ? L(Rg[1]) : null;
+    x.cl = N($('e_cl').value); x.ci = N($('e_ci').value); x.cr = N($('e_cr').value);
+    y.tarifa = num($('e_tar').value); y.iva = num($('e_iva').value); y.otros = num($('e_otr').value); y.total = Math.round((y.tarifa + y.iva + y.otros) * 100) / 100;
+    const eq = (q('[name=eq]:checked') || {}).value || ''; if(eq) x.eq = eq; else delete x.eq;
+    const A = x.ida || x.c1, B = x.reg || x.c2, pv = $('e_pern').checked, ext = $('e_ext').value.trim();
+    if(pv && A && A.f < E.ini) x.pr = A.f; else delete x.pr; if(pv && B && B.f > E.fin) x.pr2 = B.f; else delete x.pr2;
+    if(pv && x.pr2 && ext) x.ext = ext; else delete x.ext; if(pv) x.pern = x.pern || 'APLICA'; else delete x.pern;
+  } else { ['c1', 'ida', 'reg', 'c2'].forEach(k => x[k] = null); }
+  if(tipo === 'terrestre'){ const cd = $('e_cd').value.trim(); if(cd) x.cd = cd; else delete x.cd; }
+  if(tipo === 'local' || tipo === 'cuenta') x.est = (q('[name=est]:checked') || {}).value === '1' ? 1 : 0;
+  if(tipo !== 'local'){ x.hab = (q('[name=hab]:checked') || {}).value || 'compartida'; const a = num($('e_hs').value), se = (q('[name=hse]:checked') || {}).value;
+    if(a){ x.hs = 'COSTO POR HABITACION SENCILLA ' + mx(a) + (se === 'ok' ? ' - SI LA PAGARA' : se === 'pag' ? ' - PAGADA' : ''); if(se !== 'opc') x.hsOk = 1; else delete x.hsOk; if(se === 'pag') x.hsPag = 1; else delete x.hsPag; }
+    else { delete x.hs; delete x.hsOk; delete x.hsPag; } }
+  const obs = $('e_obs').value.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+  x.notas = (x.notas || []).filter(n => n.k !== 'ko').concat(obs.map(t => ({k: 'ko', t})));
+  x.com = $('e_com').value.trim();
+  y.st = x.st; y.tipo = x.tipo;
+  return {x, y};
+}
+function edCambios(a, b, ya, yb){
+  const ch = [], F = {st: 'Estatus', tipo: 'Cómo llega', cl: 'PNR', ci: 'Clave de aerolínea (llegada)', cr: 'Clave de aerolínea (regreso)', cd: 'Ciudad de origen', hab: 'Habitación', eq: 'Equipaje documentado', est: 'Estacionamiento', ext: 'Hotel de la noche extra', com: 'Comentario interno'};
+  for(const k of ['c1', 'ida', 'reg', 'c2']) if(!legEq(a[k], b[k])) ch.push(`${LEGN[k]}: ${legTxt(a[k])} → ${legTxt(b[k])}`);
+  for(const [k, t] of Object.entries(F)) if(String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k])) ch.push(`${t}: ${a[k] === '' || a[k] == null ? '—' : a[k]} → ${b[k] === '' || b[k] == null ? '—' : b[k]}`);
+  if((a.pr || '') !== (b.pr || '') || (a.pr2 || '') !== (b.pr2 || '')) ch.push(`Pernocta por ruta: ${b.pr || b.pr2 ? [b.pr && 'llega ' + fcorta(b.pr), b.pr2 && 'regresa ' + fcorta(b.pr2)].filter(Boolean).join(' · ') : 'no aplica'}`);
+  if(String(a.hs || '') !== String(b.hs || '') || !!a.hsOk !== !!b.hsOk || !!a.hsPag !== !!b.hsPag) ch.push(`Habitación sencilla: ${b.hs ? mx(amt(b.hs)) + ' por noche · ' + (b.hsPag ? 'pagada' : b.hsOk ? 'confirmada, pago pendiente' : 'opcional') : 'sin costo'}`);
+  const na = (a.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('|'), nb = (b.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('|'); if(na !== nb) ch.push('Observación para el invitado actualizada');
+  for(const [k, t] of [['tarifa', 'Tarifa'], ['iva', 'IVA'], ['otros', 'Otros imp. + TUA'], ['total', 'Total']]) if(Math.abs((+ya[k] || 0) - (+yb[k] || 0)) > 0.005) ch.push(`${t}: ${mx(ya[k])} → ${mx(yb[k])}`);
+  return ch;
+}
+function edPreview({x, y}){
+  const ch = edCambios(ED.orig, x, ED.origR, y);
+  let wa = ''; try{ wa = root.KO.waSeg(x); }catch(e){ wa = '(No se pudo generar la vista previa: ' + e.message + ')'; }
+  const len = wa.length + (wa.match(/\n/g) || []).length;
+  pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${ch.length} cambio${ch.length === 1 ? '' : 's'}</span></div>
+    <div class="two"><div><b>Cambios</b>${ch.length ? `<ul>${ch.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<div class="kxo">No hay cambios.</div>'}</div>
+    <div><b>Así queda su invitación por WhatsApp</b> <span class="kxm2" style="font-size:12.5px">(${len.toLocaleString('es-MX')} de 2,000 caracteres)</span><div class="pv">${esc(wa)}</div></div></div>
+    <div class="kxr"><input type="password" id="kxp" placeholder="Contraseña de Staff" autocomplete="current-password" aria-label="Contraseña de Staff para publicar"><button class="kxp1" id="e_pub" ${ch.length ? '' : 'disabled'}>Publicar</button><button class="kxp2" id="e_edit">Seguir editando</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
+  document.getElementById('e_edit').onclick = () => { ED.x = x; ED.y = y; edForm(x.n, x); };
+  document.getElementById('e_pub').onclick = () => edPublicar(x, y, ch.length);
+}
+async function edPublicar(x, y, n){
+  const pw = (document.getElementById('kxp').value || '').trim().toLowerCase(), m = document.getElementById('kxm'), b = document.getElementById('e_pub');
+  if(!pw){ m.textContent = 'Escribe tu contraseña de Staff para publicar.'; return; }
+  b.disabled = true; m.textContent = 'Cifrando y publicando…';
+  try{
+    const d = await datosFrescos(); if(d.actualizado !== ED.act) throw new Error('Los datos se actualizaron mientras editabas. Cierra y vuelve a abrir el invitado.');
+    let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Contraseña incorrecta.'); }
+    const i = T.filas.findIndex(r => r.n === x.n); if(i < 0) throw new Error('No encontré al invitado.'); T.filas[i] = x;
+    const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)); if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
+    catAll(T, R);
+    const out = await armar(d, T, R, pw); out.via = 'staff-manual';
+    const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify(out)});
+    const j2 = await rq.json().catch(() => ({})); if(!rq.ok || !j2.ok) throw new Error(j2.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
+    pinta(`<div class="kxo"><b>Publicado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
+    document.getElementById('kxrl').onclick = () => location.reload();
+  }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
+}
+root.KOXL = {abrir, editar};
 })(typeof window !== 'undefined' ? window : globalThis);

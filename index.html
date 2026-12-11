@@ -657,7 +657,7 @@ button.ptile{font:inherit;cursor:pointer;width:100%;transition:transform .08s,bo
 .ktable tr[hidden],.rtab tr[hidden]{display:none!important}
 .zprog{display:block;width:100%;max-width:360px;height:10px;margin-top:6px;accent-color:var(--green-dark)}
 .zipbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px}.zipbar button{font:700 13px var(--body);padding:8px 12px;border-radius:8px;border:1.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer}.zipbar button+button{background:#fff;color:var(--green)}.zipbar button:disabled{opacity:.55;cursor:wait}#zipmsg{font-size:12.5px;color:var(--muted)}
-.kn .ned{all:unset;cursor:pointer;font-weight:inherit;color:inherit;border-bottom:1px dashed transparent}.kn .ned:hover,.kn .ned:focus-visible{color:var(--green);border-bottom-color:var(--green)}.kn .ned:after{content:' ✏️';font-size:11px;opacity:0;transition:opacity .15s}.kn .ned:hover:after{opacity:.8}
+.kn .ned{all:unset;cursor:pointer;font-weight:inherit;color:inherit}.kn .ned:after{content:' ✏️';font-size:11px;opacity:.55}.kn .ned:hover:after,.kn .ned:focus-visible:after{opacity:1}
 .kxlbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 2px}.kxlbar button{font:600 14px var(--body);padding:9px 14px;border-radius:10px;border:1.5px solid var(--green);background:var(--green);color:#fff;cursor:pointer}.kxlbar .kxe2{background:#fff;color:var(--green)}.kxlbar span{font-size:13px;color:var(--mut,#5C6B66)}
 .clafase{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}.clafase button{flex:1 1 200px;text-align:left;font:600 13px var(--body);padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink,#16301F);cursor:pointer;display:flex;align-items:center;gap:8px}.clafase button b{font-size:18px;font-weight:800;margin-left:auto}.clafase button small{display:block;font-weight:500;font-size:11.5px;opacity:.75}.clafase button.on[data-fase=pen]{background:#FFF7E6;border-color:#D79A1E;color:#6B4A00}.clafase button.on[data-fase=ok]{background:#EAF4EC;border-color:var(--green);color:var(--green)}.clafase button.on[data-fase=all]{background:var(--green);border-color:var(--green);color:#fff}
 .rolbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.rolbar button{font:600 12px var(--body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink,#16301F);cursor:pointer}.rolbar button b{font-weight:800;margin-left:2px}.rolbar button.st{border-color:#9DB8DA;color:#1E5BA8}.rolbar button.on{background:var(--green);border-color:var(--green);color:#fff}.rolbar button.st.on{background:#1E5BA8;border-color:#1E5BA8;color:#fff}
@@ -3788,7 +3788,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 722;
+const APP_V = 723;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

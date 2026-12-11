@@ -85,7 +85,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.nav .btn{padding:9px 14px;font-size:15px}}
 
 .sv h2,#eventos h2{font-size:24px;margin-bottom:14px}
-.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sg.f4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .s{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
 .s svg{width:26px;height:26px;color:var(--green)}.s h4{font:700 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}.s p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
 @media(max-width:900px){.sg{grid-template-columns:1fr}}@media(max-width:540px){.sg{grid-template-columns:1fr}}
@@ -98,6 +98,7 @@ header{border-bottom:0}
 #eventos{padding-top:34px;padding-bottom:10px}
 .sg.line{gap:0;background:#fff;border:1px solid var(--line);border-radius:14px}.sg.line .s{border:0;border-radius:0;border-left:1px solid var(--line)}.sg.line .s:first-child{border-left:0}
 @media(max-width:900px){.sg.line .s{border-left:0;border-top:1px solid var(--line)}.sg.line .s:first-child{border-top:0}}@media(max-width:540px){.sg.line .s:nth-child(2){border-top:1px solid var(--line)}}
+@media(max-width:1000px){.sg.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.sg.line.f4 .s{border-top:0;border-left:1px solid var(--line)}.sg.line.f4 .s:nth-child(odd){border-left:0}.sg.line.f4 .s:nth-child(n+3){border-top:1px solid var(--line)}}@media(max-width:600px){.sg.f4{grid-template-columns:1fr}.sg.line.f4 .s{border-left:0!important;border-top:1px solid var(--line)}.sg.line.f4 .s:first-child{border-top:0}}
 
 /* compacto */
 .heroB{padding-top:30px!important;padding-bottom:30px!important}.heroB h1{font-size:clamp(30px,3.6vw,42px)!important;margin:0 0 8px!important}.heroB .lead{font-size:17px!important;max-width:70ch}
@@ -194,9 +195,8 @@ footer{font-size:13.5px}
 </div></header>
 
 <main>
-<div class="band"><div class="wrap heroB"><h1>Gestión de eventos</h1><p class="lead">Coordinamos vuelos, hospedaje y traslados de cada invitado, con seguimiento en tiempo real.</p></div></div>
-<section id="eventos"><div class="wrap"><div class="sh"><h2>Eventos</h2><span>Eventos activos</span></div><div id="evs"></div></div></section>
-<section class="sv"><div class="wrap"><div class="sh"><h2>Servicios</h2><span>Lo que cubrimos en cada evento</span></div><div class="sg line"><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><div><h4>Itinerario personalizado</h4><p>Cada invitado consulta sus vuelos, traslados, hospedaje y agenda con su nombre, desde cualquier dispositivo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h4>Comunicación y seguimiento</h4><p>Invitaciones y confirmaciones claras, con llegadas, salidas y hospedaje actualizados al momento.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10M9 21V4M15 21v-7M21 21V8"/></svg><div><h4>Reporte ejecutivo</h4><p>Indicadores y estatus, presupuesto del evento, con acceso exclusivo para el cliente.</p></div></div></div></div></section>
+<div class="band"><div class="wrap heroB"><h1>Gestión de eventos</h1><p class="lead">Plataforma para planear y dar seguimiento a eventos corporativos: invitados, vuelos, hospedaje y traslados en un solo lugar.</p></div></div>
+<section class="sv"><div class="wrap"><div class="sh"><h2>Funciones</h2><span>Todo el evento en un solo lugar</span></div><div class="sg line f4"><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><div><h4>Gestión de eventos</h4><p>Alta de eventos y grupos con sedes, fechas y hospedaje. Invitados cargados desde Excel con un formato estándar.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><div><h4>Telemarketing</h4><p>Estatus de cada invitado, del primer contacto a la confirmación, con datos de traslado y comentarios.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><div><h4>Itinerarios</h4><p>Vuelos, traslados y hospedaje por invitado, listos para enviarse por correo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10M9 21V4M15 21v-7M21 21V8"/></svg><div><h4>Reporte ejecutivo</h4><p>Indicadores, estatus y presupuesto del evento, con acceso exclusivo para el cliente.</p></div></div></div></div></section>
 </main>
 
 <dialog id="acc" aria-labelledby="acc_t">
@@ -250,7 +250,7 @@ const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0'
 const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' ? 'prep' : 'act';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* Eventos públicos: los fijos en curso + los que el Staff va capturando (resumen público de eventos.php) */
-const pintaPub = (X = []) => { const L = EVENTOS.filter(e => est(e) === 'act').map(e => ({...e, extra: []})), hoy = HOY, PC = 'Fechas y sede por confirmar';
+const pintaPub = (X = []) => { if(!document.getElementById('evs')) return; const L = EVENTOS.filter(e => est(e) === 'act').map(e => ({...e, extra: []})), hoy = HOY, PC = 'Fechas y sede por confirmar';
   /* eventos en preparación (fijos + capturados por Staff): se muestran aunque aún no estén listos */
   const P = EVENTOS.filter(e => est(e) === 'prep').map(e => { const x = X.find(y => y.slug === e.slug) || {}; return {...e, ...x, grupo: e.grupo, padre: x.padre || e.padre, sedes: (x.sedes && x.sedes.length) ? x.sedes : []}; });
   X.filter(x => x.slug && !EVENTOS.some(e => e.slug === x.slug)).forEach(x => P.push({...x, sedes: x.sedes || []}));
@@ -261,7 +261,7 @@ const pintaPub = (X = []) => { const L = EVENTOS.filter(e => est(e) === 'act').m
   <h3>${esc(e.n)} <span class="tag${e.prox ? ' gris' : ''}">${e.prox ? 'Próximamente' : 'Activo'}</span></h3>
   <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}${e.extra.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)} <span class="tag gris sm">Próximamente</span></li>`).join('')}</ul></div></article>`).join(''); };
 pintaPub();
-fetch('/eventos.php', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if(j && j.eventos) pintaPub(j.eventos); }).catch(() => {});
+if(document.getElementById('evs')) fetch('/eventos.php', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if(j && j.eventos) pintaPub(j.eventos); }).catch(() => {});
 const dlg = document.getElementById('acc'), $ = id => document.getElementById(id);
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 let PW = '';

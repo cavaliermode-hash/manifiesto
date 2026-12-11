@@ -74,7 +74,7 @@ body.enpanel>header,body.enpanel>main,body.enpanel>footer{display:none}
 .c-s{display:flex;flex-direction:column;font-size:14px;color:var(--muted);line-height:1.4}.c-s strong{color:var(--ink);font-weight:600;margin-right:4px}
 .c-a{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.c-a em{font-style:normal;font-size:13.5px;color:var(--muted);text-align:right}
 .ra{text-align:right}.c-e .tag{white-space:nowrap;margin:0}.btn.sm{padding:7px 13px;font-size:14px}
-.tr.prep{background:#FBFCFB}.tr.prep .c-n b{color:#4A5E52}
+.tr.prep,.tr.pas{background:#FBFCFB}.tr.prep .c-n b,.tr.pas .c-n b{color:#4A5E52}.tr.pas .c-s{opacity:.85}
 .vacio{text-align:center;margin-top:14px}
 @media(max-width:980px){.tr{grid-template-columns:1fr auto}.tr.th{display:none}.c-s{grid-column:1/-1;order:3}.c-a{grid-column:1/-1;order:4;justify-content:flex-start}.c-a em{text-align:left}}
 .tag.gris{background:#EEF2EF;color:var(--muted)}.btn.off{border-color:#C9D5CD;color:#8A9A90;background:#F3F6F4;cursor:not-allowed}.btn.off:hover{background:#F3F6F4;color:#8A9A90;border-color:#C9D5CD}
@@ -153,7 +153,7 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
       <div class="tr th" role="row"><span role="columnheader">Evento</span><span role="columnheader">Sedes y fechas</span><span role="columnheader">Estatus</span><span role="columnheader" class="ra">Acciones</span></div>
       <div id="p_rows"></div>
     </div>
-    <p class="sub vacio" id="p_vac" hidden>No hay eventos con ese filtro.</p>
+    <p class="sub vacio" id="p_vac" hidden>No hay eventos en esta sección.</p>
   </main>
 </div>
 
@@ -161,13 +161,18 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
 /* Eventos de la plataforma: para agregar uno nuevo, agrega su bloque aquí (dirección de invitados, reporte, Staff y Telemarketing). */
 const EVENTOS = [
   {n: 'Kick Off 2027', activo: true, sedes: [['Promotores', '18 y 19 de enero · Hyatt Regency, Ciudad de México'], ['Agentes', '20 y 21 de enero · Barceló Santa Fe, Ciudad de México']],
-   inv: '/KickOff2027', rep: '/KickOff2027reporte', staff: '/staff', tlmk: '/telemarketing',
+   fin: '2027-01-21', inv: '/KickOff2027', rep: '/KickOff2027reporte', staff: '/staff', tlmk: '/telemarketing',
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' /* huella de la contraseña de Staff del evento (no la contraseña) */},
   {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
+   h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'},
+  {n: 'ConoceMet', fin: '2026-12-03', sedes: [['Sede', '3 de diciembre de 2026 · Torre Manacar, Ciudad de México']], staff: 'https://www.manifiestodevuelos.net/staff',
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
 ];
+/* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
+const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
+const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' ? 'prep' : 'act';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-document.getElementById('evs').innerHTML = EVENTOS.filter(e => e.estado !== 'prep').map(e => `<article class="ev"><div>
+document.getElementById('evs').innerHTML = EVENTOS.filter(e => est(e) === 'act').map(e => `<article class="ev"><div>
   <h3>${esc(e.n)}${e.activo ? ' <span class="tag">Activo</span>' : ''}</h3>
   <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul></div>
   <div class="acts"><a class="btn p" href="${e.inv}">Itinerarios de invitados</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`).join('');
@@ -175,21 +180,23 @@ const dlg = document.getElementById('acc'), $ = id => document.getElementById(id
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 let PW = '';
 let FIL = 'todos', LST = [];
-const fila = e => { const prep = e.estado === 'prep';
-  return `<div class="tr${prep ? ' prep' : ''}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ')).toLowerCase())}">
+const ESTT = {act: 'En curso', prep: 'En preparación', pas: 'Pasado'};
+const fila = e => { const t = est(e);
+  return `<div class="tr ${t}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ')).toLowerCase())}">
     <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
     <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
-    <span class="c-e" role="cell"><span class="tag${prep ? ' gris' : ''}">${prep ? 'En preparación' : 'En curso'}</span></span>
-    <span class="c-a" role="cell">${prep ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
+    <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
+    <span class="c-a" role="cell">${t === 'prep' ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
+      : t === 'pas' ? (e.staff ? `<a class="btn sm" href="${e.staff}${/^https?:/.test(e.staff) ? '' : '?tm=1'}"${/^https?:/.test(e.staff) ? ' target="_blank" rel="noopener"' : ' data-st'}>Consultar</a>` : '<em>Archivado</em>')
       : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a>`}</span></div>`; };
-const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase();
-  const L = LST.filter(e => (FIL === 'todos' || (FIL === 'prep') === (e.estado === 'prep'))).sort((a, b) => (a.estado === 'prep') - (b.estado === 'prep'));
+const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
+  const L = LST.filter(e => FIL === 'todos' ? est(e) !== 'pas' : est(e) === FIL).sort((a, b) => ord[est(a)] - ord[est(b)] || (FIL === 'pas' ? (b.fin || '').localeCompare(a.fin || '') : 0));
   $('p_rows').innerHTML = L.map(fila).join('');
   let n = 0; $('p_rows').querySelectorAll('.tr').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if(ok) n++; });
   $('p_vac').hidden = n > 0;
   $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} }); };
-const panel = L => { LST = L; const A = L.filter(e => e.estado !== 'prep').length, P = L.length - A;
-  $('pres').innerHTML = [['todos', 'Todos', L.length], ['act', 'En curso', A], ['prep', 'En preparación', P]].map(([k, t, c]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${c}</b>${t}</button>`).join('');
+const panel = L => { LST = L; const c = k => L.filter(e => est(e) === k).length;
+  $('pres').innerHTML = [['todos', 'Todos', c('act') + c('prep')], ['act', 'En curso', c('act')], ['prep', 'En preparación', c('prep')], ['pas', 'Pasados', c('pas')]].map(([k, t, n]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${n}</b>${t}</button>`).join('');
   $('pres').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; $('pres').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); pintar(); });
   $('pq').oninput = pintar; pintar();
   document.body.classList.add('enpanel'); $('panel').hidden = false; scrollTo(0, 0); };

@@ -1440,6 +1440,8 @@ h2,.cday{font-weight:600!important}
 const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
 const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK;
 const REPORTE = /\/([a-z0-9]+)?reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
+/* .com: Staff y Telemarketing ya no se abren escribiendo la dirección; solo desde el botón Telemarketing del Panel de eventos (Entrar como Staff) */
+if(STAFF && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](tm|app)=1/.test(location.search)) location.replace('/#staff');
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true; }
@@ -3790,7 +3792,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 729;
+const APP_V = 730;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

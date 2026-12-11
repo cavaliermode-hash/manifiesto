@@ -123,6 +123,22 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
 .ev{grid-template-columns:1fr!important}
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:600 14px var(--body);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:50}#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Escala tipográfica: misma familia en todo el sitio, tamaños que se ajustan entre celular y computadora */
+body{font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.brand b{font-size:clamp(20px,2.2vw,24px)!important;letter-spacing:.08em}
+.btn{font-size:15px;letter-spacing:.01em}
+.heroB h1{font-size:clamp(32px,4.4vw,48px)!important;line-height:1.05!important;letter-spacing:.015em}
+.heroB .lead{font-size:clamp(15.5px,1.5vw,18px)!important;line-height:1.5}
+.sh h2{font-size:clamp(20px,2vw,24px)!important;letter-spacing:.04em}.sh span{font-size:14px}
+.ev h3{font-size:clamp(22px,2.3vw,27px)!important;letter-spacing:.03em}.ev ul{font-size:clamp(14.5px,1.3vw,15.5px)!important;line-height:1.6}
+.s h4{font-size:clamp(16.5px,1.5vw,18px)!important;letter-spacing:.035em}.s p{font-size:clamp(14px,1.2vw,15px)!important;line-height:1.55}
+footer{font-size:13.5px}
+.ptit{font-size:clamp(30px,3.6vw,40px)!important}.pm .sub{font-size:15px}
+.pres button{font-size:13.5px}.pres button b{font-size:17px}
+.tr.th{font-size:11.5px}.c-n b{font-size:clamp(17px,1.6vw,19px)}.c-s{font-size:14px}.c-a em{font-size:13.5px}.btn.sm{font-size:13.5px}
+#acc h2{font-size:21px!important}
+@media(max-width:600px){body{font-size:15.5px}.btn{font-size:14.5px}.ev{padding:14px 16px!important}.c-n b{font-size:18px}}
 </style>
 </head>
 <body>

@@ -366,7 +366,7 @@ const CFG = (() => {
       ${filas('age', '.9fr .6fr 2fr 1.4fr', (x, i) => `${inp(`age.${i}.f`, x.f, '', 'date')}${inp(`age.${i}.h`, x.h, '09:00', 'time')}${inp(`age.${i}.a`, x.a, 'Actividad')}${inp(`age.${i}.l`, x.l, 'Lugar o salón')}`)}
       <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
     else if(TAB === 'inv'){ const n = D.inv.filter(x => x.n).length;
-      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Sube el Excel de invitados, captúralos uno por uno o pega la lista de nombres. En <b>Detalle</b> están los datos de telemarketing y la agenda de cada invitado.</p>
+      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Sube el Excel de invitados o captúralos uno por uno. En <b>Detalle</b> están los datos de telemarketing y la agenda de cada invitado.</p>
       <div class="xlbar"><label class="btn p sm" for="cfg_xl">⬆ Subir Excel de invitados</label><input type="file" id="cfg_xl" accept=".xlsx" hidden><a class="btn sm" href="/plantilla_invitados.xlsx" download>Descargar formato de Excel</a><small>Columnas: nombre, apellidos, fecha de nacimiento, correo, celular, medio de contacto, servicio, perfil, promotoría, zona, tipo de traslado, estacionamiento y comentarios.</small></div>
       <div id="cfg_xp"></div>
       <div class="rws">${D.inv.map((x, i) => { const nd = (x.ag ? 1 : 0) + (x.com ? 1 : 0) + (x.st && x.st !== 'Por mandar info' ? 1 : 0), op = OPEN.has(i);
@@ -380,9 +380,7 @@ const CFG = (() => {
               <label class="w2">Comentarios${inp(`inv.${i}.com`, x.com, 'Comentarios del telemarketing')}</label></div>
             <div class="fg" style="margin-top:10px"><label class="w2">Agenda y actividades de este invitado<textarea data-p="inv.${i}.ag" rows="3" placeholder="Ej. 10 feb 19:00 Cena de bienvenida · 11 feb 09:00 Sesión general (solo directores)">${esc(x.ag || '')}</textarea></label></div></div>` : ''}</div>`; }).join('')}</div>
       <button type="button" class="add" data-add="inv">＋ Agregar invitado</button>
-      <div class="fg" style="margin-top:12px"><label class="w2">Pegar lista de nombres<textarea id="cfg_pl" rows="3" placeholder="Un nombre por renglón"></textarea></label></div>
-      <button type="button" class="btn sm" id="cfg_pb" style="margin-top:8px">Agregar nombres de la lista</button>
-      <p class="hint" style="margin:10px 0 0">${n} invitados capturados · ${D.inv.filter(x => x.n && ((x.con || []).length || x.ag)).length} con detalle. Los vuelos se cargan después en Claves, con el botón SEGMENTOS GDS.</p></div>`; }
+</div>`; }
     else { const S = D.sed.filter(x => x.g || x.h), A = D.age.filter(x => x.f && x.a).sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h)), C = CONS.filter(([k]) => D.con.sel.includes(k));
       const PVREST = () => `<div class="pv"><div class="card"><h4>Hospedaje</h4>${S.map(x => `<dl><dt>Grupo</dt><dd>${esc(x.g)}</dd><dt>Hotel</dt><dd>${esc(x.h)}</dd>${x.dir ? `<dt>Dirección</dt><dd>${esc(x.dir)}</dd>` : ''}${x.ci ? `<dt>Entrada</dt><dd>${esc(fmtF(x.ci))}</dd>` : ''}${x.co ? `<dt>Salida</dt><dd>${esc(fmtF(x.co))}</dd>` : ''}</dl>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">') || '<p class="hint">Por capturar.</p>'}</div>
           <div class="card"><h4>Invitados</h4><dl><dt>Capturados</dt><dd>${D.inv.filter(x => x.n).length}</dd><dt>Con detalle</dt><dd>${D.inv.filter(x => x.n && ((x.con || []).length || x.ag)).length}</dd></dl><p class="hint" style="margin:8px 0 0">Lo que se considera y la agenda se muestran en el itinerario de cada invitado, según su detalle.</p></div></div>`;

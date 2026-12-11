@@ -97,18 +97,27 @@ header{border-bottom:0}
 #eventos{padding-top:34px;padding-bottom:10px}
 .sg.line{gap:0;background:#fff;border:1px solid var(--line);border-radius:14px}.sg.line .s{border:0;border-radius:0;border-left:1px solid var(--line)}.sg.line .s:first-child{border-left:0}
 @media(max-width:900px){.sg.line .s{border-left:0;border-top:1px solid var(--line)}.sg.line .s:nth-child(-n+2){border-top:0}}@media(max-width:540px){.sg.line .s:nth-child(2){border-top:1px solid var(--line)}}
+
+/* compacto */
+.heroB{padding-top:30px!important;padding-bottom:30px!important}.heroB h1{font-size:clamp(30px,3.6vw,42px)!important;margin:0 0 8px!important}.heroB .lead{font-size:17px!important;max-width:70ch}
+#eventos{padding-top:24px!important;padding-bottom:4px!important}.sv{padding-top:22px!important;padding-bottom:22px!important}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.sh h2{margin:0!important;font-size:22px!important}.sh span{color:var(--muted);font-size:14.5px}
+.ev{padding:16px 20px!important;gap:12px!important}.ev h3{font-size:24px!important;margin-bottom:6px!important}.ev ul{font-size:15px!important}.ev .acts{gap:8px!important}.ev .btn{padding:9px 16px;font-size:15px}
+.s{padding:14px 16px!important;gap:6px!important}.s svg{width:22px!important;height:22px!important}.s h4{font-size:17px!important}.s p{font-size:14px!important}
+header .wrap{padding-block:12px!important}.brand img{width:38px!important;height:38px!important}.brand b{font-size:23px!important}
+footer{padding:16px 0 24px!important;margin-top:0!important}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="/"><img src="/icon-192.png" alt=""><span><b>Manifiesto</b><small>Planificación y gestión de eventos</small></span></a>
+  <a class="brand" href="/"><img src="/icon-192.png" alt=""><span><b>Manifiesto</b><small>Gestión de eventos</small></span></a>
   <nav class="nav" aria-label="Accesos"><button type="button" class="btn p" data-acceso>Entrar como Staff</button></nav>
 </div></header>
 
 <main>
-<div class="band"><div class="wrap heroB"><h1>Logística de eventos, en un solo lugar</h1><p class="lead">Vuelos, hospedaje y traslados de cada invitado, con seguimiento puntual para organizadores y clientes.</p></div></div>
-<section id="eventos"><div class="wrap"><h2>Eventos</h2><div id="evs"></div></div></section>
-<section class="sv"><div class="wrap"><h2>Servicios</h2><div class="sg line"><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><div><h4>Itinerario personalizado</h4><p>Cada invitado consulta sus vuelos, traslados, hospedaje y agenda con su nombre, desde cualquier dispositivo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><div><h4>Comunicación con invitados</h4><p>Invitaciones y confirmaciones claras, listas para enviarse por WhatsApp o correo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h4>Seguimiento puntual</h4><p>Confirmaciones, llegadas, salidas y hospedaje actualizados al momento.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10M9 21V4M15 21v-7M21 21V8"/></svg><div><h4>Reporte para el cliente</h4><p>Avance del evento en una vista ejecutiva, protegida con contraseña.</p></div></div></div></div></section>
+<div class="band"><div class="wrap heroB"><h1>Gestión de eventos corporativos</h1><p class="lead">Coordinamos vuelos, hospedaje y traslados de cada invitado, con seguimiento en tiempo real para organizadores y reportes para el cliente.</p></div></div>
+<section id="eventos"><div class="wrap"><div class="sh"><h2>Eventos</h2><span>Consulta de itinerarios y reporte por evento</span></div><div id="evs"></div></div></section>
+<section class="sv"><div class="wrap"><div class="sh"><h2>Servicios</h2><span>Lo que cubrimos en cada evento</span></div><div class="sg line"><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><div><h4>Itinerario personalizado</h4><p>Cada invitado consulta sus vuelos, traslados, hospedaje y agenda con su nombre, desde cualquier dispositivo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><div><h4>Comunicación con invitados</h4><p>Invitaciones y confirmaciones claras, listas para enviarse por WhatsApp o correo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h4>Seguimiento puntual</h4><p>Confirmaciones, llegadas, salidas y hospedaje actualizados al momento.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10M9 21V4M15 21v-7M21 21V8"/></svg><div><h4>Reporte para el cliente</h4><p>Avance del evento en una vista ejecutiva, protegida con contraseña.</p></div></div></div></div></section>
 </main>
 
 <dialog id="acc" aria-labelledby="acc_t">

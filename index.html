@@ -1439,7 +1439,7 @@ h2,.cday{font-weight:600!important}
 /* Accesos internos (Staff y Reporte) solo en /staff: la página pública no muestra pestañas internas ni campos de acceso */
 const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
 const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK;
-const REPORTE = /\/reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
+const REPORTE = /\/([a-z0-9]+)?reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true; }
@@ -3788,7 +3788,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 727;
+const APP_V = 728;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

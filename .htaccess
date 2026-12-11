@@ -7,10 +7,22 @@ RewriteEngine On
 # Forzar HTTPS
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# .com: el buscador de itinerarios de cada evento vive en /NombreDelEvento (Staff, Reporte y Telemarketing no cambian).
-# La raíz manda al evento vigente, así los links ya enviados (www.manifiestodevuelos.com) siguen funcionando.
+# .com: el buscador de itinerarios de cada evento vive en /NombreDelEvento (Staff y Telemarketing no cambian).
+# La raíz es la plataforma para organizadores; un link de invitado con datos (?…) que llegue a la raíz va a la consulta del evento.
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteCond %{QUERY_STRING} !^$
+RewriteCond %{QUERY_STRING} !^(v|utm_)
 RewriteRule ^$ /KickOff2027 [R=302,L]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^$ plataforma.html [L]
+# Reporte del cliente por evento: /KickOff2027reporte (el /reporte anterior manda ahí)
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteCond %{THE_REQUEST} \s/reporte(\.html)?/?[\s?] [NC]
+RewriteRule ^reporte(\.html)?/?$ /KickOff2027reporte [R=301,NC,L]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^kickoff2027reporte/+$ /KickOff2027reporte [R=301,NC,L]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^kickoff2027reporte$ reporte.html [NC,L]
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteRule ^kickoff2027/+$ /KickOff2027 [R=301,NC,L]
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]

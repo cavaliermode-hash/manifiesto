@@ -1,0 +1,64 @@
+<?php
+/* Datos de eventos capturados desde el Panel de Staff (sin Excel).
+   GET  eventos.php            -> resumen público de cada evento capturado (nombre, sedes, fechas, avance)
+   GET  eventos.php?e=SLUG     -> detalle CIFRADO en el navegador con la contraseña de Staff (este servidor no ve los datos en claro)
+   POST eventos.php            -> guarda {slug, res, enc}; requiere la contraseña de Staff en X-Key (aquí solo su huella SHA-256)
+   Se guarda en _live/eventos/ (carpeta bloqueada al público) y conserva 20 versiones por evento. */
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+
+const PUB_KEY_HASH = '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a';
+function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
+
+$host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+if (!preg_match('/(^|\.)manifiestodevuelos\.com$/', $host) && !in_array($host, ['localhost', '127.0.0.1'], true)) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com']);
+
+$dir = __DIR__ . '/_live/eventos';
+if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
+if (!file_exists(__DIR__ . '/_live/.htaccess')) @file_put_contents(__DIR__ . '/_live/.htaccess', "Require all denied\nDeny from all\n");
+$okSlug = fn($s) => is_string($s) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $s);
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+  if (isset($_GET['e'])) {
+    $s = $_GET['e'];
+    if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
+    $j = json_decode(@file_get_contents("$dir/$s.json"), true);
+    out(200, ['slug' => $s, 'enc' => $j['enc'] ?? null, 'rev' => $j['rev'] ?? 0]);
+  }
+  $L = [];
+  foreach (glob("$dir/*.json") ?: [] as $f) { $j = json_decode(@file_get_contents($f), true); if (is_array($j) && isset($j['res'])) $L[] = $j['res'] + ['slug' => $j['slug'], 'rev' => $j['rev'] ?? 0]; }
+  out(200, ['eventos' => $L]);
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'Método no permitido']);
+
+$k = strtolower(trim($_SERVER['HTTP_X_KEY'] ?? ''));
+if ($k === '' || !hash_equals(PUB_KEY_HASH, hash('sha256', $k))) { sleep(2); out(403, ['error' => 'Contraseña incorrecta']); }
+$raw = file_get_contents('php://input');
+if ($raw === false || strlen($raw) > 2 * 1024 * 1024) out(413, ['error' => 'Datos demasiado grandes']);
+$d = json_decode($raw, true);
+if (!is_array($d) || !$okSlug($d['slug'] ?? null)) out(400, ['error' => 'Dirección del evento inválida']);
+$e = $d['enc'] ?? null;
+if (!is_array($e) || !isset($e['s'], $e['i'], $e['c']) || !is_string($e['c'])) out(400, ['error' => 'Falta el bloque cifrado']);
+/* resumen público: solo textos cortos */
+$r = is_array($d['res'] ?? null) ? $d['res'] : [];
+$txt = fn($v, $n = 140) => mb_substr(trim((string)$v), 0, $n);
+$sed = [];
+foreach (array_slice(is_array($r['sedes'] ?? null) ? $r['sedes'] : [], 0, 6) as $x) if (is_array($x)) $sed[] = [$txt($x[0] ?? '', 40), $txt($x[1] ?? '')];
+$res = ['n' => $txt($r['n'] ?? '', 80), 'fin' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['fin'] ?? '') ? $r['fin'] : '', 'sedes' => $sed,
+  'av' => max(0, min(5, (int)($r['av'] ?? 0))), 'inv' => max(0, min(5000, (int)($r['inv'] ?? 0))), 'act' => date('c')];
+
+$f = "$dir/{$d['slug']}.json";
+$lk = @fopen("$dir/.lock", 'c');
+if (!$lk || !flock($lk, LOCK_EX)) out(503, ['error' => 'El servidor está ocupado, intenta de nuevo']);
+$cur = file_exists($f) ? (int)(json_decode(@file_get_contents($f), true)['rev'] ?? 0) : 0;
+$base = $_SERVER['HTTP_X_BASE_REV'] ?? '';
+if ($base !== '' && (int)$base !== $cur) out(409, ['error' => 'Alguien más guardó cambios en este evento', 'conflicto' => 1, 'rev' => $cur]);
+if (file_exists($f)) {
+  @copy($f, "$dir/hist/{$d['slug']}-" . date('Ymd-His') . '.json');
+  $h = glob("$dir/hist/{$d['slug']}-*.json"); sort($h); while (count($h) > 20) @unlink(array_shift($h));
+}
+$tmp = "$f.tmp" . getmypid();
+$doc = ['slug' => $d['slug'], 'rev' => $cur + 1, 'res' => $res, 'enc' => $e];
+if (@file_put_contents($tmp, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) out(500, ['error' => 'No se pudo guardar en el servidor']);
+out(200, ['ok' => 1, 'rev' => $doc['rev']]);

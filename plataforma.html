@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/cifra.js" defer></script>
 <style>
 :root{--green:#126B30;--green-dark:#0C4F23;--green-soft:#E6F2EA;--green-line:#B9D9C3;--bg:#F7FAF8;--ink:#16301F;--muted:#55705E;--line:#D3E4D8;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -139,6 +140,35 @@ footer{font-size:13.5px}
 .tr.th{font-size:11.5px}.c-n b{font-size:clamp(17px,1.6vw,19px)}.c-s{font-size:14px}.c-a em{font-size:13.5px}.btn.sm{font-size:13.5px}
 #acc h2{font-size:21px!important}
 @media(max-width:600px){body{font-size:15.5px}.btn{font-size:14.5px}.ev{padding:14px 16px!important}.c-n b{font-size:18px}}
+
+#cfg{position:fixed;inset:0;z-index:60;background:rgba(12,40,24,.5);overflow:auto;padding:24px 12px}
+.cfgw{max-width:980px;margin:0 auto;background:var(--bg);border-radius:16px;padding:20px 22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+.cfgh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.cfgh h2{margin:2px 0 0;font-size:28px}
+.cfgb{display:flex;gap:8px;flex-wrap:wrap}.cfgb .btn{padding:9px 16px}
+.cfgn{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.cfgn button{display:flex;align-items:center;gap:7px;font:600 14px var(--body);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--muted)}
+.cfgn button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}.cfgn .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:10px}.cfgn .ck.ok{background:#7CC596;border-color:#7CC596;color:#fff}
+.cfgc .sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.cfgc h3{font:700 19px var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 4px}.cfgc .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 12px}.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink)}
+.fg input,.fg select,.fg textarea,.rw input,.rw select{font:500 15px var(--body);padding:9px 11px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:0;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus,.rw input:focus,.rw select:focus{outline:none;border-color:var(--green)}
+.fg .w2{grid-column:span 2}.pref{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}.pref span{padding:0 4px 0 11px;color:var(--muted);font-size:14px;white-space:nowrap}.pref input{border:0!important;padding-left:2px}
+.rws{display:flex;flex-direction:column;gap:8px}.rw{display:grid;gap:8px;align-items:center;background:#FAFCFB;border:1px solid var(--line);border-radius:10px;padding:8px}
+.rw .del{border:0;background:transparent;color:#B3261E;cursor:pointer;font-size:20px;line-height:1;padding:6px}
+.add{margin-top:10px;font:600 14px var(--body);color:var(--green);background:transparent;border:1.5px dashed var(--green-line);border-radius:10px;padding:9px 14px;cursor:pointer;width:100%}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}.chk label{display:flex;gap:10px;align-items:flex-start;background:#FAFCFB;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}.chk small{display:block;color:var(--muted);font-size:13px}
+.cfgm{min-height:1.3em;margin:10px 0 0;font-weight:600;font-size:14px}.cfgm.ok{color:var(--green)}.cfgm.bad{color:#B3261E}
+.avc{display:flex;flex-direction:column;gap:3px;align-items:flex-end;margin-right:6px}.avb{width:120px;height:6px;border-radius:9px;background:#E3ECE6;overflow:hidden}.avb i{display:block;height:100%;background:var(--green)}.avc small{font-size:12px;color:var(--muted)}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pv .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.pv h4{font:700 16px var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--green);margin:0 0 8px}
+.pv dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14.5px}.pv dt{color:var(--muted)}.pv dd{margin:0;font-weight:600}.pv ul{margin:0;padding-left:18px;font-size:14.5px}
+.ag{width:100%;border-collapse:collapse;font-size:14px}.ag td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}.ag td:first-child{white-space:nowrap;color:var(--muted);width:1%}
+@media(max-width:700px){.fg .w2{grid-column:auto}.pv{grid-template-columns:1fr}.rw{grid-template-columns:1fr!important}}
+
+.c-n .pad{display:block;font:500 12.5px var(--body);color:var(--muted);margin-top:3px;text-transform:none;letter-spacing:0}
+.g3p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.g3p .mini{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.g3p .mini b{font:700 19px var(--display)}.g3p .mini span{font-size:13.5px;color:var(--muted)}.g3p .mini.nuevo{border-color:var(--green);box-shadow:0 0 0 2px var(--green-line)}.g3p .mini em{position:absolute;top:10px;right:12px;font:600 11px var(--body);font-style:normal;background:var(--green);color:#fff;border-radius:99px;padding:2px 8px}
+@media(max-width:700px){.g3p{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -162,6 +192,15 @@ footer{font-size:13.5px}
     <button type="submit" class="btn p">Entrar</button>
   </form>
 </dialog>
+<div id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="cfg_t">
+  <div class="cfgw">
+    <div class="cfgh"><div><div class="eyebrow">Evento en preparación</div><h2 id="cfg_t">Capturar datos</h2></div>
+      <div class="cfgb"><button type="button" class="btn" id="cfg_x">Cerrar</button><button type="button" class="btn" id="cfg_pv">Vista previa</button><button type="button" class="btn p" id="cfg_ok">Guardar</button></div></div>
+    <nav class="cfgn" id="cfg_n" aria-label="Apartados"></nav>
+    <div class="cfgc" id="cfg_c"></div>
+    <p class="cfgm" id="cfg_m" role="status"></p>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div id="panel" hidden>
@@ -187,7 +226,7 @@ const EVENTOS = [
   {n: 'Kick Off 2027', activo: true, sedes: [['Promotores', '18 y 19 de enero · Hyatt Regency, Ciudad de México'], ['Agentes', '20 y 21 de enero · Barceló Santa Fe, Ciudad de México']],
    fin: '2027-01-21', inv: '/KickOff2027', rep: '/KickOff2027reporte', staff: '/staff', tlmk: '/telemarketing',
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' /* huella de la contraseña de Staff del evento (no la contraseña) */},
-  {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
+  {n: 'Kick Off 2027 · KO WSG', slug: 'WSG2027', padre: 'KickOff2027', grupo: 'KO WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
 ];
 /* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
@@ -204,10 +243,10 @@ let FIL = 'todos', LST = [];
 const ESTT = {act: 'En curso', prep: 'En preparación', pas: 'Pasado'};
 const fila = e => { const t = est(e);
   return `<div class="tr ${t}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ')).toLowerCase())}">
-    <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
+    <span class="c-n" role="cell"><b>${esc(e.n)}</b>${e.padre ? `<small class="pad">Tercer grupo · se publica en /${esc(e.padre)}</small>` : ''}</span>
     <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
-    <span class="c-a" role="cell">${t === 'prep' ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
+    <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${(e.av || 0) * 20}%"></i></span><small>${e.av || 0} de 5 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
       : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
@@ -215,11 +254,12 @@ const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord
   $('p_rows').innerHTML = L.map(fila).join('');
   let n = 0; $('p_rows').querySelectorAll('.tr').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if(ok) n++; });
   $('p_vac').hidden = n > 0;
+  $('p_rows').querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => CFG.abrir(LST.find(e => e.slug === b.dataset.cfg)));
   $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
   $('p_rows').querySelectorAll('.c-a a').forEach(a => { a.title = 'Clic: abrir · Clic derecho: copiar link'; a.oncontextmenu = ev => { ev.preventDefault(); copiar(a.href, a.textContent.trim()); }; }); };
 const copiar = async (u, t) => { let ok = false; try{ await navigator.clipboard.writeText(u); ok = true; }catch(e){ const x = document.createElement('textarea'); x.value = u; document.body.appendChild(x); x.select(); try{ ok = document.execCommand('copy'); }catch(_){} x.remove(); }
   const n = document.getElementById('toast'); n.textContent = ok ? `Link de ${t} copiado` : 'No se pudo copiar el link'; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 2200); };
-const panel = L => { LST = L; const c = k => L.filter(e => est(e) === k).length;
+const panel = async L => { try{ const r = await fetch('/eventos.php', {cache: 'no-store'}); if(r.ok){ const j = await r.json(); (j.eventos || []).forEach(x => { const e = L.find(z => z.slug === x.slug); if(e){ if(x.n){ if(e.padre) e.grupo = x.n; else e.n = x.n; } if(x.sedes && x.sedes.length) e.sedes = x.sedes; if(x.fin) e.fin = x.fin; e.av = x.av; e.ninv = x.inv; e.rev = x.rev; } }); } }catch(e){} LST = L; const c = k => L.filter(e => est(e) === k).length;
   $('pres').innerHTML = [['todos', 'Todos', c('act') + c('prep')], ['act', 'En curso', c('act')], ['prep', 'En preparación', c('prep')], ['pas', 'Pasados', c('pas')]].map(([k, t, n]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${n}</b>${t}</button>`).join('');
   $('pres').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; $('pres').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); pintar(); });
   $('pq').oninput = pintar; pintar();
@@ -236,6 +276,87 @@ if(location.hash === '#staff'){ history.replaceState(null, '', '/'); try{ sessio
 $('salir').onclick = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} PW = ''; $('panel').hidden = true; document.body.classList.remove('enpanel'); };
 dlg.querySelector('[data-cerrar]').onclick = () => dlg.close();
 dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+
+/* ---- Captura de datos de eventos en preparación (sin Excel) ---- */
+const CFG = (() => {
+  const CONS = [['vuelo', 'Vuelo redondo', 'Boleto de avión desde su ciudad de origen'], ['hosp', 'Hospedaje en habitación compartida', 'Noches del evento en el hotel sede'],
+    ['sencilla', 'Habitación sencilla con costo', 'Opcional; el invitado cubre la diferencia'], ['tras', 'Traslados aeropuerto – hotel – aeropuerto', 'En los horarios de llegada y salida'],
+    ['alim', 'Alimentos según agenda', 'Desayunos, comidas y cenas del programa'], ['eq', 'Equipaje documentado', 'Una pieza por invitado'],
+    ['pern', 'Pernocta por ruta', 'Noche adicional cuando el vuelo lo requiere'], ['local', 'Invitados locales sin vuelo', 'Llegan por su cuenta o con estacionamiento']];
+  const SECS = [['gen', 'General'], ['sed', 'Sedes y hotel'], ['con', 'Qué se considera'], ['age', 'Agenda'], ['inv', 'Invitados']];
+  const vacio = () => ({gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: ''}]});
+  let D = null, EV = null, TAB = 'gen', REV = '';
+  const ok = {gen: d => d.gen.n && (d.gen.slug || (EV && EV.padre)) && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.g && x.h), con: d => d.con.sel.length > 0,
+    age: d => d.age.some(x => x.f && x.a), inv: d => d.inv.some(x => x.n)};
+  const av = () => SECS.filter(([k]) => ok[k](D)).length;
+  const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
+  const msg = (t, c) => { const m = $('cfg_m'); m.textContent = t; m.className = 'cfgm ' + (c || ''); };
+  const nav = () => { const ex = $('cfg_n').querySelectorAll('[data-t]'); if(ex.length && nav.tab === TAB){ ex.forEach(b => { const k = b.dataset.t, ck = b.querySelector('.ck'); if(ck && ok[k]){ const v = ok[k](D); ck.classList.toggle('ok', !!v); ck.textContent = v ? '✓' : ''; } }); return; } nav.tab = TAB;
+    $('cfg_n').innerHTML = SECS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${TAB === k}"><span class="ck${ok[k](D) ? ' ok' : ''}">${ok[k](D) ? '✓' : ''}</span>${t}</button>`).join('') + `<button type="button" role="tab" data-t="pv" aria-selected="${TAB === 'pv'}">Vista previa</button>`;
+    $('cfg_n').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { TAB = b.dataset.t; pinta(); }); };
+  const inp = (path, v, ph, type) => `<input data-p="${path}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}>`;
+  const filas = (k, cols, tpl) => `<div class="rws">${D[k].map((x, i) => `<div class="rw" style="grid-template-columns:${cols} 34px">${tpl(x, i)}<button type="button" class="del" data-del="${k}.${i}" aria-label="Quitar">×</button></div>`).join('')}</div>`;
+  const pinta = () => { nav(); const c = $('cfg_c'), g = D.gen;
+    if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos del grupo</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || EV.padre)}</b> y se publicará en el mismo link, junto a ${esc((P.sedes || []).map(x => x[0]).join(' y '))}.</p><div class="fg">
+      <label>Evento<input value="${esc(P.n || EV.padre)}" disabled></label>
+      <label>Link de invitados<input value="manifiestodevuelos.com/${esc(EV.padre)}" disabled></label>
+      <label class="w2">Nombre del grupo${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
+      <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <p class="hint" style="margin:10px 0 0">Cuando se active, aparecerá como una tarjeta más en <b>/${esc(EV.padre)}</b> y como pestaña en Telemarketing, Claves y el reporte del cliente.</p></div>`; }
+    else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3><p class="hint">Nombre con el que aparecerá el evento y la dirección que tendrán los invitados.</p><div class="fg">
+      <label class="w2">Nombre del evento${inp('gen.n', g.n, 'Ej. Kick Off 2027 · WSG')}</label>
+      <label>Dirección web<span class="pref"><span>manifiestodevuelos.com/</span>${inp('gen.slug', g.slug, 'WSG2027')}</span></label>
+      <label>Cliente${inp('gen.cli', g.cli, 'Nombre del cliente')}</label>
+      <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <p class="hint" style="margin:10px 0 0">El evento pasará solo a <b>Pasados</b> al día siguiente de la fecha final.</p></div>`;
+    else if(TAB === 'sed') c.innerHTML = `<div class="sec"><h3>Sedes y hotel</h3><p class="hint">Un renglón por grupo o sede (por ejemplo, Promotores y Agentes).</p>
+      ${filas('sed', '1fr 1.1fr 1.3fr 1.5fr .8fr .8fr', (x, i) => `${inp(`sed.${i}.g`, x.g, 'Grupo')}${inp(`sed.${i}.f`, x.f, 'Fechas (ej. 18 y 19 de enero)')}${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}${inp(`sed.${i}.ci`, x.ci, 'Check-in', 'date')}${inp(`sed.${i}.co`, x.co, 'Check-out', 'date')}`)}
+      <button type="button" class="add" data-add="sed">＋ Agregar sede</button></div>`;
+    else if(TAB === 'con') c.innerHTML = `<div class="sec"><h3>Qué se considera</h3><p class="hint">Lo que cubre el evento; se usará en invitaciones, confirmaciones y reporte.</p>
+      <div class="chk">${CONS.map(([k, t, d]) => `<label><input type="checkbox" data-c="${k}"${D.con.sel.includes(k) ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>
+      <div class="fg" style="margin-top:12px"><label class="w2">Notas o políticas del cliente<textarea data-p="con.nota" rows="3" placeholder="Ej. La habitación sencilla tiene un costo de $2,230 por noche.">${esc(D.con.nota)}</textarea></label></div></div>`;
+    else if(TAB === 'age') c.innerHTML = `<div class="sec"><h3>Agenda</h3><p class="hint">Actividades del evento en orden; aparecerán en el itinerario de cada invitado.</p>
+      ${filas('age', '.9fr .6fr 2fr 1.4fr', (x, i) => `${inp(`age.${i}.f`, x.f, '', 'date')}${inp(`age.${i}.h`, x.h, '09:00', 'time')}${inp(`age.${i}.a`, x.a, 'Actividad')}${inp(`age.${i}.l`, x.l, 'Lugar o salón')}`)}
+      <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
+    else if(TAB === 'inv') c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Captura a los invitados uno por uno, o pega una lista de nombres (uno por renglón) para agregarlos de golpe.</p>
+      ${filas('inv', '1.6fr .9fr 1fr 1fr 1fr 1.3fr', (x, i) => `${inp(`inv.${i}.n`, x.n, 'Nombre completo')}${inp(`inv.${i}.r`, x.r, 'Grupo o rol')}${inp(`inv.${i}.c`, x.c, 'Ciudad de origen')}<select data-p="inv.${i}.m">${[['vuelo', 'Vuelo'], ['terrestre', 'Terrestre'], ['local', 'Local'], ['cuenta', 'Por su cuenta']].map(([v, t]) => `<option value="${v}"${x.m === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${inp(`inv.${i}.t`, x.t, 'Teléfono', 'tel')}${inp(`inv.${i}.e`, x.e, 'Correo', 'email')}`)}
+      <button type="button" class="add" data-add="inv">＋ Agregar invitado</button>
+      <div class="fg" style="margin-top:12px"><label class="w2">Pegar lista de nombres<textarea id="cfg_pl" rows="3" placeholder="Un nombre por renglón"></textarea></label></div>
+      <button type="button" class="btn sm" id="cfg_pb" style="margin-top:8px">Agregar nombres de la lista</button>
+      <p class="hint" style="margin:10px 0 0">${D.inv.filter(x => x.n).length} invitados capturados. Los vuelos de cada invitado se cargan después en Claves, con el botón SEGMENTOS GDS.</p></div>`;
+    else { const S = D.sed.filter(x => x.g || x.h), A = D.age.filter(x => x.f && x.a).sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h)), C = CONS.filter(([k]) => D.con.sel.includes(k));
+      const PVREST = () => `<div class="pv"><div class="card"><h4>Hospedaje</h4>${S.map(x => `<dl><dt>Grupo</dt><dd>${esc(x.g)}</dd><dt>Hotel</dt><dd>${esc(x.h)}</dd>${x.dir ? `<dt>Dirección</dt><dd>${esc(x.dir)}</dd>` : ''}${x.ci ? `<dt>Entrada</dt><dd>${esc(fmtF(x.ci))}</dd>` : ''}${x.co ? `<dt>Salida</dt><dd>${esc(fmtF(x.co))}</dd>` : ''}</dl>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">') || '<p class="hint">Por capturar.</p>'}</div>
+          <div class="card"><h4>El evento incluye</h4>${C.length ? `<ul>${C.map(([, t]) => `<li>${t}</li>`).join('')}</ul>` : '<p class="hint">Por capturar.</p>'}${D.con.nota ? `<p class="hint" style="margin:8px 0 0">${esc(D.con.nota)}</p>` : ''}</div>
+          <div class="card" style="grid-column:1/-1"><h4>Agenda</h4>${A.length ? `<table class="ag">${A.map(x => `<tr><td>${esc(fmtF(x.f))}${x.h ? ' · ' + esc(x.h) : ''}</td><td><b>${esc(x.a)}</b>${x.l ? ' · ' + esc(x.l) : ''}</td></tr>`).join('')}</table>` : '<p class="hint">Por capturar.</p>'}</div></div>`;
+      const P = EV.padre ? EVENTOS.find(x => x.inv === '/' + EV.padre) : null;
+      if(P) c.innerHTML = `<div class="sec" style="margin-bottom:12px"><h3>Así se verá en /${esc(EV.padre)}</h3><div class="g3p">${P.sedes.map(([a, b]) => `<div class="mini"><b>${esc(a.startsWith('KO') ? a : 'KO ' + a)}</b><span>${esc(b)}</span></div>`).join('')}<div class="mini nuevo"><b>${esc(g.n || 'Nuevo grupo')}</b><span>${esc(S.map(x => [x.f, x.h].filter(Boolean).join(' · ')).join(' / ') || 'Fechas y hotel por capturar')}</span><em>Nuevo</em></div></div>
+        <p class="hint" style="margin:8px 0 0">Mismo link para los 3 grupos: manifiestodevuelos.com/${esc(EV.padre)} · Reporte: manifiestodevuelos.com/${esc(EV.padre)}reporte</p></div>` + PVREST();
+      else c.innerHTML = `<div class="sec" style="margin-bottom:12px"><h3>Así se verá en Eventos</h3><article class="ev" style="margin-top:8px"><div><h3>${esc(g.n || 'Nombre del evento')}</h3><ul>${S.map(x => `<li><b>${esc(x.g)}</b> · ${esc([x.f, x.h].filter(Boolean).join(' · '))}</li>`).join('') || '<li>Sedes por capturar</li>'}</ul></div></article>
+        <p class="hint" style="margin:8px 0 0">Invitados: manifiestodevuelos.com/${esc(g.slug || '…')} · Cliente: manifiestodevuelos.com/${esc(g.slug || '…')}reporte</p></div>
+`+PVREST(); }
+    c.querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => { const p = el.dataset.p.split('.'); let o = D; while(p.length > 1) o = o[p.shift()]; o[p[0]] = el.value; if(el.dataset.p === 'gen.slug') el.value = o[p[0]] = el.value.replace(/[^A-Za-z0-9-]/g, ''); nav(); });
+    c.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { const k = el.dataset.c; D.con.sel = el.checked ? [...new Set([...D.con.sel, k])] : D.con.sel.filter(x => x !== k); nav(); });
+    c.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const k = b.dataset.add; D[k].push({...vacio()[k][0]}); pinta(); const r = $('cfg_c').querySelectorAll('.rw'); r[r.length - 1].querySelector('input').focus(); });
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.del.split('.'); D[k].splice(+i, 1); if(!D[k].length) D[k].push({...vacio()[k][0]}); pinta(); });
+    const pb = $('cfg_pb'); if(pb) pb.onclick = () => { const L = $('cfg_pl').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if(!L.length) return;
+      D.inv = D.inv.filter(x => x.n).concat(L.map(n => ({...vacio().inv[0], n}))); pinta(); msg(`${L.length} nombres agregados.`, 'ok'); }; };
+  const cerrar = () => { $('cfg').hidden = true; document.body.style.overflow = ''; };
+  const guardar = async () => { const g = D.gen; if(!g.slug && !EV.padre){ TAB = 'gen'; pinta(); msg('Falta la dirección web del evento.', 'bad'); return; }
+    msg('Guardando…'); try{
+      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.g || x.h).map(x => [x.g || 'Sede', [x.f, x.h].filter(Boolean).join(' · ')]);
+      const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, ...(REV !== '' ? {'X-Base-Rev': String(REV)} : {})},
+        body: JSON.stringify({slug: EV.slug || g.slug, enc, res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length}})});
+      const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');
+      REV = j.rev; if(EV.padre) EV.grupo = g.n || EV.grupo; else EV.n = g.n || EV.n; if(sedes.length) EV.sedes = sedes; if(g.fin) EV.fin = g.fin; EV.av = av(); EV.ninv = D.inv.filter(x => x.n).length; EV.rev = j.rev;
+      msg(`Guardado. ${av()} de 5 apartados completos.`, 'ok'); pintar(); }catch(e){ msg(e.message, 'bad'); } };
+  const abrir = async e => { if(!e) return; EV = e; TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.grupo || e.n; D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
+    $('cfg_t').textContent = e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
+    if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
+    pinta(); };
+  $('cfg_x').onclick = cerrar; $('cfg_ok').onclick = guardar; $('cfg_pv').onclick = () => { TAB = 'pv'; pinta(); };
+  $('cfg').addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrar(); });
+  return {abrir};
+})();
 </script>
 
 <footer><div class="wrap"><span>Manifiesto · Plataforma de planificación y gestión de eventos</span><a href="/privacidad">Aviso de privacidad</a></div></footer>

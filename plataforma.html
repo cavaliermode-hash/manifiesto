@@ -209,7 +209,7 @@ const fila = e => { const t = est(e);
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
-      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}" target="_blank" rel="noopener">Itinerarios</a><a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Reporte</a>`}</span></div>`; };
+      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
   const L = LST.filter(e => FIL === 'todos' ? est(e) !== 'pas' : est(e) === FIL).sort((a, b) => ord[est(a)] - ord[est(b)] || (FIL === 'pas' ? (b.fin || '').localeCompare(a.fin || '') : 0));
   $('p_rows').innerHTML = L.map(fila).join('');
@@ -231,7 +231,7 @@ $('acc_f').onsubmit = async ev => { ev.preventDefault();
   if(!await abrir($('acc_pw').value)){ $('acc_e').textContent = 'Contraseña incorrecta.'; $('acc_pw').select(); return; }
   $('acc_e').textContent = ''; $('acc_pw').value = ''; dlg.close(); };
 document.querySelectorAll('[data-acceso]').forEach(b => b.onclick = () => { $('acc_e').textContent = ''; dlg.showModal(); $('acc_pw').focus(); }); /* siempre pide la contraseña */
-if(location.hash === '#panel'){ history.replaceState(null, '', '/'); const v = ses(); if(v) abrir(v.pw); } /* desde Telemarketing: regresa al menú de eventos del Staff */
+if(location.hash === '#panel'){ history.replaceState(null, '', '/'); FIL = 'todos'; const v = ses(); if(v) abrir(v.pw); } /* desde Telemarketing: regresa al menú de eventos del Staff */
 if(location.hash === '#staff'){ history.replaceState(null, '', '/'); try{ sessionStorage.removeItem('stf'); }catch(e){} } /* al salir de Staff se cierra la sesión */
 $('salir').onclick = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} PW = ''; $('panel').hidden = true; document.body.classList.remove('enpanel'); };
 dlg.querySelector('[data-cerrar]').onclick = () => dlg.close();

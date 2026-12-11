@@ -1457,13 +1457,14 @@ if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) &
   if(!TELEMK && (KOTM || /[?&]tm=1/.test(location.search))){ document.title = 'Telemarketing · Staff'; nav.hidden = true; /* desde el Panel de Staff: directo a Claves de reserva, sin el menú Manifiesto/Reporte/Staff */
     volver();
     const H = document.documentElement; H.classList.add('tmload'); /* oculta la página del evento mientras abre: no se ve el KO antes de Telemarketing */
-    document.head.insertAdjacentHTML('beforeend', '<style>html.tmload body>*:not(#pwm){visibility:hidden!important}html.tmload body::after{content:"Abriendo Telemarketing…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px system-ui,sans-serif;color:#126B30;background:#F7FAF8;z-index:9999}</style>');
-    const listo = () => H.classList.remove('tmload'); setTimeout(listo, 20000);
-    let clic = false, rdy = 0; const t0 = Date.now(), k = setInterval(() => { try{
+    document.head.insertAdjacentHTML('beforeend', '<style>html.tmload,html.tmload body{background:#F7FAF8!important}html.tmload body>*:not(#pwm){visibility:hidden!important}html.tmload.tmpw body::after{display:none!important}html.tmload body::after{content:"Abriendo Telemarketing…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px system-ui,sans-serif;color:#126B30;background:#F7FAF8;z-index:9999}</style>');
+    const listo = () => H.classList.remove('tmload', 'tmpw');
+    let clic = false, rdy = 0, t0 = Date.now(); const k = setInterval(() => { try{
       if(!clic){ const b = nav.querySelector('[data-stf]'); if(b && document.readyState === 'complete' && typeof PACK !== 'undefined' && PACK){ if(!rdy) rdy = Date.now(); else if(Date.now() - rdy > 250){ b.click(); clic = true; } } /* espera a que carguen los datos del evento */ }
       else if(typeof ctlTab === 'function' && document.getElementById('cbody') && document.getElementById('cbody').offsetParent !== null){ ctlTab('cla'); clearInterval(k); setTimeout(listo, 150); }
-      else if(!document.getElementById('pwm').hidden){ listo(); } /* si pide contraseña (sesión vencida), se muestra */
-      if(Date.now() - t0 > 20000) clearInterval(k); }catch(e){} }, 80); }
+      else if(!document.getElementById('pwm').hidden){ H.classList.add('tmpw'); t0 = Date.now(); } /* pide contraseña: solo el cuadro, sin el fondo del evento */
+      else H.classList.remove('tmpw');
+      if(Date.now() - t0 > 20000){ clearInterval(k); listo(); } }catch(e){} }, 80); }
   if(TELEMK){ document.title = 'Telemarketing'; nav.hidden = true; document.body.classList.add('telemk'); addEventListener('load', () => setTimeout(() => { const b = nav.querySelector('[data-stf]'); if(b) b.click(); }, 400)); } }
   const m = document.getElementById('pwm');
   m.innerHTML = '<form id="pwm-f" class="pwm-box" autocomplete="off"><p id="pwm-t" class="pwm-t">Escribe la contraseña:</p><input id="pwm-i" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Contraseña"><p id="pwm-e" class="pwm-e" role="alert"></p><div class="pwm-b"><button type="button" id="pwm-c" class="sec">Cancelar</button><button type="submit">Entrar</button></div></form>';
@@ -3436,11 +3437,11 @@ function askPw(msg){
     $('#pwm-t').textContent = msg; $('#pwm-e').textContent = ''; i.value = ''; m.hidden = false; DLG = true;
     setTimeout(() => i.focus(), 30);
     const done = v => { m.hidden = true; f.onsubmit = null; $('#pwm-c').onclick = null; m.onclick = null; document.removeEventListener('keydown', esc); setTimeout(() => { DLG = false; awaySince = 0; }, 300); res(v); };
-    const esc = e => { if(e.key === 'Escape') done(null); };
+    const esc = e => { if(e.key === 'Escape') (document.documentElement.classList.contains('tmload') ? $('#pwm-c').onclick() : done(null)); };
     document.addEventListener('keydown', esc);
     f.onsubmit = e => { e.preventDefault(); done(i.value); };
-    $('#pwm-c').onclick = () => { done(null); if(REPORTE && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search))) location.href = '/#staff'; }; /* .com: Cancelar en el Reporte regresa al menú de eventos */
-    m.onclick = e => { if(e.target === m) done(null); };
+    const sal = () => { const tm = document.documentElement.classList.contains('tmload'); done(null); if(tm || (REPORTE && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)))) location.href = '/#staff'; }; $('#pwm-c').onclick = sal; /* .com: Cancelar en el Reporte o en Telemarketing regresa al acceso de Staff */ /* .com: Cancelar en el Reporte regresa al menú de eventos */
+    m.onclick = e => { if(e.target === m && !document.documentElement.classList.contains('tmload')) done(null); };
   });
 }
 /* Sesión Staff: con la contraseña correcta se queda abierta mientras haya actividad o la ausencia sea menor a 60 minutos
@@ -3807,7 +3808,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 742;
+const APP_V = 743;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

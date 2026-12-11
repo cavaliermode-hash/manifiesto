@@ -38,7 +38,7 @@ section{padding:34px 0}
 .ev h3{font:700 28px/1 var(--display);text-transform:uppercase;margin:0 0 10px;letter-spacing:.03em}
 .ev ul{list-style:none;margin:0;padding:0;color:var(--muted);font-size:16px}
 .ev li{margin:3px 0}.ev li b{color:var(--ink);font-weight:600}
-.ev .acts{display:flex;flex-direction:column;gap:10px}
+.ev .acts{display:flex;flex-direction:column;gap:10px}.ev .acts .btn{justify-content:center}
 .tag{display:inline-block;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;background:var(--green-soft);color:var(--green-dark);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .f{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -49,6 +49,30 @@ section{padding:34px 0}
 .acc h2{color:#fff}.acc p{margin:0;color:#CFE6D6}
 .acc .btn{background:#fff;border-color:#fff;color:var(--green-dark)}
 .acc .btn:hover{background:var(--green-soft);color:var(--green-dark)}
+dialog#acc{border:0;border-radius:18px;padding:24px;max-width:560px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}
+dialog#acc::backdrop{background:rgba(12,40,24,.45)}
+#acc .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#acc h2{font-size:26px}
+#acc .dx{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px;line-height:0}
+#acc .ae{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-top:10px;flex-wrap:wrap}
+#acc .ae b{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;display:block}#acc .ae small{color:var(--muted);font-size:14px}
+#acc .aeb{display:flex;gap:8px;flex-wrap:wrap}#acc .ae small{display:block;margin-top:4px}#acc .ae small strong{color:var(--ink);font-weight:600}#acc .ae .tag{font-size:11px}
+#acc .pw{display:block;margin:4px 0 6px}#acc .pw span{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+#acc .pw input{width:100%;font:500 17px var(--body);padding:11px 14px;border:2px solid var(--line);border-radius:10px}#acc .pw input:focus{outline:none;border-color:var(--green)}
+#acc .err{color:#B3261E;font-weight:600;min-height:1.4em;margin:4px 0 10px}#acc{max-width:640px}
+button.btn{cursor:pointer}
+body.enpanel>header,body.enpanel>main,body.enpanel>footer{display:none}
+#panel .ph{background:#fff;border-bottom:4px solid var(--green)}#panel .ph .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:16px;gap:12px}
+#panel .pm{padding-top:40px;padding-bottom:50px}.ptit{margin:8px 0 8px}
+.pres{display:flex;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.pres div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:150px}
+.pres b{font:700 34px/1 var(--display);display:block}.pres span{color:var(--muted);font-size:14px}
+.psec{margin-top:30px}.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.pe{background:#fff;border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.pe .pt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}.pe .pt .pn{text-decoration:none;color:var(--ink)}.pe .pt .pn:hover{color:var(--green)}.pe .pt .pn span{color:var(--green)}.pe .pt b,.pe .pt .pn{font:700 24px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.pe small{color:var(--muted);font-size:14.5px}.pe small strong{color:var(--ink);font-weight:600}
+.pe .links{display:flex;flex-direction:column;font-size:13.5px;color:var(--muted);margin-top:6px}
+.pe .aeb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pe .btn{padding:9px 16px;font-size:15px}
+.pe.prep{border-left-color:#A9B8AE;background:#FBFCFB}.pe .nota{margin:6px 0 0;font-size:14.5px;color:var(--ink)}
+.tag.gris{background:#EEF2EF;color:var(--muted)}.btn.off{border-color:#C9D5CD;color:#8A9A90;background:#F3F6F4;cursor:not-allowed}.btn.off:hover{background:#F3F6F4;color:#8A9A90;border-color:#C9D5CD}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 34px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}.ev,.acc{grid-template-columns:1fr}.ev .acts{flex-direction:row;flex-wrap:wrap}.hero{padding-top:40px;padding-bottom:24px}}
@@ -58,7 +82,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <body>
 <header><div class="wrap">
   <a class="brand" href="/"><img src="/icon-192.png" alt=""><span><b>Manifiesto</b><small>Planificación y gestión de eventos</small></span></a>
-  <nav class="nav" aria-label="Accesos"><a class="btn p" href="/KickOff2027">Consultar mi itinerario</a></nav>
+  <nav class="nav" aria-label="Accesos"><button type="button" class="btn p" data-acceso>Entrar como Staff</button></nav>
 </div></header>
 
 <main>
@@ -66,26 +90,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <div class="eyebrow">Para organizadores de eventos</div>
   <h1>Toda la logística de tu evento en un solo lugar</h1>
   <p class="lead">Vuelos, hospedaje, traslados e invitaciones de cada invitado, organizados por evento. Tu equipo actualiza la información, tus invitados consultan su itinerario con su nombre y tu cliente ve el avance en su reporte.</p>
-  <div class="cta"><a class="btn p" href="#eventos">Ver eventos</a><a class="btn" href="/KickOff2027">Consultar mi itinerario</a></div>
+  <div class="cta"><a class="btn p" href="#eventos">Ver eventos</a><button type="button" class="btn" data-acceso>Entrar como Staff</button></div>
 </div>
 
 <section id="eventos"><div class="wrap">
   <h2>Eventos</h2>
   <p class="sub">Cada evento tiene su propia dirección para invitados y su reporte para el cliente.</p>
-  <article class="ev">
-    <div>
-      <h3>Kick Off 2027 <span class="tag">Activo</span></h3>
-      <ul>
-        <li><b>Promotores</b> · 18 y 19 de enero · Hyatt Regency, Ciudad de México</li>
-        <li><b>Agentes</b> · 20 y 21 de enero · Barceló Santa Fe, Ciudad de México</li>
-        <li>manifiestodevuelos.com/KickOff2027</li>
-      </ul>
-    </div>
-    <div class="acts">
-      <a class="btn p" href="/KickOff2027">Itinerarios de invitados</a>
-      <a class="btn" href="/KickOff2027reporte">Reporte del cliente</a>
-    </div>
-  </article>
+  <div id="evs"></div>
 </div></section>
 
 <section><div class="wrap">
@@ -108,6 +119,74 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </div></section>
 
 </main>
+
+<dialog id="acc" aria-labelledby="acc_t">
+  <div class="dh"><h2 id="acc_t">Entrar como Staff</h2><button type="button" class="dx" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>
+  <form id="acc_f" autocomplete="off">
+    <p class="sub">Escribe la contraseña de Staff para abrir el panel de eventos.</p>
+    <label class="pw"><span>Contraseña</span><input id="acc_pw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="acc_e" role="alert"></p>
+    <button type="submit" class="btn p">Entrar</button>
+  </form>
+</dialog>
+
+<div id="panel" hidden>
+  <header class="ph"><div class="wrap">
+    <a class="brand" href="/"><img src="/icon-192.png" alt=""><span><b>Manifiesto</b><small>Panel de Staff</small></span></a>
+    <button type="button" class="btn" id="salir">Salir</button>
+  </div></header>
+  <main class="wrap pm">
+    <div class="eyebrow">Staff</div>
+    <h1 class="ptit">Eventos</h1>
+    <p class="lead" style="margin-bottom:10px">Cada evento se abre por separado, con su propia información, formato y Staff.</p>
+    <div class="pres" id="pres"></div>
+    <h2 class="psec">En curso</h2><div class="pl" id="p_act"></div>
+    <h2 class="psec">En preparación</h2><p class="sub">Eventos que se están armando o subiendo; se abren cuando su información esté cargada.</p><div class="pl" id="p_prep"></div>
+  </main>
+</div>
+
+<script>
+/* Eventos de la plataforma: para agregar uno nuevo, agrega su bloque aquí (dirección de invitados, reporte, Staff y Telemarketing). */
+const EVENTOS = [
+  {n: 'Kick Off 2027', activo: true, sedes: [['Promotores', '18 y 19 de enero · Hyatt Regency, Ciudad de México'], ['Agentes', '20 y 21 de enero · Barceló Santa Fe, Ciudad de México']],
+   inv: '/KickOff2027', rep: '/KickOff2027reporte', staff: '/staff', tlmk: '/telemarketing',
+   h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' /* huella de la contraseña de Staff del evento (no la contraseña) */},
+  {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: recibir el Excel con invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
+   h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
+];
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+document.getElementById('evs').innerHTML = EVENTOS.filter(e => e.estado !== 'prep').map(e => `<article class="ev"><div>
+  <h3>${esc(e.n)}${e.activo ? ' <span class="tag">Activo</span>' : ''}</h3>
+  <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}<li>manifiestodevuelos.com${esc(e.inv)}</li></ul></div>
+  <div class="acts"><a class="btn p" href="${e.inv}">Itinerarios de invitados</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`).join('');
+const dlg = document.getElementById('acc'), $ = id => document.getElementById(id);
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+let PW = '';
+const tarjeta = e => e.estado === 'prep'
+  ? `<article class="pe prep"><div class="pt"><b>${esc(e.n)}</b><span class="tag gris">En preparación</span></div>
+      ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}<p class="nota">${esc(e.nota || '')}</p>
+      </article>`
+  : `<article class="pe"><div class="pt"><a class="pn" data-st href="${e.staff}" title="Abrir el evento">${esc(e.n)} <span aria-hidden="true">→</span></a><span class="tag">Activo</span></div>
+      ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}
+      <div class="links"><span>Invitados: manifiestodevuelos.com${esc(e.inv)}</span><span>Cliente: manifiestodevuelos.com${esc(e.rep)}</span></div>
+      <div class="aeb"><a class="btn p" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
+const panel = L => { const A = L.filter(e => e.estado !== 'prep'), P = L.filter(e => e.estado === 'prep');
+  $('pres').innerHTML = `<div><b>${A.length}</b><span>en curso</span></div><div><b>${P.length}</b><span>en preparación</span></div>`;
+  $('p_act').innerHTML = A.map(tarjeta).join('') || '<p class="sub">Sin eventos en curso.</p>';
+  $('p_prep').innerHTML = P.map(tarjeta).join('') || '<p class="sub">Sin eventos en preparación.</p>';
+  $('panel').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
+  document.body.classList.add('enpanel'); $('panel').hidden = false; scrollTo(0, 0); };
+const ses = () => { try{ const v = JSON.parse(sessionStorage.getItem('stf') || 'null'); return v && Date.now() - v.t < 36e5 ? v : null; }catch(e){ return null; } };
+const abrir = async pw => { const h = await sha(pw.trim().toLowerCase()), L = EVENTOS.filter(e => e.h === h); if(!L.length) return false;
+  PW = pw; try{ sessionStorage.setItem('stf', JSON.stringify({pw, t: Date.now()})); }catch(e){} panel(L); return true; };
+$('acc_f').onsubmit = async ev => { ev.preventDefault();
+  if(!await abrir($('acc_pw').value)){ $('acc_e').textContent = 'Contraseña incorrecta.'; $('acc_pw').select(); return; }
+  $('acc_e').textContent = ''; $('acc_pw').value = ''; dlg.close(); };
+document.querySelectorAll('[data-acceso]').forEach(b => b.onclick = async () => { const v = ses(); if(v && await abrir(v.pw)) return; dlg.showModal(); $('acc_pw').focus(); });
+$('salir').onclick = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} PW = ''; $('panel').hidden = true; document.body.classList.remove('enpanel'); };
+dlg.querySelector('[data-cerrar]').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+</script>
 
 <footer><div class="wrap"><span>Manifiesto · Plataforma de planificación y gestión de eventos</span><a href="/privacidad">Aviso de privacidad</a></div></footer>
 </body>

@@ -177,6 +177,11 @@ footer{font-size:13.5px}
 .tipo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.tipo label{display:flex;gap:10px;align-items:flex-start;background:#FAFCFB;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
 .tipo label:has(input:checked){border-color:var(--green);background:#F1F8F3}.tipo input{accent-color:var(--green);margin-top:3px}.tipo small{display:block;color:var(--muted);font-size:13px}
 @media(max-width:700px){.tipo{grid-template-columns:1fr}}
+
+.xlbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.xlbar label.btn{cursor:pointer}.xlbar small{flex-basis:100%;color:var(--muted);font-size:12.5px}
+.xlp{background:#fff;border:1.5px solid var(--green-line);border-radius:12px;padding:12px;margin:0 0 12px}.xls{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.xlt{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.xlt th{background:#F2F7F3;color:var(--muted);font-weight:600;text-align:left;padding:7px 9px;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.xlt td{padding:7px 9px;border-top:1px solid var(--line)}.xlt tr.dup td{background:#FFFBEA}.xlt .tag{font-size:11px;margin:0}
 </style>
 </head>
 <body>
@@ -292,6 +297,41 @@ const CFG = (() => {
     ['alim', 'Alimentos según agenda', 'Desayunos, comidas y cenas del programa'], ['eq', 'Equipaje documentado', 'Una pieza por invitado'],
     ['pern', 'Pernocta por ruta', 'Noche adicional cuando el vuelo lo requiere'], ['local', 'Invitados locales sin vuelo', 'Llegan por su cuenta o con estacionamiento']];
   const SECS = [['gen', 'General'], ['sed', 'Sedes y hotel'], ['inv', 'Invitados']]; const OPEN = new Set();
+  const EST = ['Por mandar info', 'Por confirmar', 'Confirmado', 'Cancelado'];
+  /* ---- Lectura de Excel en el navegador (el archivo no se sube al servidor) ---- */
+  const XE = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
+  const colN = c => [...c].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+  const loadZ = () => window.JSZip ? Promise.resolve(window.JSZip) : new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = () => ok(window.JSZip); sc.onerror = () => ko(new Error('No se pudo cargar el lector de Excel. Revisa tu conexión.')); document.head.appendChild(sc); });
+  const hoja1 = async buf => { const zip = await (await loadZ()).loadAsync(buf), rd = async p => { const f = zip.file(p); return f ? f.async('string') : ''; };
+    const ss = []; ((await rd('xl/sharedStrings.xml')).match(/<si>[\s\S]*?<\/si>/g) || []).forEach(si => ss.push(XE((si.match(/<t[^>]*>[\s\S]*?<\/t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join(''))));
+    const wbx = await rd('xl/workbook.xml'), rel = await rd('xl/_rels/workbook.xml.rels'), tg = {};
+    (rel.match(/<Relationship [^>]*>/g) || []).forEach(r => { const id = (r.match(/Id="([^"]+)"/) || [])[1], t = (r.match(/Target="([^"]+)"/) || [])[1]; if(id && t) tg[id] = t.replace(/^\/?(xl\/)?/, 'xl/'); });
+    const sh = (wbx.match(/<sheet [^>]*>/g) || [])[0] || '', x = await rd(tg[(sh.match(/r:id="([^"]+)"/) || [])[1]] || 'xl/worksheets/sheet1.xml'), rows = {};
+    for(const m of x.matchAll(/<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)){ const [, cl, rn, at, inner] = m; if(!inner) continue; const t = (at.match(/ t="([^"]+)"/) || [])[1] || 'n';
+      let v = (inner.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/) || [])[1]; if(t === 'inlineStr') v = (inner.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map(q => q.replace(/<[^>]+>/g, '')).join('');
+      if(v == null) continue; v = XE(v); (rows[rn] = rows[rn] || [])[colN(cl)] = t === 's' ? ss[+v] : (t === 'str' || t === 'inlineStr') ? v : t === 'b' ? v === '1' : (v === '' ? null : +v); }
+    return Object.keys(rows).map(Number).sort((a, b) => a - b).map(k => rows[k]); };
+  const nrm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const fser = v => { if(typeof v === 'number'){ const d = new Date(Date.UTC(1899, 11, 30) + v * 864e5); return d.toISOString().slice(0, 10); } const m = String(v || '').match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+  const leerInvitados = rows => { const hi = rows.findIndex(r => r && r.some(c => /^NOMBRE/.test(nrm(c)))); if(hi < 0) throw new Error('No encontré el encabezado NOMBRE en la primera hoja. Usa el formato de Excel.');
+    const H = rows[hi].map(nrm), col = re => H.findIndex(h => re.test(h || ''));
+    const C = {n: col(/^NOMBRE/), ap: col(/^APELLIDO PATERNO/), am: col(/^APELLIDO MATERNO/), fn: col(/^FECHA DE NAC/), e: col(/^CORREO/), t: col(/^(CELULAR|TELEFONO)/), med: col(/^MEDIO DE CONTACTO/),
+      sv: col(/^SERVICIO/), r: col(/^(PERFIL|ROL)/), pro: col(/^PROMOTORIA/), z: col(/^ZONA/), tt: col(/^TIPO DE TRASLADO/), est: col(/^ESTACIONAMIENTO/), com: col(/^COMENTARIO/)};
+    const g = (r, k) => C[k] >= 0 && r[C[k]] != null ? String(r[C[k]]).trim() : '';
+    return rows.slice(hi + 1).filter(r => r && g(r, 'n')).map(r => { const sv = nrm(g(r, 'sv'));
+      return {n: nrm([g(r, 'n'), g(r, 'ap'), g(r, 'am')].join(' ')), r: g(r, 'r'), c: g(r, 'z'), m: /VUELO/.test(sv) ? 'vuelo' : /TRASLADO|TERRESTRE/.test(sv) ? 'terrestre' : /LOCAL/.test(sv) ? 'local' : /CUENTA/.test(sv) ? 'cuenta' : 'vuelo',
+        t: g(r, 't').replace(/\.0$/, ''), e: g(r, 'e').toLowerCase(), con: [], ag: '', st: 'Por mandar info', pro: g(r, 'pro'), med: g(r, 'med'), fn: fser(C.fn >= 0 ? r[C.fn] : ''), tt: /^(NA|N\/A)$/i.test(g(r, 'tt')) ? '' : g(r, 'tt'), est: nrm(g(r, 'est')).replace(/^S[IÍ]$/, 'SI'), com: g(r, 'com')}; }); };
+  let XLP = null;
+  const MV = {vuelo: 'Vuelo', terrestre: 'Terrestre', local: 'Local', cuenta: 'Por su cuenta'};
+  const pintaXL = () => { const box = $('cfg_xp'); if(!box) return; if(!XLP){ box.innerHTML = ''; return; } const ex = new Set(D.inv.filter(x => x.n).map(x => nrm(x.n))), nue = XLP.filter(x => !ex.has(nrm(x.n))).length;
+    box.innerHTML = `<div class="xlp"><div class="dt">Así se cargará · formato de telemarketing</div><div class="xls"><table class="xlt"><thead><tr><th>Estatus</th><th>Nombre</th><th>Perfil</th><th>Promotoría</th><th>Celular</th><th>Correo</th><th>Contacto</th><th>Cómo llega</th><th>Zona</th><th>Estac.</th><th>Comentarios</th></tr></thead><tbody>
+      ${XLP.map(x => `<tr${ex.has(nrm(x.n)) ? ' class="dup"' : ''}><td><span class="tag gris">${esc(x.st)}</span></td><td><b>${esc(x.n)}</b></td><td>${esc(x.r)}</td><td>${esc(x.pro)}</td><td>${esc(x.t)}</td><td>${esc(x.e)}</td><td>${esc(x.med)}</td><td>${MV[x.m]}</td><td>${esc(x.c)}</td><td>${esc(x.est)}</td><td>${esc(x.com)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="hint" style="margin:8px 0 0">${XLP.length} ${XLP.length === 1 ? 'invitado' : 'invitados'} en el Excel · ${nue} ${nue === 1 ? 'nuevo' : 'nuevos'}${XLP.length - nue ? ` · ${XLP.length - nue} ya estaban en la lista y se actualizarán` : ''}. Los renglones sin nombre se omiten.</p>
+      <div class="cfgb" style="margin-top:10px"><button type="button" class="btn p sm" id="xl_ok">Agregar ${XLP.length} ${XLP.length === 1 ? 'invitado' : 'invitados'}</button><button type="button" class="btn sm" id="xl_no">Cancelar</button></div></div>`;
+    $('xl_no').onclick = () => { XLP = null; pintaXL(); };
+    $('xl_ok').onclick = () => { const idx = new Map(D.inv.map((x, i) => [nrm(x.n), i])); let a = 0, u = 0;
+      D.inv = D.inv.filter(x => x.n); XLP.forEach(x => { const k = nrm(x.n), i = D.inv.findIndex(z => nrm(z.n) === k); if(i >= 0){ D.inv[i] = {...D.inv[i], ...Object.fromEntries(Object.entries(x).filter(([kk, v]) => v && kk !== 'con' && kk !== 'ag' && kk !== 'st'))}; u++; } else { D.inv.push(x); a++; } });
+      if(!D.inv.length) D.inv.push({...vacio().inv[0]}); XLP = null; pinta(); msg(`${a} ${a === 1 ? 'invitado agregado' : 'invitados agregados'}${u ? `, ${u} actualizados` : ''}. Revisa y toca Guardar.`, 'ok'); }; };
   const vacio = () => ({gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
   let D = null, EV = null, TAB = 'gen', REV = '';
   const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.g && x.h),
@@ -326,11 +366,18 @@ const CFG = (() => {
       ${filas('age', '.9fr .6fr 2fr 1.4fr', (x, i) => `${inp(`age.${i}.f`, x.f, '', 'date')}${inp(`age.${i}.h`, x.h, '09:00', 'time')}${inp(`age.${i}.a`, x.a, 'Actividad')}${inp(`age.${i}.l`, x.l, 'Lugar o salón')}`)}
       <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
     else if(TAB === 'inv'){ const n = D.inv.filter(x => x.n).length;
-      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Captura a los invitados uno por uno o pega la lista de nombres. <b>Qué se considera</b> y la <b>agenda</b> se capturan por invitado con el botón <b>Detalle</b>, porque no a todos les aplica lo mismo.</p>
-      <div class="rws">${D.inv.map((x, i) => { const nd = (x.con || []).length + (x.ag ? 1 : 0), op = OPEN.has(i);
+      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Sube el Excel de invitados, captúralos uno por uno o pega la lista de nombres. En <b>Detalle</b> están los datos de telemarketing y la agenda de cada invitado.</p>
+      <div class="xlbar"><label class="btn p sm" for="cfg_xl">⬆ Subir Excel de invitados</label><input type="file" id="cfg_xl" accept=".xlsx" hidden><a class="btn sm" href="/plantilla_invitados.xlsx" download>Descargar formato de Excel</a><small>Columnas: nombre, apellidos, fecha de nacimiento, correo, celular, medio de contacto, servicio, perfil, promotoría, zona, tipo de traslado, estacionamiento y comentarios.</small></div>
+      <div id="cfg_xp"></div>
+      <div class="rws">${D.inv.map((x, i) => { const nd = (x.ag ? 1 : 0) + (x.com ? 1 : 0) + (x.st && x.st !== 'Por mandar info' ? 1 : 0), op = OPEN.has(i);
         return `<div class="rw" style="grid-template-columns:1.6fr .9fr 1fr 1fr 1fr 1.3fr auto 34px">${inp(`inv.${i}.n`, x.n, 'Nombre completo')}${inp(`inv.${i}.r`, x.r, 'Grupo o rol')}${inp(`inv.${i}.c`, x.c, 'Ciudad de origen')}<select data-p="inv.${i}.m">${[['vuelo', 'Vuelo'], ['terrestre', 'Terrestre'], ['local', 'Local'], ['cuenta', 'Por su cuenta']].map(([v, t]) => `<option value="${v}"${x.m === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${inp(`inv.${i}.t`, x.t, 'Teléfono', 'tel')}${inp(`inv.${i}.e`, x.e, 'Correo', 'email')}
           <button type="button" class="btn sm det-b${nd ? ' p' : ''}" data-det="${i}" aria-expanded="${op}">Detalle${nd ? ` (${nd})` : ''}</button><button type="button" class="del" data-del="inv.${i}" aria-label="Quitar">×</button>
-          ${op ? `<div class="det"><div class="dt">Qué se considera para ${esc(x.n || 'este invitado')}</div><div class="chk">${CONS.map(([k, t, d]) => `<label><input type="checkbox" data-ic="${i}.${k}"${(x.con || []).includes(k) ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>
+          ${op ? `<div class="det">
+            <div class="dt">Datos de telemarketing de ${esc(x.n || 'este invitado')}</div><div class="fg">
+              <label>Estatus<select data-p="inv.${i}.st">${EST.map(v => `<option${(x.st || 'Por mandar info') === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+              <label>Promotoría${inp(`inv.${i}.pro`, x.pro, 'Promotoría')}</label><label>Medio de contacto${inp(`inv.${i}.med`, x.med, 'WhatsApp, correo…')}</label>
+              <label>Fecha de nacimiento${inp(`inv.${i}.fn`, x.fn, '', 'date')}</label><label>Tipo de traslado${inp(`inv.${i}.tt`, x.tt, 'Ej. Aeropuerto – hotel')}</label><label>Estacionamiento<select data-p="inv.${i}.est">${['', 'SI', 'NO'].map(v => `<option value="${v}"${(x.est || '') === v ? ' selected' : ''}>${v || '—'}</option>`).join('')}</select></label>
+              <label class="w2">Comentarios${inp(`inv.${i}.com`, x.com, 'Comentarios del telemarketing')}</label></div>
             <div class="fg" style="margin-top:10px"><label class="w2">Agenda y actividades de este invitado<textarea data-p="inv.${i}.ag" rows="3" placeholder="Ej. 10 feb 19:00 Cena de bienvenida · 11 feb 09:00 Sesión general (solo directores)">${esc(x.ag || '')}</textarea></label></div></div>` : ''}</div>`; }).join('')}</div>
       <button type="button" class="add" data-add="inv">＋ Agregar invitado</button>
       <div class="fg" style="margin-top:12px"><label class="w2">Pegar lista de nombres<textarea id="cfg_pl" rows="3" placeholder="Un nombre por renglón"></textarea></label></div>
@@ -348,6 +395,9 @@ const CFG = (() => {
     c.querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => { const p = el.dataset.p.split('.'); let o = D; while(p.length > 1) o = o[p.shift()]; o[p[0]] = el.value; if(el.dataset.p === 'gen.slug') el.value = o[p[0]] = el.value.replace(/[^A-Za-z0-9-]/g, ''); nav(); });
     c.querySelectorAll('[data-sintipo]').forEach(b => b.onclick = () => { delete EV.padre; pinta(); });
     c.querySelectorAll('[name=tipo]').forEach(r => r.onchange = () => { if(r.value === 'grupo'){ const P = EVENTOS.find(x => x.inv && est(x) === 'act'); if(P){ EV.padre = P.inv.slice(1); D.gen.slug = ''; } } else delete EV.padre; pinta(); });
+    const xf = $('cfg_xl'); if(xf) xf.onchange = async () => { const f = xf.files[0]; xf.value = ''; if(!f) return; msg('Leyendo Excel…');
+      try{ XLP = leerInvitados(await hoja1(await f.arrayBuffer())); if(!XLP.length) throw new Error('El Excel no tiene invitados con nombre.'); msg(''); pintaXL(); }catch(e){ XLP = null; pintaXL(); msg(e.message, 'bad'); } };
+    if(TAB === 'inv') pintaXL();
     c.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const i = +b.dataset.det; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); });
     c.querySelectorAll('[data-ic]').forEach(el => el.onchange = () => { const [i, k] = el.dataset.ic.split('.'), x = D.inv[+i]; x.con = x.con || []; x.con = el.checked ? [...new Set([...x.con, k])] : x.con.filter(z => z !== k); });
     c.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { const k = el.dataset.c; D.con.sel = el.checked ? [...new Set([...D.con.sel, k])] : D.con.sel.filter(x => x !== k); nav(); });
@@ -367,7 +417,7 @@ const CFG = (() => {
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');
       REV = j.rev; if(EV.padre) EV.grupo = g.n || EV.grupo; else EV.n = g.n || EV.n; if(sedes.length) EV.sedes = sedes; if(g.fin) EV.fin = g.fin; EV.av = av(); EV.ninv = D.inv.filter(x => x.n).length; EV.rev = j.rev; if(EV.nuevo){ EV.nuevo = false; if(EV.padre){ EV.grupo = g.n; EV.n = `${(EVENTOS.find(z => z.inv === '/' + EV.padre) || {}).n || EV.padre} · ${g.n}`; } $('cfg_t').textContent = EV.n; if(!LST.includes(EV)) LST.push(EV); panel(LST); }
       msg(`Guardado. ${av()} de 3 apartados completos.`, 'ok'); pintar(); }catch(e){ msg(e.message, 'bad'); } };
-  const abrir = async e => { if(!e) return; EV = e; OPEN.clear(); TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
+  const abrir = async e => { if(!e) return; EV = e; OPEN.clear(); XLP = null; TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
     $('cfg_t').textContent = e.nuevo ? 'Nuevo evento' : e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
     if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
     pinta(); };

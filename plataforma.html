@@ -68,7 +68,7 @@ body.enpanel>header,body.enpanel>main,body.enpanel>footer{display:none}
 .pres button b{font:700 18px/1 var(--display);color:var(--ink)}.pres button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}.pres button[aria-selected=true] b{color:#fff}
 .pq{width:100%;font:500 16px var(--body);padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}.pq:focus{outline:none;border-color:var(--green)}
 .tb{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.tr{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.6fr) 140px 260px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.tr{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.5fr) 140px 330px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
 .tr.th{border-top:0;background:#F2F7F3;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-block:9px}
 .c-n b{font:700 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .c-s{display:flex;flex-direction:column;font-size:14px;color:var(--muted);line-height:1.4}.c-s strong{color:var(--ink);font-weight:600;margin-right:4px}
@@ -119,6 +119,10 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
 
 .heroB .lead{max-width:none!important;font-size:18px!important;font-weight:500;letter-spacing:.005em;color:#E6F3EA!important}
 @media(min-width:900px){.heroB .lead{white-space:nowrap}}
+
+.ev{grid-template-columns:1fr!important}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:600 14px var(--body);padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:50}#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -129,7 +133,7 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
 
 <main>
 <div class="band"><div class="wrap heroB"><h1>Gestión de eventos</h1><p class="lead">Coordinamos vuelos, hospedaje y traslados de cada invitado, con seguimiento en tiempo real.</p></div></div>
-<section id="eventos"><div class="wrap"><div class="sh"><h2>Eventos</h2><span>Consulta de itinerarios y reporte por evento</span></div><div id="evs"></div></div></section>
+<section id="eventos"><div class="wrap"><div class="sh"><h2>Eventos</h2><span>Eventos activos</span></div><div id="evs"></div></div></section>
 <section class="sv"><div class="wrap"><div class="sh"><h2>Servicios</h2><span>Lo que cubrimos en cada evento</span></div><div class="sg line"><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-3-2-7 2-5-5-2 1 3 5-4 1-2-1-1 1z"/><path d="M3 21h18"/></svg><div><h4>Itinerario personalizado</h4><p>Cada invitado consulta sus vuelos, traslados, hospedaje y agenda con su nombre, desde cualquier dispositivo.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h4>Comunicación y seguimiento</h4><p>Invitaciones y confirmaciones claras, con llegadas, salidas y hospedaje actualizados al momento.</p></div></div><div class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10M9 21V4M15 21v-7M21 21V8"/></svg><div><h4>Reporte ejecutivo</h4><p>Indicadores y estatus, presupuesto del evento, con acceso exclusivo para el cliente.</p></div></div></div></div></section>
 </main>
 
@@ -142,6 +146,7 @@ dialog#acc{max-width:380px!important;padding:18px 20px!important;border-radius:1
     <button type="submit" class="btn p">Entrar</button>
   </form>
 </dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div id="panel" hidden>
   <header class="ph"><div class="wrap">
@@ -175,8 +180,7 @@ const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' ? 'prep' : '
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 document.getElementById('evs').innerHTML = EVENTOS.filter(e => est(e) === 'act').map(e => `<article class="ev"><div>
   <h3>${esc(e.n)}${e.activo ? ' <span class="tag">Activo</span>' : ''}</h3>
-  <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul></div>
-  <div class="acts"><a class="btn p" href="${e.inv}">Itinerarios de invitados</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`).join('');
+  <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}</ul></div></article>`).join('');
 const dlg = document.getElementById('acc'), $ = id => document.getElementById(id);
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 let PW = '';
@@ -189,13 +193,16 @@ const fila = e => { const t = est(e);
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
-      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a>`}</span></div>`; };
+      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}" target="_blank" rel="noopener">Itinerarios</a><a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Reporte</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
   const L = LST.filter(e => FIL === 'todos' ? est(e) !== 'pas' : est(e) === FIL).sort((a, b) => ord[est(a)] - ord[est(b)] || (FIL === 'pas' ? (b.fin || '').localeCompare(a.fin || '') : 0));
   $('p_rows').innerHTML = L.map(fila).join('');
   let n = 0; $('p_rows').querySelectorAll('.tr').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if(ok) n++; });
   $('p_vac').hidden = n > 0;
-  $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} }); };
+  $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
+  $('p_rows').querySelectorAll('.c-a a').forEach(a => { a.title = 'Clic: abrir · Clic derecho: copiar link'; a.oncontextmenu = ev => { ev.preventDefault(); copiar(a.href, a.textContent.trim()); }; }); };
+const copiar = async (u, t) => { let ok = false; try{ await navigator.clipboard.writeText(u); ok = true; }catch(e){ const x = document.createElement('textarea'); x.value = u; document.body.appendChild(x); x.select(); try{ ok = document.execCommand('copy'); }catch(_){} x.remove(); }
+  const n = document.getElementById('toast'); n.textContent = ok ? `Link de ${t} copiado` : 'No se pudo copiar el link'; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 2200); };
 const panel = L => { LST = L; const c = k => L.filter(e => est(e) === k).length;
   $('pres').innerHTML = [['todos', 'Todos', c('act') + c('prep')], ['act', 'En curso', c('act')], ['prep', 'En preparación', c('prep')], ['pas', 'Pasados', c('pas')]].map(([k, t, n]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${n}</b>${t}</button>`).join('');
   $('pres').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; $('pres').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); pintar(); });

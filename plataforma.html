@@ -169,6 +169,9 @@ footer{font-size:13.5px}
 .g3p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.g3p .mini{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--green);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .g3p .mini b{font:700 19px var(--display)}.g3p .mini span{font-size:13.5px;color:var(--muted)}.g3p .mini.nuevo{border-color:var(--green);box-shadow:0 0 0 2px var(--green-line)}.g3p .mini em{position:absolute;top:10px;right:12px;font:600 11px var(--body);font-style:normal;background:var(--green);color:#fff;border-radius:99px;padding:2px 8px}
 @media(max-width:700px){.g3p{grid-template-columns:1fr}}
+
+.rw .det{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:2px}.rw .dt{font:600 13px var(--body);color:var(--green);margin-bottom:8px}
+.det-b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -246,7 +249,7 @@ const fila = e => { const t = est(e);
     <span class="c-n" role="cell"><b>${esc(e.n)}</b>${e.padre ? `<small class="pad">Tercer grupo · se publica en /${esc(e.padre)}</small>` : ''}</span>
     <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
-    <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${(e.av || 0) * 20}%"></i></span><small>${e.av || 0} de 5 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
+    <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${Math.min(100, (e.av || 0) / 3 * 100)}%"></i></span><small>${Math.min(e.av || 0, 3)} de 3 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
       : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
@@ -283,11 +286,11 @@ const CFG = (() => {
     ['sencilla', 'Habitación sencilla con costo', 'Opcional; el invitado cubre la diferencia'], ['tras', 'Traslados aeropuerto – hotel – aeropuerto', 'En los horarios de llegada y salida'],
     ['alim', 'Alimentos según agenda', 'Desayunos, comidas y cenas del programa'], ['eq', 'Equipaje documentado', 'Una pieza por invitado'],
     ['pern', 'Pernocta por ruta', 'Noche adicional cuando el vuelo lo requiere'], ['local', 'Invitados locales sin vuelo', 'Llegan por su cuenta o con estacionamiento']];
-  const SECS = [['gen', 'General'], ['sed', 'Sedes y hotel'], ['con', 'Qué se considera'], ['age', 'Agenda'], ['inv', 'Invitados']];
-  const vacio = () => ({gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: ''}]});
+  const SECS = [['gen', 'General'], ['sed', 'Sedes y hotel'], ['inv', 'Invitados']]; const OPEN = new Set();
+  const vacio = () => ({gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
   let D = null, EV = null, TAB = 'gen', REV = '';
-  const ok = {gen: d => d.gen.n && (d.gen.slug || (EV && EV.padre)) && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.g && x.h), con: d => d.con.sel.length > 0,
-    age: d => d.age.some(x => x.f && x.a), inv: d => d.inv.some(x => x.n)};
+  const ok = {gen: d => d.gen.n && (d.gen.slug || (EV && EV.padre)) && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.g && x.h),
+    inv: d => d.inv.some(x => x.n)};
   const av = () => SECS.filter(([k]) => ok[k](D)).length;
   const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
   const msg = (t, c) => { const m = $('cfg_m'); m.textContent = t; m.className = 'cfgm ' + (c || ''); };
@@ -318,16 +321,20 @@ const CFG = (() => {
     else if(TAB === 'age') c.innerHTML = `<div class="sec"><h3>Agenda</h3><p class="hint">Actividades del evento en orden; aparecerán en el itinerario de cada invitado.</p>
       ${filas('age', '.9fr .6fr 2fr 1.4fr', (x, i) => `${inp(`age.${i}.f`, x.f, '', 'date')}${inp(`age.${i}.h`, x.h, '09:00', 'time')}${inp(`age.${i}.a`, x.a, 'Actividad')}${inp(`age.${i}.l`, x.l, 'Lugar o salón')}`)}
       <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
-    else if(TAB === 'inv') c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Captura a los invitados uno por uno, o pega una lista de nombres (uno por renglón) para agregarlos de golpe.</p>
-      ${filas('inv', '1.6fr .9fr 1fr 1fr 1fr 1.3fr', (x, i) => `${inp(`inv.${i}.n`, x.n, 'Nombre completo')}${inp(`inv.${i}.r`, x.r, 'Grupo o rol')}${inp(`inv.${i}.c`, x.c, 'Ciudad de origen')}<select data-p="inv.${i}.m">${[['vuelo', 'Vuelo'], ['terrestre', 'Terrestre'], ['local', 'Local'], ['cuenta', 'Por su cuenta']].map(([v, t]) => `<option value="${v}"${x.m === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${inp(`inv.${i}.t`, x.t, 'Teléfono', 'tel')}${inp(`inv.${i}.e`, x.e, 'Correo', 'email')}`)}
+    else if(TAB === 'inv'){ const n = D.inv.filter(x => x.n).length;
+      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Captura a los invitados uno por uno o pega la lista de nombres. <b>Qué se considera</b> y la <b>agenda</b> se capturan por invitado con el botón <b>Detalle</b>, porque no a todos les aplica lo mismo.</p>
+      <div class="rws">${D.inv.map((x, i) => { const nd = (x.con || []).length + (x.ag ? 1 : 0), op = OPEN.has(i);
+        return `<div class="rw" style="grid-template-columns:1.6fr .9fr 1fr 1fr 1fr 1.3fr auto 34px">${inp(`inv.${i}.n`, x.n, 'Nombre completo')}${inp(`inv.${i}.r`, x.r, 'Grupo o rol')}${inp(`inv.${i}.c`, x.c, 'Ciudad de origen')}<select data-p="inv.${i}.m">${[['vuelo', 'Vuelo'], ['terrestre', 'Terrestre'], ['local', 'Local'], ['cuenta', 'Por su cuenta']].map(([v, t]) => `<option value="${v}"${x.m === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${inp(`inv.${i}.t`, x.t, 'Teléfono', 'tel')}${inp(`inv.${i}.e`, x.e, 'Correo', 'email')}
+          <button type="button" class="btn sm det-b${nd ? ' p' : ''}" data-det="${i}" aria-expanded="${op}">Detalle${nd ? ` (${nd})` : ''}</button><button type="button" class="del" data-del="inv.${i}" aria-label="Quitar">×</button>
+          ${op ? `<div class="det"><div class="dt">Qué se considera para ${esc(x.n || 'este invitado')}</div><div class="chk">${CONS.map(([k, t, d]) => `<label><input type="checkbox" data-ic="${i}.${k}"${(x.con || []).includes(k) ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>
+            <div class="fg" style="margin-top:10px"><label class="w2">Agenda y actividades de este invitado<textarea data-p="inv.${i}.ag" rows="3" placeholder="Ej. 10 feb 19:00 Cena de bienvenida · 11 feb 09:00 Sesión general (solo directores)">${esc(x.ag || '')}</textarea></label></div></div>` : ''}</div>`; }).join('')}</div>
       <button type="button" class="add" data-add="inv">＋ Agregar invitado</button>
       <div class="fg" style="margin-top:12px"><label class="w2">Pegar lista de nombres<textarea id="cfg_pl" rows="3" placeholder="Un nombre por renglón"></textarea></label></div>
       <button type="button" class="btn sm" id="cfg_pb" style="margin-top:8px">Agregar nombres de la lista</button>
-      <p class="hint" style="margin:10px 0 0">${D.inv.filter(x => x.n).length} invitados capturados. Los vuelos de cada invitado se cargan después en Claves, con el botón SEGMENTOS GDS.</p></div>`;
+      <p class="hint" style="margin:10px 0 0">${n} invitados capturados · ${D.inv.filter(x => x.n && ((x.con || []).length || x.ag)).length} con detalle. Los vuelos se cargan después en Claves, con el botón SEGMENTOS GDS.</p></div>`; }
     else { const S = D.sed.filter(x => x.g || x.h), A = D.age.filter(x => x.f && x.a).sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h)), C = CONS.filter(([k]) => D.con.sel.includes(k));
       const PVREST = () => `<div class="pv"><div class="card"><h4>Hospedaje</h4>${S.map(x => `<dl><dt>Grupo</dt><dd>${esc(x.g)}</dd><dt>Hotel</dt><dd>${esc(x.h)}</dd>${x.dir ? `<dt>Dirección</dt><dd>${esc(x.dir)}</dd>` : ''}${x.ci ? `<dt>Entrada</dt><dd>${esc(fmtF(x.ci))}</dd>` : ''}${x.co ? `<dt>Salida</dt><dd>${esc(fmtF(x.co))}</dd>` : ''}</dl>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">') || '<p class="hint">Por capturar.</p>'}</div>
-          <div class="card"><h4>El evento incluye</h4>${C.length ? `<ul>${C.map(([, t]) => `<li>${t}</li>`).join('')}</ul>` : '<p class="hint">Por capturar.</p>'}${D.con.nota ? `<p class="hint" style="margin:8px 0 0">${esc(D.con.nota)}</p>` : ''}</div>
-          <div class="card" style="grid-column:1/-1"><h4>Agenda</h4>${A.length ? `<table class="ag">${A.map(x => `<tr><td>${esc(fmtF(x.f))}${x.h ? ' · ' + esc(x.h) : ''}</td><td><b>${esc(x.a)}</b>${x.l ? ' · ' + esc(x.l) : ''}</td></tr>`).join('')}</table>` : '<p class="hint">Por capturar.</p>'}</div></div>`;
+          <div class="card"><h4>Invitados</h4><dl><dt>Capturados</dt><dd>${D.inv.filter(x => x.n).length}</dd><dt>Con detalle</dt><dd>${D.inv.filter(x => x.n && ((x.con || []).length || x.ag)).length}</dd></dl><p class="hint" style="margin:8px 0 0">Lo que se considera y la agenda se muestran en el itinerario de cada invitado, según su detalle.</p></div></div>`;
       const P = EV.padre ? EVENTOS.find(x => x.inv === '/' + EV.padre) : null;
       if(P) c.innerHTML = `<div class="sec" style="margin-bottom:12px"><h3>Así se verá en /${esc(EV.padre)}</h3><div class="g3p">${P.sedes.map(([a, b]) => `<div class="mini"><b>${esc(a.startsWith('KO') ? a : 'KO ' + a)}</b><span>${esc(b)}</span></div>`).join('')}<div class="mini nuevo"><b>${esc(g.n || 'Nuevo grupo')}</b><span>${esc(S.map(x => [x.f, x.h].filter(Boolean).join(' · ')).join(' / ') || 'Fechas y hotel por capturar')}</span><em>Nuevo</em></div></div>
         <p class="hint" style="margin:8px 0 0">Mismo link para los 3 grupos: manifiestodevuelos.com/${esc(EV.padre)} · Reporte: manifiestodevuelos.com/${esc(EV.padre)}reporte</p></div>` + PVREST();
@@ -335,9 +342,11 @@ const CFG = (() => {
         <p class="hint" style="margin:8px 0 0">Invitados: manifiestodevuelos.com/${esc(g.slug || '…')} · Cliente: manifiestodevuelos.com/${esc(g.slug || '…')}reporte</p></div>
 `+PVREST(); }
     c.querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => { const p = el.dataset.p.split('.'); let o = D; while(p.length > 1) o = o[p.shift()]; o[p[0]] = el.value; if(el.dataset.p === 'gen.slug') el.value = o[p[0]] = el.value.replace(/[^A-Za-z0-9-]/g, ''); nav(); });
+    c.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const i = +b.dataset.det; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); });
+    c.querySelectorAll('[data-ic]').forEach(el => el.onchange = () => { const [i, k] = el.dataset.ic.split('.'), x = D.inv[+i]; x.con = x.con || []; x.con = el.checked ? [...new Set([...x.con, k])] : x.con.filter(z => z !== k); });
     c.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { const k = el.dataset.c; D.con.sel = el.checked ? [...new Set([...D.con.sel, k])] : D.con.sel.filter(x => x !== k); nav(); });
     c.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const k = b.dataset.add; D[k].push({...vacio()[k][0]}); pinta(); const r = $('cfg_c').querySelectorAll('.rw'); r[r.length - 1].querySelector('input').focus(); });
-    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.del.split('.'); D[k].splice(+i, 1); if(!D[k].length) D[k].push({...vacio()[k][0]}); pinta(); });
+    c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.del.split('.'); OPEN.clear(); D[k].splice(+i, 1); if(!D[k].length) D[k].push({...vacio()[k][0]}); pinta(); });
     const pb = $('cfg_pb'); if(pb) pb.onclick = () => { const L = $('cfg_pl').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean); if(!L.length) return;
       D.inv = D.inv.filter(x => x.n).concat(L.map(n => ({...vacio().inv[0], n}))); pinta(); msg(`${L.length} nombres agregados.`, 'ok'); }; };
   const cerrar = () => { $('cfg').hidden = true; document.body.style.overflow = ''; };
@@ -348,8 +357,8 @@ const CFG = (() => {
         body: JSON.stringify({slug: EV.slug || g.slug, enc, res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length}})});
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');
       REV = j.rev; if(EV.padre) EV.grupo = g.n || EV.grupo; else EV.n = g.n || EV.n; if(sedes.length) EV.sedes = sedes; if(g.fin) EV.fin = g.fin; EV.av = av(); EV.ninv = D.inv.filter(x => x.n).length; EV.rev = j.rev;
-      msg(`Guardado. ${av()} de 5 apartados completos.`, 'ok'); pintar(); }catch(e){ msg(e.message, 'bad'); } };
-  const abrir = async e => { if(!e) return; EV = e; TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.grupo || e.n; D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
+      msg(`Guardado. ${av()} de 3 apartados completos.`, 'ok'); pintar(); }catch(e){ msg(e.message, 'bad'); } };
+  const abrir = async e => { if(!e) return; EV = e; OPEN.clear(); TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.grupo || e.n; D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
     $('cfg_t').textContent = e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
     if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
     pinta(); };

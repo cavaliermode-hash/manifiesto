@@ -46,6 +46,7 @@ $txt = fn($v, $n = 140) => mb_substr(trim((string)$v), 0, $n);
 $sed = [];
 foreach (array_slice(is_array($r['sedes'] ?? null) ? $r['sedes'] : [], 0, 6) as $x) if (is_array($x)) $sed[] = [$txt($x[0] ?? '', 40), $txt($x[1] ?? '')];
 $res = ['n' => $txt($r['n'] ?? '', 80), 'fin' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['fin'] ?? '') ? $r['fin'] : '', 'sedes' => $sed,
+  'padre' => (is_string($r['padre'] ?? null) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $r['padre'])) ? $r['padre'] : '',
   'av' => max(0, min(5, (int)($r['av'] ?? 0))), 'inv' => max(0, min(5000, (int)($r['inv'] ?? 0))), 'act' => date('c')];
 
 $f = "$dir/{$d['slug']}.json";

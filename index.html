@@ -1440,10 +1440,11 @@ h2,.cday{font-weight:600!important}
 <script>
 /* Accesos internos (Staff y Reporte) solo en /staff: la página pública no muestra pestañas internas ni campos de acceso */
 const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
-const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK;
+const KOTM = /\/[a-z0-9]+telemarketing\/?$/i.test(location.pathname); // /KickOff2027telemarketing: Telemarketing del evento (pide contraseña de Staff si no hay sesión)
+const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK || KOTM;
 const REPORTE = /\/([a-z0-9]+)?reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
 /* .com: Staff y Telemarketing ya no se abren escribiendo la dirección; solo desde el botón Telemarketing del Panel de eventos (Entrar como Staff) */
-if(STAFF && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](tm|app)=1/.test(location.search)) location.replace('/#staff');
+if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](tm|app)=1/.test(location.search)) location.replace('/#staff');
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   const KOCOM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
@@ -1453,7 +1454,7 @@ if(STAFF && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](
     const cs = document.querySelector('#rep .cs, .cs'); const t = document.querySelectorAll('h2.ct'); t.forEach(h => { if(/Reporte de telemarketing/.test(h.textContent)){ const p = h.nextElementSibling; if(p && p.classList.contains('cs')) p.textContent = 'Avance del registro, confirmaciones y presupuesto del evento, actualizado al momento. Toca un estatus para ver el detalle por invitado.'; } }); } }
   else { document.title = 'Staff · Manifiesto';
   nav.insertAdjacentHTML('beforeend', '<button role="tab" data-tab="rep" aria-selected="false">Reporte</button><button role="tab" data-stf="1" aria-selected="false">Staff</button>');
-  if(!TELEMK && /[?&]tm=1/.test(location.search)){ document.title = 'Telemarketing · Staff'; nav.hidden = true; /* desde el Panel de Staff: directo a Claves de reserva, sin el menú Manifiesto/Reporte/Staff */
+  if(!TELEMK && (KOTM || /[?&]tm=1/.test(location.search))){ document.title = 'Telemarketing · Staff'; nav.hidden = true; /* desde el Panel de Staff: directo a Claves de reserva, sin el menú Manifiesto/Reporte/Staff */
     volver();
     const H = document.documentElement; H.classList.add('tmload'); /* oculta la página del evento mientras abre: no se ve el KO antes de Telemarketing */
     document.head.insertAdjacentHTML('beforeend', '<style>html.tmload body>*:not(#pwm){visibility:hidden!important}html.tmload body::after{content:"Abriendo Telemarketing…";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px system-ui,sans-serif;color:#126B30;background:#F7FAF8;z-index:9999}</style>');
@@ -3806,7 +3807,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 741;
+const APP_V = 742;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

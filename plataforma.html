@@ -166,10 +166,10 @@ const tarjeta = e => e.estado === 'prep'
   ? `<article class="pe prep"><div class="pt"><b>${esc(e.n)}</b><span class="tag gris">En preparación</span></div>
       ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}<p class="nota">${esc(e.nota || '')}</p>
       </article>`
-  : `<article class="pe"><div class="pt"><a class="pn" data-st href="${e.staff}" title="Abrir el evento">${esc(e.n)} <span aria-hidden="true">→</span></a><span class="tag">Activo</span></div>
+  : `<article class="pe"><div class="pt"><b>${esc(e.n)}</b><span class="tag">Activo</span></div>
       ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}
       <div class="links"><span>Invitados: manifiestodevuelos.com${esc(e.inv)}</span><span>Cliente: manifiestodevuelos.com${esc(e.rep)}</span></div>
-      <div class="aeb"><a class="btn p" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
+      <div class="aeb"><a class="btn p" data-st href="${e.staff}">Telemarketing</a><a class="btn" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
 const panel = L => { const A = L.filter(e => e.estado !== 'prep'), P = L.filter(e => e.estado === 'prep');
   $('pres').innerHTML = `<div><b>${A.length}</b><span>en curso</span></div><div><b>${P.length}</b><span>en preparación</span></div>`;
   $('p_act').innerHTML = A.map(tarjeta).join('') || '<p class="sub">Sin eventos en curso.</p>';

@@ -117,6 +117,7 @@ const legTxt = l => l ? `${l.v.replace(/^AEROMEXICO\s*/, 'AM ')} ${fcorta(l.f)} 
 const legEq = (a, b) => (!a && !b) || (a && b && ['v', 'f', 'o', 'd', 's', 'l'].every(k => String(a[k] || '') === String(b[k] || '')));
 const habDe = v => { v = N(v); if(vacio(v)) return ''; if(/NO COMPARTIR|^NADIE$|SOLA|SOLO|INDIVIDUAL|SENCILLA/.test(v)) return 'nocomp'; return 'compartida'; };
 const extDe = v => { const s = N(v); if(/NH/.test(s) && /(T2|TERMINAL 2)/.test(s)) return 'Hotel NH Terminal 2 (Aeropuerto CDMX)'; const t = tcase(v); return /^hotel/i.test(t) ? t : 'Hotel ' + t; };
+const mxn = n => { n = +n || 0; return n ? '$' + n.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : ''; };
 const amt = s => { const m = String(s || '').match(/\$\s?([\d,]+(?:\.\d+)?)/); return m ? +m[1].replace(/,/g, '') : 0; };
 const mx = n => '$' + (+n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const ROL = r => { const s = N(r); return s === 'PROMOTOR' ? 'Promotor' : s === 'AGENTE' ? 'Agente' : tcase(r) || 'Invitado'; };
@@ -413,7 +414,7 @@ function edForm(nombre, keep){
   <fieldset data-show="local cuenta"><legend>Estacionamiento</legend><div class="chips"><label><input type="radio" name="est" value="1" ${x.est ? 'checked' : ''}>Incluido</label><label><input type="radio" name="est" value="0" ${x.est ? '' : 'checked'}>No aplica</label></div></fieldset>
   <fieldset data-show="vuelo terrestre cuenta"><legend>Hospedaje</legend><div class="g g3">
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Habitación</div><div class="chips"><label><input type="radio" name="hab" value="compartida" ${x.hab !== 'nocomp' ? 'checked' : ''}>Compartida</label><label><input type="radio" name="hab" value="nocomp" ${x.hab === 'nocomp' ? 'checked' : ''}>Prefiere no compartir</label></div></div>
-    <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${hsA || ''}" inputmode="decimal" placeholder="Ej. 6396.80"></label>
+    <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${mxn(hsA)}" inputmode="decimal" placeholder="Ej. $6,396.80"></label>
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Sencilla</div><div class="chips">${[['opc', 'Opcional'], ['ok', 'Confirmada (pago pendiente)'], ['pag', 'Pagada']].map(([k, t]) => `<label><input type="radio" name="hse" value="${k}" ${hsE === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div></fieldset>
   <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs" placeholder="Ej. Las noches fuera de las fechas del evento corren por su cuenta.">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
@@ -423,6 +424,7 @@ function edForm(nombre, keep){
   const showT = () => { const t = (document.querySelector('#kxl [name=tipo]:checked') || {}).value; document.querySelectorAll('#kxl fieldset[data-show]').forEach(f => f.style.display = f.dataset.show.split(' ').includes(t) ? '' : 'none'); };
   document.querySelectorAll('#kxl [name=tipo]').forEach(r => r.onchange = showT); showT();
   const tot = () => { $('e_tot').value = (num($('e_tar').value) + num($('e_iva').value) + num($('e_otr').value)).toFixed(2); }; ['e_tar', 'e_iva', 'e_otr'].forEach(k => $(k).oninput = tot);
+  $('e_hs').onfocus = e => { const n = num(e.target.value); e.target.value = n ? String(n) : ''; }; $('e_hs').onblur = e => { e.target.value = mxn(num(e.target.value)); };
   const wire = () => box.querySelectorAll('.seg').forEach((sg, i) => { sg.querySelector('.num').textContent = i + 1; sg.querySelector('.del').onclick = () => { sg.remove(); wire(); };
     sg.querySelector('[data-k=a]').onchange = e => sg.querySelector('[data-otra]').style.visibility = e.target.value === 'OTRA' ? 'visible' : 'hidden';
     sg.querySelector('[data-sgb]').onclick = () => sgGds(sg, i);

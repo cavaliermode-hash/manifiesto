@@ -200,6 +200,7 @@ $('acc_f').onsubmit = async ev => { ev.preventDefault();
   if(!await abrir($('acc_pw').value)){ $('acc_e').textContent = 'Contraseña incorrecta.'; $('acc_pw').select(); return; }
   $('acc_e').textContent = ''; $('acc_pw').value = ''; dlg.close(); };
 document.querySelectorAll('[data-acceso]').forEach(b => b.onclick = () => { $('acc_e').textContent = ''; dlg.showModal(); $('acc_pw').focus(); }); /* siempre pide la contraseña */
+if(location.hash === '#panel'){ history.replaceState(null, '', '/'); const v = ses(); if(v) abrir(v.pw); } /* desde Telemarketing: regresa al menú de eventos del Staff */
 if(location.hash === '#staff'){ history.replaceState(null, '', '/'); try{ sessionStorage.removeItem('stf'); }catch(e){} } /* al salir de Staff se cierra la sesión */
 $('salir').onclick = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} PW = ''; $('panel').hidden = true; document.body.classList.remove('enpanel'); };
 dlg.querySelector('[data-cerrar]').onclick = () => dlg.close();

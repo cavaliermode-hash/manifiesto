@@ -1445,7 +1445,7 @@ if(STAFF && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   const KOCOM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
-  const volver = (u = '/#staff') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Cerrar este apartado y volver al menú de eventos">← Salir y regresar a eventos</a>'; };
+  const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Cerrar este apartado y volver al menú de eventos">← Salir y regresar a eventos</a>'; };
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true;
     if(KOCOM){ document.title = 'Reporte del cliente · Kick Off 2027'; volver('/'); /* el Reporte regresa a la página principal */
     const cs = document.querySelector('#rep .cs, .cs'); const t = document.querySelectorAll('h2.ct'); t.forEach(h => { if(/Reporte de telemarketing/.test(h.textContent)){ const p = h.nextElementSibling; if(p && p.classList.contains('cs')) p.textContent = 'Avance del registro, confirmaciones y presupuesto del evento, actualizado al momento. Toca un estatus para ver el detalle por invitado.'; } }); } }
@@ -3804,7 +3804,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 735;
+const APP_V = 736;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -250,9 +250,13 @@ const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0'
 const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' ? 'prep' : 'act';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* Eventos públicos: los fijos en curso + los que el Staff va capturando (resumen público de eventos.php) */
-const pintaPub = (X = []) => { const L = EVENTOS.filter(e => est(e) === 'act').map(e => ({...e, extra: []})), hoy = HOY;
-  X.filter(x => x.n && x.sedes && x.sedes.length && !(x.fin && x.fin < hoy)).forEach(x => { const p = x.padre && L.find(e => e.inv === '/' + x.padre);
-    if(p) x.sedes.forEach(sd => p.extra.push([x.n || sd[0], sd[1]])); else if(!EVENTOS.some(e => e.slug === x.slug)) L.push({n: x.n, sedes: x.sedes, prox: true, extra: []}); });
+const pintaPub = (X = []) => { const L = EVENTOS.filter(e => est(e) === 'act').map(e => ({...e, extra: []})), hoy = HOY, PC = 'Fechas y sede por confirmar';
+  /* eventos en preparación (fijos + capturados por Staff): se muestran aunque aún no estén listos */
+  const P = EVENTOS.filter(e => est(e) === 'prep').map(e => { const x = X.find(y => y.slug === e.slug) || {}; return {...e, ...x, grupo: e.grupo, padre: x.padre || e.padre, sedes: (x.sedes && x.sedes.length) ? x.sedes : []}; });
+  X.filter(x => x.slug && !EVENTOS.some(e => e.slug === x.slug)).forEach(x => P.push({...x, sedes: x.sedes || []}));
+  P.filter(x => x.n && !(x.fin && x.fin < hoy)).forEach(x => { const p = x.padre && L.find(e => e.inv === '/' + x.padre), S = x.sedes.filter(sd => sd && (sd[0] || sd[1]));
+    if(p){ if(S.length) S.forEach(sd => p.extra.push([x.grupo || sd[0] || x.n, sd[1] || PC])); else p.extra.push([x.grupo || x.n, PC]); }
+    else L.push({n: x.n, sedes: S.length ? S.map(sd => [sd[0] || 'Sede', sd[1] || PC]) : [['Sede', PC]], prox: true, extra: []}); });
   document.getElementById('evs').innerHTML = L.map(e => `<article class="ev"><div>
   <h3>${esc(e.n)} <span class="tag${e.prox ? ' gris' : ''}">${e.prox ? 'Próximamente' : 'Activo'}</span></h3>
   <ul>${e.sedes.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)}</li>`).join('')}${e.extra.map(([a, b]) => `<li><b>${esc(a)}</b> · ${esc(b)} <span class="tag gris sm">Próximamente</span></li>`).join('')}</ul></div></article>`).join(''); };

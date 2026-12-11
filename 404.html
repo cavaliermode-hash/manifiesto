@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Página no encontrada · Itinerarios de viaje</title>
 <link rel="icon" type="image/png" href="/favicon.png">
+<script>/* Sin pantalla de error: manda directo a la consulta de itinerarios del evento */
+if(!/^\/kickoff2027\/?$/i.test(location.pathname)) location.replace((/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) ? '/KickOff2027' : '/') + location.search);</script>
 <style>
   :root{--ink:#16301F;--muted:#3B5446;--green:#136c34;--bg:#F3F8F4}
   *{box-sizing:border-box}
@@ -22,7 +24,7 @@
   <img class="ic" src="/icon-192.png" alt="Manifiesto de itinerarios">
   <h1>Página no encontrada</h1>
   <p>La dirección que abrió no existe o cambió. Regrese al inicio y escriba su nombre completo para consultar su itinerario.</p>
-  <a class="btn" href="/">Ir a consultar mi itinerario</a>
+  <a class="btn" href="/" id="ir">Ir a consultar mi itinerario</a>
 </main>
 </body>
 </html>

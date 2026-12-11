@@ -7,6 +7,14 @@ RewriteEngine On
 # Forzar HTTPS
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# .com: el buscador de itinerarios de cada evento vive en /NombreDelEvento (Staff, Reporte y Telemarketing no cambian).
+# La raíz manda al evento vigente, así los links ya enviados (www.manifiestodevuelos.com) siguen funcionando.
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^$ /KickOff2027 [R=302,L]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^kickoff2027/+$ /KickOff2027 [R=301,NC,L]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteRule ^kickoff2027$ index.html [NC,L]
 # Cada dominio tiene su propio evento: el .com lee sus datos de eventos/com/ o de lo publicado desde /staff (datos.php elige el más reciente; el .net usa los de la raíz)
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteRule ^data\.json$ datos.php [L]

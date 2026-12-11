@@ -11,7 +11,7 @@
 <meta name="description" content="Consulte su itinerario para ConoceMet by MetLife: vuelos, traslados y hospedaje contemplados en su invitación. 3 de diciembre de 2026, Ciudad de México.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
-<meta property="og:url" content="https://www.manifiestodevuelos.com/">
+<meta property="og:url" content="https://www.manifiestodevuelos.com/KickOff2027">
 <meta property="og:title" content="Itinerarios de viaje · ConoceMet by MetLife">
 <meta property="og:description" content="Consulte sus vuelos, traslados y hospedaje para el evento del 3 de diciembre de 2026 en la Ciudad de México.">
 <meta property="og:image" content="https://www.manifiestodevuelos.com/og-image.jpg">
@@ -3788,7 +3788,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 726;
+const APP_V = 727;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4234,7 +4234,7 @@ const koTxt = (r, e, md) => { const x = kXr(r, e), b = t => md ? `*${t}*` : t, L
     if(r.pe || r.vu || r.tc != null){ L.push('', `▸ ${b('HOSPEDAJE')}`, `• Hotel: ${e.sede}`, `• Check-in: ${x.ci}`, `• Check-out: ${x.co}`, `• Noches: ${x.noches}`); if(r.hs) L.push(`• ${r.hs}`); } }
   (r.notas || []).filter(n => n.k === 'ko').forEach(n => L.push('', n.t));
   if(e.ag){ L.push('', `▸ ${b('PROGRAMA DEL EVENTO')}`); e.ag.forEach(([dia, A, dc]) => { L.push(b(dia) + (dc ? ` (${dc})` : '')); A.forEach(([h, t]) => L.push(`• ${h} ${t}`)); }); L.push('Agenda sujeta a cambios.'); }
-  L.push('', `Consulte su itinerario en www.manifiestodevuelos.com con su nombre completo.`, '', `Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en ${b(e.n + ' 2027')}.`, '', (CFG && CFG.yo) || '', (CFG && CFG.firma) || '');
+  L.push('', `Consulte su itinerario en www.manifiestodevuelos.com/KickOff2027 con su nombre completo.`, '', `Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en ${b(e.n + ' 2027')}.`, '', (CFG && CFG.yo) || '', (CFG && CFG.firma) || '');
   return L.join('\n').replace(/\n{3,}/g, '\n\n').trim(); };
 /* HTML para correo (estilos en línea, compatible con Outlook) */
 const koMail = (r, e) => { const x = kXr(r, e), F = 'font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222', G = '#126B30';
@@ -4253,7 +4253,7 @@ const koMail = (r, e) => { const x = kXr(r, e), F = 'font-family:Calibri,Arial,s
   (r.notas || []).filter(n => n.k === 'ko').forEach(n => { h += p(`<i>${esc2(n.t)}</i>`); });
   if(e.ag){ h += `<tr><td style="padding:10px 0 4px"><p style="${F};font-weight:bold;color:${G};margin:0">Programa del evento</p></td></tr>`;
     e.ag.forEach(([dia, A, dc]) => { h += p(`<b>${dia}</b>${dc ? ` · ${dc}` : ''}<br>${A.map(([hh, t]) => `${hh} · ${t}`).join('<br>')}`); }); h += p('<i>Agenda sujeta a cambios.</i>'); }
-  h += p('&nbsp;') + p(`Puede consultar su itinerario en <b>www.manifiestodevuelos.com</b> con su nombre completo.`) + p(`Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.`);
+  h += p('&nbsp;') + p(`Puede consultar su itinerario en <b>www.manifiestodevuelos.com/KickOff2027</b> con su nombre completo.`) + p(`Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.`);
   h += p('&nbsp;') + p(`${esc2((CFG && CFG.yo) || '')}<br>${esc2((CFG && CFG.firma) || '')}`) + '</table>';
   return h; };
 /* Invitación y confirmación del .com con el MISMO diseño del .net (ConoceMet): Calibri 11, barras verdes, bloques amarillos,

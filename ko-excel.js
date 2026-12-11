@@ -221,7 +221,7 @@ async function armar(d, T, R, pw){
   return out;
 }
 
-/* ================= Segmentos desde GDS (Amadeus) ================= */
+/* ================= Segmentos desde GDS (Sabre / Amadeus) ================= */
 const AIRC = {AM: 'AEROMEXICO', Y4: 'VOLARIS', VB: 'VIVA AEROBUS', UA: 'UNITED', AA: 'AMERICAN', DL: 'DELTA', CM: 'COPA', AV: 'AVIANCA', IB: 'IBERIA'};
 const MESG = {JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12};
 const hGds = t => { const m = String(t).match(/^(\d{1,2}?)(\d{2})([APN])?$/); if(!m) return ''; let h = +m[1] || 0; const mi = +m[2], ap = m[3];
@@ -398,9 +398,8 @@ function edForm(nombre, keep){
     <div class="g g3"><label class="f">PNR (clave de reserva)<input id="e_cl" value="${esc(x.cl || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (llegada)<input id="e_ci" value="${esc(x.ci || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (regreso)<input id="e_cr" value="${esc(x.cr || '')}" style="text-transform:uppercase"></label></div>
     <div class="gdsbar"><p class="hint" style="margin:0">El formato de la hora es de 0 a 24 h (ej. 07:35, 18:47). Máximo 2 segmentos de ida y 2 de regreso.</p><button type="button" class="gdsbtn" id="e_gds" aria-expanded="false">SEGMENTOS <b>GDS</b></button></div>
     <div id="e_gdsp" class="gdsp" hidden><div class="gdsh"><b>SEGMENTOS</b><span id="e_gdsn" class="gdsn"></span></div>
-      <textarea id="e_gdst" spellcheck="false" placeholder="  2  AM 701 N 20JAN 3 HMOMEX HK1  0605 0945  20JAN  E  AM/ABC123\n  3  AM 714 N 21JAN 4 MEXHMO HK1  2135 2335  21JAN  E  AM/ABC123"></textarea>
-      <p class="kxm2" style="font-size:13px;margin:6px 0">Pega el itinerario tal como sale de <b>Amadeus</b> (despliega la reserva con <code>RT</code> y copia las líneas de los segmentos). Las líneas del pasajero, de contacto y <code>SEE RTSVC</code> se ignoran solas. Ejemplo:<br><code style="white-space:pre;display:block;margin-top:4px;font-size:12px">  2  AM 701 N 20JAN 3 HMOMEX HK1  0605 0945  20JAN  E  AM/ABC123
-  3  AM 714 N 21JAN 4 MEXHMO HK1  2135 2335  21JAN  E  AM/ABC123</code></p>
+      <textarea id="e_gdst" spellcheck="false" placeholder=" 1  AM 701 N 20JAN 3 HMOMEX DK1  0605 0945  20JAN  E  0 7M8 R\n 2  AM 714 N 21JAN 4 MEXHMO DK1  2135 2335  21JAN  E  0 7M8 R"></textarea>
+      <p class="kxm2" style="font-size:13px;margin:6px 0">Pega el itinerario tal como sale de <b>Sabre o Amadeus</b> (se ignoran las líneas de código compartido y <code>SEE RTSVC</code>). Acepta horas con A / P (418P → 16:18) o de 24 horas (1615), estatus como SS1 o HK1, y llegadas al día siguiente (+1 o #).</p>
       <div id="e_gdsv"></div>
       <div class="kxr" style="margin-top:8px"><button type="button" class="kxp1" id="e_gdsok" disabled>Usar estos segmentos</button><button type="button" class="kxp2" id="e_gdsx">Borrar y pegar otra</button></div></div>
     <div id="e_segs">${segs.map(segHTML).join('')}</div>
@@ -432,8 +431,8 @@ function edForm(nombre, keep){
   const sgGds = (sg, i) => { const old = $('kxsg'); if(old) old.remove();
     $('kxl').insertAdjacentHTML('beforeend', `<div id="kxsg" role="dialog" aria-modal="true" aria-label="Segmento ${i + 1} desde GDS"><div class="sgm">
       <div class="sgmh"><div><b>SEGMENTO ${i + 1}</b> <span>· GDS</span></div><button type="button" class="sgx" id="sg_x" aria-label="Cerrar">${XS}</button></div>
-      <p class="hint" style="margin:0 0 8px">Pega la línea de este segmento tal como sale en Amadeus (ej. <code>2  AM 701 N 20JAN 3 HMOMEX HK1  0605 0945  20JAN  E  AM/ABC123</code>).</p>
-      <textarea id="sg_t" spellcheck="false" rows="2" placeholder="  2  AM 701 N 20JAN 3 HMOMEX HK1  0605 0945  20JAN  E  AM/ABC123"></textarea>
+      <p class="hint" style="margin:0 0 8px">Pega la línea de este segmento tal como sale en Sabre o Amadeus.</p>
+      <textarea id="sg_t" spellcheck="false" rows="2" placeholder=" 1  AM 701 N 20JAN 3 HMOMEX DK1  0605 0945  20JAN  E  0 7M8 R"></textarea>
       <div id="sg_v"></div>
       <div class="kxr" style="margin-top:12px"><button type="button" class="kxp1" id="sg_ok" disabled>Guardar en segmento ${i + 1}</button><button type="button" class="kxp2" id="sg_c">Cancelar</button></div></div></div>`);
     const t = $('sg_t'); let g = null;

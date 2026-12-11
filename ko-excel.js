@@ -360,10 +360,14 @@ async function editar(nombre){
     ED = {d, T, R, act: d.actualizado}; nombre ? edForm(nombre) : edPick(''); }
   catch(err){ pinta(`<div class="kxe">${esc(err.message || String(err))}</div>`); }
 }
-function edPick(q){
-  const L = ED.T.filas.filter(x => !q || N(x.n).includes(N(q))).sort((a, b) => a.n.localeCompare(b.n, 'es'));
-  pinta(`<label class="f">Buscar invitado<input id="kxq" value="${esc(q)}" placeholder="Nombre o apellido" autocomplete="off"></label><div class="picker" style="margin-top:8px">${L.map(x => `<button type="button" data-n="${esc(x.n)}"><span>${esc(tcase(x.n))}</span><small>${esc((x.ev || []).map(k => EVN[k] || k).join(', '))} · ${esc(x.tipo || '')}</small></button>`).join('') || '<p style="padding:10px">Sin resultados</p>'}</div>`);
-  const i = document.getElementById('kxq'); i.focus(); i.setSelectionRange(q.length, q.length); i.oninput = () => edPick(i.value);
+function edPick(q, ev){
+  const evs = [...new Set(ED.T.filas.flatMap(x => x.ev || []))].sort((a, b) => Object.keys(EVN).indexOf(a) - Object.keys(EVN).indexOf(b));
+  ev = evs.includes(ev) ? ev : (ED.ev && evs.includes(ED.ev) ? ED.ev : evs[0]); ED.ev = ev;
+  const L = ED.T.filas.filter(x => (x.ev || []).includes(ev) && (!q || N(x.n).includes(N(q)))).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  const tabs = evs.length > 1 ? `<div class="kxs" role="tablist" aria-label="Evento">${evs.map(k => `<button type="button" role="tab" data-ev="${esc(k)}" aria-selected="${k === ev}" class="${k === ev ? 'kxp1' : 'kxp2'}" style="padding:7px 14px">${esc(EVN[k] || k)} <b>${ED.T.filas.filter(x => (x.ev || []).includes(k)).length}</b></button>`).join('')}</div>` : '';
+  pinta(`${tabs}<label class="f">Buscar invitado en ${esc(EVN[ev] || ev || '')}<input id="kxq" value="${esc(q)}" placeholder="Nombre o apellido" autocomplete="off"></label><div class="picker" style="margin-top:8px">${L.map(x => `<button type="button" data-n="${esc(x.n)}"><span>${esc(tcase(x.n))}</span><small>${esc(x.rol || '')}${x.tipo ? ' · ' + esc(x.tipo) : ''}</small></button>`).join('') || '<p style="padding:10px">Sin resultados</p>'}</div>`);
+  const i = document.getElementById('kxq'); i.focus(); i.setSelectionRange(q.length, q.length); i.oninput = () => edPick(i.value, ev);
+  document.querySelectorAll('#kxl [data-ev]').forEach(b => b.onclick = () => edPick('', b.dataset.ev));
   document.querySelectorAll('#kxl .picker [data-n]').forEach(b => b.onclick = () => edForm(b.dataset.n));
 }
 const vSplit = v => { const s = N(v); const a = AER.find(([k]) => k !== 'OTRA' && s.startsWith(k)); return a ? {a: a[0], n: s.slice(a[0].length).trim(), o: ''} : {a: s ? 'OTRA' : 'AEROMEXICO', n: (s.match(/(\d+)\s*$/) || [])[1] || '', o: s.replace(/\s*\d+\s*$/, '')}; };
@@ -415,7 +419,7 @@ function edForm(nombre, keep){
   <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs" placeholder="Ej. Las noches fuera de las fechas del evento corren por su cuenta.">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
   <div id="e_err"></div>
-  <div class="kxr"><button type="button" class="kxp1" id="e_prev">Vista previa</button><button type="button" class="kxp2" id="e_back">Elegir otro invitado</button></div>`);
+  <div class="kxr"><button type="button" class="kxp1" id="e_prev">Vista previa</button></div>`);
   const $ = id => document.getElementById(id), box = $('e_segs');
   const showT = () => { const t = (document.querySelector('#kxl [name=tipo]:checked') || {}).value; document.querySelectorAll('#kxl fieldset[data-show]').forEach(f => f.style.display = f.dataset.show.split(' ').includes(t) ? '' : 'none'); };
   document.querySelectorAll('#kxl [name=tipo]').forEach(r => r.onchange = showT); showT();
@@ -467,7 +471,6 @@ function edForm(nombre, keep){
       if(I.length > 2 || Rg.length > 2){ $('e_gdsv').insertAdjacentHTML('beforeend', '<div class="kxe" style="margin:6px 0">Máximo 2 segmentos de ida y 2 de regreso.</div>'); return; }
       box.innerHTML = G.map((g, i) => segHTML(g, i)).join(''); wire(); $('e_gdsp').hidden = true; $('e_gds').setAttribute('aria-expanded', 'false');
       box.insertAdjacentHTML('beforebegin', `<div class="kxo" id="e_gdsmsg" style="margin:8px 0">Se cargaron ${G.length} segmento${G.length === 1 ? '' : 's'} desde el GDS. Revísalos y toca Vista previa.</div>`); setTimeout(() => { const z = $('e_gdsmsg'); if(z) z.remove(); }, 6000); }; }
-  $('e_back').onclick = () => edPick('');
   $('e_prev').onclick = () => { try{ const nx = edLeer(); edPreview(nx); }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
 }
 function edLeer(){

@@ -62,16 +62,21 @@ dialog#acc::backdrop{background:rgba(12,40,24,.45)}
 button.btn{cursor:pointer}
 body.enpanel>header,body.enpanel>main,body.enpanel>footer{display:none}
 #panel .ph{background:#fff;border-bottom:4px solid var(--green)}#panel .ph .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:16px;gap:12px}
-#panel .pm{padding-top:40px;padding-bottom:50px}.ptit{margin:8px 0 8px}
-.pres{display:flex;gap:12px;margin:6px 0 10px;flex-wrap:wrap}.pres div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:150px}
-.pres b{font:700 34px/1 var(--display);display:block}.pres span{color:var(--muted);font-size:14px}
-.psec{margin-top:30px}.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
-.pe{background:#fff;border:1px solid var(--line);border-left:6px solid var(--green);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
-.pe .pt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}.pe .pt .pn{text-decoration:none;color:var(--ink)}.pe .pt .pn:hover{color:var(--green)}.pe .pt .pn span{color:var(--green)}.pe .pt b,.pe .pt .pn{font:700 24px/1.05 var(--display);text-transform:uppercase;letter-spacing:.03em}
-.pe small{color:var(--muted);font-size:14.5px}.pe small strong{color:var(--ink);font-weight:600}
-.pe .links{display:flex;flex-direction:column;font-size:13.5px;color:var(--muted);margin-top:6px}
-.pe .aeb{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pe .btn{padding:9px 16px;font-size:15px}
-.pe.prep{border-left-color:#A9B8AE;background:#FBFCFB}.pe .nota{margin:6px 0 0;font-size:14.5px;color:var(--ink)}
+.pm{padding-top:30px;padding-bottom:50px}
+.phd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}.ptit{font-size:40px!important;margin:0 0 4px!important}
+.pres{display:flex;gap:6px;flex-wrap:wrap}.pres button{display:flex;align-items:baseline;gap:7px;font:600 14px var(--body);color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.pres button b{font:700 18px/1 var(--display);color:var(--ink)}.pres button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}.pres button[aria-selected=true] b{color:#fff}
+.pq{width:100%;font:500 16px var(--body);padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:#fff}.pq:focus{outline:none;border-color:var(--green)}
+.tb{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(160px,1fr) minmax(220px,1.5fr) 140px 320px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.tr.th{border-top:0;background:#F2F7F3;font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-block:9px}
+.c-n b{font:700 19px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.c-s{display:flex;flex-direction:column;font-size:14px;color:var(--muted);line-height:1.4}.c-s strong{color:var(--ink);font-weight:600;margin-right:4px}
+.c-a{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.c-a em{font-style:normal;font-size:13.5px;color:var(--muted);text-align:right}
+.ra{text-align:right}.c-e .tag{white-space:nowrap;margin:0}.btn.sm{padding:7px 13px;font-size:14px}
+.tr.prep{background:#FBFCFB}.tr.prep .c-n b{color:#4A5E52}
+.vacio{text-align:center;margin-top:14px}
+@media(max-width:980px){.tr{grid-template-columns:1fr auto}.tr.th{display:none}.c-s{grid-column:1/-1;order:3}.c-a{grid-column:1/-1;order:4;justify-content:flex-start}.c-a em{text-align:left}}
 .tag.gris{background:#EEF2EF;color:var(--muted)}.btn.off{border-color:#C9D5CD;color:#8A9A90;background:#F3F6F4;cursor:not-allowed}.btn.off:hover{background:#F3F6F4;color:#8A9A90;border-color:#C9D5CD}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 34px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -122,12 +127,14 @@ header{border-bottom:0}
     <button type="button" class="btn" id="salir">Salir</button>
   </div></header>
   <main class="wrap pm">
-    <div class="eyebrow">Staff</div>
-    <h1 class="ptit">Eventos</h1>
-    <p class="lead" style="margin-bottom:10px">Cada evento se abre por separado, con su propia información, formato y Staff.</p>
-    <div class="pres" id="pres"></div>
-    <h2 class="psec">En curso</h2><div class="pl" id="p_act"></div>
-    <h2 class="psec">En preparación</h2><p class="sub">Eventos que se están armando o subiendo; se abren cuando su información esté cargada.</p><div class="pl" id="p_prep"></div>
+    <div class="phd"><div><h1 class="ptit">Eventos</h1><p class="sub" style="margin:0">Cada evento se gestiona por separado, con su propia información.</p></div>
+      <div class="pres" id="pres" role="tablist" aria-label="Filtrar eventos"></div></div>
+    <input class="pq" id="pq" type="search" placeholder="Buscar evento, sede o fecha" aria-label="Buscar evento">
+    <div class="tb" role="table" aria-label="Eventos">
+      <div class="tr th" role="row"><span role="columnheader">Evento</span><span role="columnheader">Sedes y fechas</span><span role="columnheader">Estatus</span><span role="columnheader" class="ra">Acciones</span></div>
+      <div id="p_rows"></div>
+    </div>
+    <p class="sub vacio" id="p_vac" hidden>No hay eventos con ese filtro.</p>
   </main>
 </div>
 
@@ -137,7 +144,7 @@ const EVENTOS = [
   {n: 'Kick Off 2027', activo: true, sedes: [['Promotores', '18 y 19 de enero · Hyatt Regency, Ciudad de México'], ['Agentes', '20 y 21 de enero · Barceló Santa Fe, Ciudad de México']],
    inv: '/KickOff2027', rep: '/KickOff2027reporte', staff: '/staff', tlmk: '/telemarketing',
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' /* huella de la contraseña de Staff del evento (no la contraseña) */},
-  {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: recibir el Excel con invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
+  {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
 ];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -148,19 +155,24 @@ document.getElementById('evs').innerHTML = EVENTOS.filter(e => e.estado !== 'pre
 const dlg = document.getElementById('acc'), $ = id => document.getElementById(id);
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 let PW = '';
-const tarjeta = e => e.estado === 'prep'
-  ? `<article class="pe prep"><div class="pt"><b>${esc(e.n)}</b><span class="tag gris">En preparación</span></div>
-      ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}<p class="nota">${esc(e.nota || '')}</p>
-      </article>`
-  : `<article class="pe"><div class="pt"><b>${esc(e.n)}</b><span class="tag">Activo</span></div>
-      ${e.sedes.map(([a, b]) => `<small><strong>${esc(a)}</strong> · ${esc(b)}</small>`).join('')}
-      <div class="links"><span>Invitados: manifiestodevuelos.com${esc(e.inv)}</span><span>Cliente: manifiestodevuelos.com${esc(e.rep)}</span></div>
-      <div class="aeb"><a class="btn p" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn" href="${e.inv}">Itinerarios</a><a class="btn" href="${e.rep}">Reporte del cliente</a></div></article>`;
-const panel = L => { const A = L.filter(e => e.estado !== 'prep'), P = L.filter(e => e.estado === 'prep');
-  $('pres').innerHTML = `<div><b>${A.length}</b><span>en curso</span></div><div><b>${P.length}</b><span>en preparación</span></div>`;
-  $('p_act').innerHTML = A.map(tarjeta).join('') || '<p class="sub">Sin eventos en curso.</p>';
-  $('p_prep').innerHTML = P.map(tarjeta).join('') || '<p class="sub">Sin eventos en preparación.</p>';
-  $('panel').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
+let FIL = 'todos', LST = [];
+const fila = e => { const prep = e.estado === 'prep';
+  return `<div class="tr${prep ? ' prep' : ''}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ')).toLowerCase())}">
+    <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
+    <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
+    <span class="c-e" role="cell"><span class="tag${prep ? ' gris' : ''}">${prep ? 'En preparación' : 'En curso'}</span></span>
+    <span class="c-a" role="cell">${prep ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
+      : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a><a class="btn sm" href="${e.inv}" target="_blank" rel="noopener">Itinerarios</a><a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Reporte</a>`}</span></div>`; };
+const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase();
+  const L = LST.filter(e => (FIL === 'todos' || (FIL === 'prep') === (e.estado === 'prep'))).sort((a, b) => (a.estado === 'prep') - (b.estado === 'prep'));
+  $('p_rows').innerHTML = L.map(fila).join('');
+  let n = 0; $('p_rows').querySelectorAll('.tr').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if(ok) n++; });
+  $('p_vac').hidden = n > 0;
+  $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} }); };
+const panel = L => { LST = L; const A = L.filter(e => e.estado !== 'prep').length, P = L.length - A;
+  $('pres').innerHTML = [['todos', 'Todos', L.length], ['act', 'En curso', A], ['prep', 'En preparación', P]].map(([k, t, c]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${c}</b>${t}</button>`).join('');
+  $('pres').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; $('pres').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); pintar(); });
+  $('pq').oninput = pintar; pintar();
   document.body.classList.add('enpanel'); $('panel').hidden = false; scrollTo(0, 0); };
 const ses = () => { try{ const v = JSON.parse(sessionStorage.getItem('stf') || 'null'); return v && Date.now() - v.t < 36e5 ? v : null; }catch(e){ return null; } };
 const abrir = async pw => { const h = await sha(pw.trim().toLowerCase()), L = EVENTOS.filter(e => e.h === h); if(!L.length) return false;

@@ -165,7 +165,7 @@ const EVENTOS = [
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' /* huella de la contraseña de Staff del evento (no la contraseña) */},
   {n: 'Kick Off 2027 · WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'},
-  {n: 'ConoceMet', fin: '2026-12-03', sedes: [['Sede', '3 de diciembre de 2026 · Torre Manacar, Ciudad de México']], staff: 'https://www.manifiestodevuelos.net/staff',
+  {n: 'ConoceMet', fin: '2026-12-03', sedes: [['Sede', '3 de diciembre de 2026 · Torre Manacar, Ciudad de México']], rep: 'https://www.manifiestodevuelos.net/reporte',
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
 ];
 /* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
@@ -187,7 +187,7 @@ const fila = e => { const t = est(e);
     <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<em>${esc(e.nota || 'Pendiente de información')}</em>`
-      : t === 'pas' ? (e.staff ? `<a class="btn sm" href="${e.staff}${/^https?:/.test(e.staff) ? '' : '?tm=1'}"${/^https?:/.test(e.staff) ? ' target="_blank" rel="noopener"' : ' data-st'}>Consultar</a>` : '<em>Archivado</em>')
+      : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
       : `<a class="btn p sm" data-st href="${e.staff}?tm=1">Telemarketing</a>`}</span></div>`; };
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
   const L = LST.filter(e => FIL === 'todos' ? est(e) !== 'pas' : est(e) === FIL).sort((a, b) => ord[est(a)] - ord[est(b)] || (FIL === 'pas' ? (b.fin || '').localeCompare(a.fin || '') : 0));

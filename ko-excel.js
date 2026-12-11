@@ -221,7 +221,26 @@ async function armar(d, T, R, pw){
   return out;
 }
 
-const api = {leerExcel, comparar, armar, N, canonN};
+/* ================= Segmentos desde GDS (Sabre / Amadeus) ================= */
+const AIRC = {AM: 'AEROMEXICO', Y4: 'VOLARIS', VB: 'VIVA AEROBUS', UA: 'UNITED', AA: 'AMERICAN', DL: 'DELTA', CM: 'COPA', AV: 'AVIANCA', IB: 'IBERIA'};
+const MESG = {JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12};
+const hGds = t => { const m = String(t).match(/^(\d{1,2}?)(\d{2})([APN])?$/); if(!m) return ''; let h = +m[1] || 0; const mi = +m[2], ap = m[3];
+  if(ap === 'P' && h < 12) h += 12; if(ap === 'A' && h === 12) h = 0; if(ap === 'N') h = 12; return h > 23 || mi > 59 ? '' : `${p2(h)}:${p2(mi)}`; };
+function leerGds(txt, base){
+  const out = [], hoy = new Date();
+  for(const raw of String(txt || '').toUpperCase().split(/\r?\n/)){
+    const m = raw.match(/^\s*(\d{1,2})\s+([A-Z0-9]{2})\s*(\d{1,4})\s*([A-Z])?\s+(\d{1,2})(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(?:[1-7]\s+|[A-Z]{2}\s+)?\*?([A-Z]{3})\s*([A-Z]{3})\b(?:\s*\*?\s*[A-Z]{2}\d{1,2})?\s+(\d{3,4}[APN]?)\s+(\d{3,4}[APN]?)(\s*[+#]\d?)?/);
+    if(!m) continue;
+    const mes = MESG[m[6]], y = mes >= 12 && hoy.getMonth() >= 10 ? hoy.getFullYear() : (hoy.getMonth() >= 10 ? hoy.getFullYear() + 1 : hoy.getFullYear());
+    out.push({n: +m[1], v: ((AIRC[m[2]] || m[2]) + ' ' + (+m[3])).trim(), f: `${y}-${p2(mes)}-${p2(+m[5])}`, o: m[7], d: m[8], s: hGds(m[9]), l: hGds(m[10]), mas: !!m[11]});
+  }
+  /* ida: hasta llegar a la ciudad del evento (MEX); lo demás es regreso */
+  const dest = base || 'MEX'; let llego = false;
+  out.forEach(sg => { sg.dir = llego ? 'reg' : 'ida'; if(sg.d === dest) llego = true; });
+  return out;
+}
+
+const api = {leerExcel, comparar, armar, N, canonN, leerGds: (t, b) => leerGds(t, b)};
 if(typeof module !== 'undefined' && module.exports){ module.exports = api; return; }
 
 /* ---------- interfaz (navegador) ---------- */
@@ -309,15 +328,27 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 #kxl label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#5C6B66;font-weight:600}#kxl label.f input,#kxl label.f select,#kxl label.f textarea{font:15px inherit;color:#16301F;padding:8px 10px;border:1.5px solid #D9E3DC;border-radius:9px;background:#fff;min-width:0}
 #kxl label.f textarea{min-height:64px;resize:vertical;font-family:inherit}#kxl label.f select{flex:none!important;height:40px!important;min-height:0!important;max-height:40px!important;padding:6px 10px!important;font-size:15px!important;appearance:auto}#kxl label.f input,#kxl label.f select{height:40px;line-height:normal;box-sizing:border-box;width:100%;margin:0}#kxl fieldset{min-width:0;overflow:hidden}#kxl .seg .tp{flex-wrap:wrap}#kxl .seg .tp label{display:flex;gap:5px;align-items:center;cursor:pointer}#kxl .g{display:grid;gap:10px}#kxl .g2{grid-template-columns:repeat(2,1fr)}#kxl .g3{grid-template-columns:repeat(3,1fr)}#kxl .g4{grid-template-columns:repeat(4,1fr)}
 #kxl .seg{border:1px solid #D9E3DC;border-radius:12px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:46px 1fr;gap:10px;background:#FBFDFC}
-#kxl .seg .num{font:700 20px inherit;color:#0F5A2E;text-align:center;padding-top:22px}#kxl .sgw{min-width:0}#kxl .seg .sg{display:grid;gap:8px;align-items:end}#kxl .sg1{grid-template-columns:140px minmax(0,1.4fr) repeat(4,minmax(0,1fr))}#kxl .sg2{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.8fr) 42px;margin-top:8px}
+#kxl .seg .num{font:700 20px inherit;color:#0F5A2E;text-align:center;padding-top:22px}#kxl .sgw{min-width:0}#kxl .seg .sg{display:grid;gap:8px;align-items:end}#kxl .sg1{grid-template-columns:140px minmax(0,1.4fr) repeat(4,minmax(0,1fr))}#kxl .sg2{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.7fr) auto 42px;margin-top:8px}#kxl .sgb{height:40px;white-space:nowrap}
 #kxl .seg .tp{display:flex;gap:10px;align-items:center;font-size:14px;padding-bottom:8px}#kxl .seg .del{background:#E5484D;border:0;color:#fff;padding:0;width:42px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px}
 #kxl .chips{display:flex;gap:8px;flex-wrap:wrap}#kxl .chips label{border:1.5px solid #D9E3DC;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}#kxl .chips input{margin:0}
 #kxl .chips label:has(input:checked){border-color:#0F5A2E;background:#E8F2EB;font-weight:600}
 #kxl .hint{font-size:13px;color:#B7791F;font-weight:600;margin:4px 0 0}#kxl .pv{white-space:pre-wrap;background:#F4FAF6;border:1px solid #D9E3DC;border-radius:10px;padding:12px 14px;font-size:13.5px;max-height:420px;overflow:auto}
 #kxl .kxt{display:flex;gap:6px;margin-bottom:6px}#kxl .kxt button{font:600 13.5px inherit;padding:7px 12px;border-radius:999px;border:1.5px solid #D9E3DC;background:#fff;color:#16301F}#kxl .kxt button.on{background:#0F5A2E;border-color:#0F5A2E;color:#fff}
+#kxsg{position:fixed;inset:0;z-index:10000;background:rgba(12,40,24,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 12px;overflow:auto}
+#kxsg .sgm{background:#fff;border-radius:16px;max-width:760px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}#kxsg .sgmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#kxsg .sgmh b{font-size:13px;letter-spacing:.16em;color:#16301F}#kxsg .sgmh span{font-weight:700;color:#5C6B66;letter-spacing:.06em}
+#kxsg .sgx{border:0!important;background:transparent;padding:6px!important;color:#5C6B66;line-height:0}#kxsg #sg_t{width:100%;box-sizing:border-box;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1.5px solid #D9E3DC;border-radius:10px;background:#F7FAF8;resize:vertical;text-transform:uppercase}
+#kxsg .sgl{font-size:12px;font-weight:700;letter-spacing:.08em;margin:14px 0 5px}#kxsg .gh{background:#EEF3F0!important;font-size:12px!important;font-weight:700;color:#5C6B66}#kxsg .sgpv{border:1px solid #D9E3DC;border-left:4px solid #0F5A2E;border-radius:10px;padding:10px 14px;font-size:14.5px;line-height:1.6;background:#FBFDFC}
+#kxl .seg.sgfl{box-shadow:0 0 0 3px #7CC596;transition:box-shadow .3s}
+#kxl .gdsbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+#kxl .gdsbtn{font:600 12px inherit;letter-spacing:.14em;border:1.5px solid #D9E3DC;background:#fff;color:#5C6B66;border-radius:999px;padding:7px 14px}#kxl .gdsbtn b{color:#16301F;letter-spacing:.02em;font-size:14px;margin-left:4px}#kxl .gdsbtn[aria-expanded=true]{border-color:#0F5A2E;background:#E8F2EB}
+#kxl .gdsp{border:1px solid #D9E3DC;border-radius:12px;padding:12px 14px;margin:8px 0 10px;background:#fff}#kxl .gdsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#kxl .gdsh b{font-size:12px;letter-spacing:.14em;color:#5C6B66}
+#kxl .gdsn{background:#E8F2EB;color:#0F5A2E;font-weight:700;font-size:12.5px;border-radius:999px;padding:3px 10px}#kxl .gdsn:empty{display:none}
+#kxl #e_gdst{width:100%;box-sizing:border-box;min-height:120px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1.5px solid #D9E3DC;border-radius:10px;background:#F7FAF8;resize:vertical;text-transform:uppercase}
+#kxl .gdst{border:1px solid #D9E3DC;border-radius:10px;overflow:hidden}#kxl .gdst>div{display:grid;grid-template-columns:90px 70px 1.4fr .6fr .6fr .6fr .7fr;gap:8px;padding:8px 12px;font-size:14px;align-items:center}#kxl .gdst>div:nth-child(odd){background:#F4F7F5}
+#kxl .gtag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;justify-self:start}#kxl .gtag.ida{background:#0F5A2E;color:#fff}#kxl .gtag.reg{background:#7A4B00;color:#fff}
 #kxl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kxl .picker{max-height:340px;overflow:auto;border:1px solid #D9E3DC;border-radius:10px}#kxl .picker button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #EEF3F0;border-radius:0;background:#fff;color:#16301F;font-weight:500;text-align:left}
 #kxl .picker button:hover{background:#E8F2EB}#kxl .picker small{color:#5C6B66}
-@media(max-width:820px){#kxl .sg1,#kxl .sg2{grid-template-columns:1fr 1fr}#kxl .sg1 .tp{grid-column:1/-1}#kxl .g3,#kxl .g4{grid-template-columns:1fr 1fr}#kxl .two{grid-template-columns:1fr}#kxl .seg{grid-template-columns:1fr}#kxl .seg .num{padding:0;text-align:left}}`;
+@media(max-width:820px){#kxl .sg1,#kxl .sg2{grid-template-columns:1fr 1fr}#kxl .sgb{grid-column:1/2}#kxl .sg1 .tp{grid-column:1/-1}#kxl .g3,#kxl .g4{grid-template-columns:1fr 1fr}#kxl .two{grid-template-columns:1fr}#kxl .seg{grid-template-columns:1fr}#kxl .seg .num{padding:0;text-align:left}}`;
   document.head.appendChild(s); }
 async function editar(nombre){
   cssEd(); cerrar();
@@ -348,7 +379,7 @@ function segHTML(sg, i){
     <div class="sg sg2"><label class="f">Aerolínea<select data-k="a">${AER.map(([k, t]) => `<option value="${k}" ${v.a === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label class="f" data-otra style="${v.a === 'OTRA' ? '' : 'visibility:hidden'}">Nombre de la aerolínea<input data-k="ao" value="${esc(v.o)}" placeholder="Ej. UNITED"></label>
     <label class="f">Vuelo<input data-k="n" value="${esc(v.n)}" placeholder="207" inputmode="numeric"></label>
-    <button type="button" class="del" title="Quitar segmento" aria-label="Quitar segmento">${TR}</button></div></div></div>`;
+    <button type="button" class="gdsbtn sgb" data-sgb aria-expanded="false" title="Cargar este segmento desde el GDS">SEGMENTOS <b>GDS</b></button><button type="button" class="del" title="Quitar segmento" aria-label="Quitar segmento">${TR}</button></div></div></div>`;
 }
 function edForm(nombre, keep){
   const x = keep || JSON.parse(JSON.stringify(ED.T.filas.find(r => r.n === nombre))), y = ED.R.rep.filas.find(r => N(r.n) === N(x.n)) || {};
@@ -361,7 +392,12 @@ function edForm(nombre, keep){
   <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">¿Cómo llega?</div><div class="chips" id="e_tipo">${TIPOS.map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${(x.tipo || 'vuelo') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div>
   <fieldset data-show="vuelo"><legend>Segmentos de vuelo</legend>
     <div class="g g3"><label class="f">PNR (clave de reserva)<input id="e_cl" value="${esc(x.cl || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (llegada)<input id="e_ci" value="${esc(x.ci || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (regreso)<input id="e_cr" value="${esc(x.cr || '')}" style="text-transform:uppercase"></label></div>
-    <p class="hint">El formato de la hora es de 0 a 24 h (ej. 07:35, 18:47). Máximo 2 segmentos de ida y 2 de regreso.</p>
+    <div class="gdsbar"><p class="hint" style="margin:0">El formato de la hora es de 0 a 24 h (ej. 07:35, 18:47). Máximo 2 segmentos de ida y 2 de regreso.</p><button type="button" class="gdsbtn" id="e_gds" aria-expanded="false">SEGMENTOS <b>GDS</b></button></div>
+    <div id="e_gdsp" class="gdsp" hidden><div class="gdsh"><b>SEGMENTOS</b><span id="e_gdsn" class="gdsn"></span></div>
+      <textarea id="e_gdst" spellcheck="false" placeholder=" 1  AM 701 N 20JAN 3 HMOMEX DK1  0605 0945  20JAN  E  0 7M8 R\n 2  AM 714 N 21JAN 4 MEXHMO DK1  2135 2335  21JAN  E  0 7M8 R"></textarea>
+      <p class="kxm2" style="font-size:13px;margin:6px 0">Pega el itinerario tal como sale de <b>Sabre o Amadeus</b> (se ignoran las líneas de código compartido y <code>SEE RTSVC</code>). Acepta horas con A / P (418P → 16:18) o de 24 horas (1615), estatus como SS1 o HK1, y llegadas al día siguiente (+1 o #).</p>
+      <div id="e_gdsv"></div>
+      <div class="kxr" style="margin-top:8px"><button type="button" class="kxp1" id="e_gdsok" disabled>Usar estos segmentos</button><button type="button" class="kxp2" id="e_gdsx">Borrar y pegar otra</button></div></div>
     <div id="e_segs">${segs.map(segHTML).join('')}</div>
     <div class="kxr" style="justify-content:flex-end;margin-top:4px"><button type="button" class="kxp2" id="e_add">＋ Agregar segmento</button></div>
     <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">IVA<input id="e_iva" value="${Y.iva || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros || ''}" inputmode="decimal" placeholder="0.00"></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total || ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
@@ -385,9 +421,51 @@ function edForm(nombre, keep){
   const tot = () => { $('e_tot').value = (num($('e_tar').value) + num($('e_iva').value) + num($('e_otr').value)).toFixed(2); }; ['e_tar', 'e_iva', 'e_otr'].forEach(k => $(k).oninput = tot);
   const wire = () => box.querySelectorAll('.seg').forEach((sg, i) => { sg.querySelector('.num').textContent = i + 1; sg.querySelector('.del').onclick = () => { sg.remove(); wire(); };
     sg.querySelector('[data-k=a]').onchange = e => sg.querySelector('[data-otra]').style.visibility = e.target.value === 'OTRA' ? 'visible' : 'hidden';
+    sg.querySelector('[data-sgb]').onclick = () => sgGds(sg, i);
     sg.querySelectorAll('[data-k=s],[data-k=l]').forEach(t => t.onblur = () => { const k = t.value.replace(/\D/g, ''); if(k.length >= 3){ const h = k.slice(0, k.length - 2), mm = k.slice(-2); t.value = p2(+h) + ':' + mm; } }); });
+  const XS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+  const sgGds = (sg, i) => { const old = $('kxsg'); if(old) old.remove();
+    $('kxl').insertAdjacentHTML('beforeend', `<div id="kxsg" role="dialog" aria-modal="true" aria-label="Segmento ${i + 1} desde GDS"><div class="sgm">
+      <div class="sgmh"><div><b>SEGMENTO ${i + 1}</b> <span>· GDS</span></div><button type="button" class="sgx" id="sg_x" aria-label="Cerrar">${XS}</button></div>
+      <p class="hint" style="margin:0 0 8px">Pega la línea de este segmento tal como sale en Sabre o Amadeus.</p>
+      <textarea id="sg_t" spellcheck="false" rows="2" placeholder=" 1  AM 701 N 20JAN 3 HMOMEX DK1  0605 0945  20JAN  E  0 7M8 R"></textarea>
+      <div id="sg_v"></div>
+      <div class="kxr" style="margin-top:12px"><button type="button" class="kxp1" id="sg_ok" disabled>Guardar en segmento ${i + 1}</button><button type="button" class="kxp2" id="sg_c">Cancelar</button></div></div></div>`);
+    const t = $('sg_t'); let g = null;
+    const cerrar = () => { const z = $('kxsg'); if(z) z.remove(); sg.querySelector('[data-sgb]').focus(); };
+    const vista = () => { const L = leerGds(t.value); g = L[0] || null; $('sg_ok').disabled = !g;
+      if(!g){ $('sg_v').innerHTML = t.value.trim() ? '<div class="kxe" style="margin:8px 0 0">No reconocí la línea. Revisa que empiece con el número de segmento (1, 2…).</div>' : ''; return; }
+      const v = vSplit(g.v), aer = v.a === 'OTRA' ? v.o : g.v, dir = g.o === 'MEX' ? 'reg' : g.d === 'MEX' ? 'ida' : (sg.querySelector('.tp input:checked') || {}).value || 'ida';
+      g.dir = dir;
+      $('sg_v').innerHTML = `${L.length > 1 ? '<div class="kxo" style="margin:8px 0 0">Pegaste varias líneas; aquí solo se usa la primera. Para todo el itinerario usa el botón SEGMENTOS GDS de arriba.</div>' : ''}
+        <div class="kxm2 sgl">ASÍ SE GUARDARÁ</div>
+        <div class="gdst sgtab"><div class="gh"><span>Tipo</span><span>Fecha</span><span>Vuelo</span><span>Origen</span><span>Destino</span><span>Sale</span><span>Llega</span></div>
+        <div><span class="gtag ${dir}">${dir === 'ida' ? 'Ida' : 'Regreso'}</span><span>${esc(fcorta(g.f))}</span><span>${esc(aer)}</span><span>${esc(g.o)}</span><span>${esc(g.d)}</span><span>${esc(g.s)}</span><span>${esc(g.l)}${g.mas ? ' <small>+1</small>' : ''}</span></div></div>
+        <div class="kxm2 sgl">ASÍ LO VERÁ EL INVITADO</div>
+        <div class="sgpv">✈️ <b>${dir === 'ida' ? 'Vuelo de llegada' : 'Vuelo de regreso'}</b> · ${esc(fcorta(g.f))}<br>${esc(aer)} · Sale de <b>${esc(g.o)}</b> ${esc(g.s)} h → Llega a <b>${esc(g.d)}</b> ${esc(g.l)} h${g.mas ? ' (día siguiente)' : ''}</div>`; };
+    t.oninput = vista; t.focus();
+    $('sg_x').onclick = cerrar; $('sg_c').onclick = cerrar;
+    $('kxsg').onclick = e => { if(e.target.id === 'kxsg') cerrar(); };
+    $('kxsg').onkeydown = e => { if(e.key === 'Escape'){ e.stopPropagation(); cerrar(); } };
+    $('sg_ok').onclick = () => { if(!g) return; const v = vSplit(g.v), set = (k, val) => { const el = sg.querySelector(`[data-k=${k}]`); if(el) el.value = val; };
+      set('f', g.f); set('s', g.s); set('l', g.l); set('o', g.o); set('d', g.d); set('a', v.a); set('n', v.n); set('ao', v.o);
+      sg.querySelector('[data-otra]').style.visibility = v.a === 'OTRA' ? 'visible' : 'hidden';
+      const r = sg.querySelector(`.tp input[value=${g.dir}]`); if(r) r.checked = true;
+      cerrar(); sg.classList.add('sgfl'); setTimeout(() => sg.classList.remove('sgfl'), 1600); }; };
   wire();
   $('e_add').onclick = () => { const n = box.querySelectorAll('.seg').length; const prev = box.querySelectorAll('.seg')[n - 1]; box.insertAdjacentHTML('beforeend', segHTML({dir: n >= 1 ? 'reg' : 'ida', f: '', o: prev ? prev.querySelector('[data-k=d]').value : '', d: prev ? prev.querySelector('[data-k=o]').value : ''}, n)); wire(); };
+  { let G = [];
+    const vista = () => { G = leerGds($('e_gdst').value); $('e_gdsn').textContent = G.length ? `${G.length} segmento${G.length === 1 ? '' : 's'}` : '';
+      $('e_gdsok').disabled = !G.length;
+      $('e_gdsv').innerHTML = G.length ? `<div class="kxm2" style="font-size:12px;font-weight:700;letter-spacing:.08em;margin:6px 0 4px">ASÍ SE GUARDARÁ</div><div class="gdst">${G.map(g => `<div><span class="gtag ${g.dir}">${g.dir === 'ida' ? 'Ida' : 'Regreso'}</span><span>${esc(fcorta(g.f))}</span><span>${esc(g.v)}</span><span>${esc(g.o)}</span><span>${esc(g.d)}</span><span>${esc(g.s)}</span><span>${esc(g.l)}${g.mas ? ' <small>+1</small>' : ''}</span></div>`).join('')}</div>`
+        : ($('e_gdst').value.trim() ? '<div class="kxe" style="margin:6px 0">No reconocí segmentos. Revisa que cada línea empiece con el número de segmento (1, 2…).</div>' : ''); };
+    $('e_gds').onclick = () => { const p = $('e_gdsp'); p.hidden = !p.hidden; $('e_gds').setAttribute('aria-expanded', !p.hidden); if(!p.hidden) $('e_gdst').focus(); };
+    $('e_gdst').oninput = vista;
+    $('e_gdsx').onclick = () => { $('e_gdst').value = ''; vista(); $('e_gdst').focus(); };
+    $('e_gdsok').onclick = () => { const I = G.filter(g => g.dir === 'ida'), Rg = G.filter(g => g.dir === 'reg');
+      if(I.length > 2 || Rg.length > 2){ $('e_gdsv').insertAdjacentHTML('beforeend', '<div class="kxe" style="margin:6px 0">Máximo 2 segmentos de ida y 2 de regreso.</div>'); return; }
+      box.innerHTML = G.map((g, i) => segHTML(g, i)).join(''); wire(); $('e_gdsp').hidden = true; $('e_gds').setAttribute('aria-expanded', 'false');
+      box.insertAdjacentHTML('beforebegin', `<div class="kxo" id="e_gdsmsg" style="margin:8px 0">Se cargaron ${G.length} segmento${G.length === 1 ? '' : 's'} desde el GDS. Revísalos y toca Vista previa.</div>`); setTimeout(() => { const z = $('e_gdsmsg'); if(z) z.remove(); }, 6000); }; }
   $('e_back').onclick = () => edPick('');
   $('e_prev').onclick = () => { try{ const nx = edLeer(); edPreview(nx); }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
 }

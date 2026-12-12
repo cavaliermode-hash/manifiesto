@@ -385,10 +385,9 @@ const CFG = (() => {
   const pinta = () => { nav(); const c = $('cfg_c'), g = D.gen;
     if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos del grupo</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || EV.padre)}</b> y se publicará en el mismo link, junto a ${esc((P.sedes || []).map(x => x[0]).join(' y '))}.</p><div class="fg">
       <label>Evento<input value="${esc(P.n || EV.padre)}" disabled></label>
-      <label>Link de invitados<input value="manifiestodevuelos.com/${esc(EV.padre)}" disabled></label>
       <label class="w2">Nombre del grupo${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
       <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
-      <p class="hint" style="margin:10px 0 0">Cuando se active, aparecerá como una tarjeta más en <b>/${esc(EV.padre)}</b> y como pestaña en Telemarketing, Claves y el reporte del cliente.</p></div>`; }
+      <p class="hint" style="margin:10px 0 0">Cuando se active, aparecerá como una tarjeta más del evento y como pestaña en Telemarketing, Claves y el reporte del cliente.</p></div>`; }
     else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3><p class="hint">Nombre con el que aparecerá el evento en el panel. El link para invitados y para el cliente lo asigna el administrador al publicarlo.</p><div class="fg">
       <label class="w2">Nombre del evento${inp('gen.n', g.n, 'Ej. Convención Comercial 2027')}</label>
       <label>Cliente${inp('gen.cli', g.cli, 'Nombre del cliente')}</label>

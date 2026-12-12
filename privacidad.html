@@ -3,53 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aviso de privacidad · Manifiesto de itinerario</title>
+<meta name="robots" content="noindex">
+<title>Aviso de privacidad · Manifiesto</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
-  :root{--ink:#16301F;--muted:#5C6B80;--green:#136c34;--line:#D5DCE6}
-  body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 Arial,Helvetica,sans-serif}
-  main{max-width:760px;margin:0 auto;padding:28px 16px 48px}
-  h1{color:var(--green);font-size:26px;line-height:1.2;margin:0 0 4px}
-  h2{color:var(--green);font-size:18px;margin:26px 0 6px}
-  p,li{margin:6px 0}
-  .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  :root{--ink:#16301F;--muted:#5B6B62;--green:#126B30;--soft:#E6F2EA;--line:#DCE6DF}
+  *{box-sizing:border-box}
+  body{margin:0;background:#F7FAF8;color:var(--ink);font:15px/1.55 "Barlow",Arial,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:28px 18px 40px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font:700 32px/1.05 "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;margin:0}
+  .sub{color:var(--muted);font-size:14px;margin:4px 0 0}
+  .intro{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+  .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  section.w{grid-column:1/-1}
+  h2{font:700 15.5px "Barlow Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--green);margin:0 0 4px}
+  p{margin:4px 0}ul{margin:4px 0;padding-left:18px}li{margin:2px 0}
   a{color:var(--green)}
-  footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer{margin-top:16px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  @media(max-width:700px){.g{grid-template-columns:1fr}h1{font-size:28px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Aviso de privacidad</h1>
-  <p class="sub">Manifiesto · Plataforma de gestión de eventos</p>
+  <div class="top"><div><h1>Aviso de privacidad</h1><p class="sub">Manifiesto · Plataforma para planear y dar seguimiento a eventos</p></div></div>
 
-  <h2>¿Qué es este sitio?</h2>
-  <p>Es una plataforma operada por la agencia de viajes que coordina la logística de eventos corporativos. Permite que los invitados de cada evento consulten su propio itinerario (vuelos, claves de reserva, traslados, hospedaje y agenda) y que el equipo organizador dé seguimiento al evento. No es un sitio oficial de las empresas organizadoras ni de las aerolíneas: sus nombres solo identifican cada evento y los vuelos reservados.</p>
+  <p class="intro">Este aviso explica qué información usa la plataforma, para qué y cómo se protege, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. La plataforma es <b>informativa</b>: se usa para coordinar la logística de eventos corporativos y no realiza cobros ni reservas por sí misma.</p>
 
-  <h2>¿Qué información muestra?</h2>
-  <p>Cada invitado ve únicamente su propio itinerario, y solo cuando escribe su nombre completo tal como aparece en su reserva. La información proviene de los registros de la agencia para cada evento y se publica cifrada.</p>
+  <div class="g">
+    <section><h2>Responsable</h2>
+      <p>La agencia de viajes que coordina la logística de cada evento, en representación de la empresa organizadora. No es un sitio oficial de las empresas organizadoras ni de las aerolíneas; sus nombres solo identifican el evento y los vuelos reservados.</p></section>
 
-  <h2>¿Qué información se guarda?</h2>
-  <ul>
-    <li>El sitio no tiene registro de usuarios, no usa inicio de sesión con cuentas externas, no tiene formularios de pago y no solicita datos bancarios o financieros.</li>
-    <li>Si el invitado confirma o envía un comentario desde su itinerario, se guarda su respuesta junto con un identificador cifrado de su reserva, sin su nombre, para que el equipo del evento le dé seguimiento.</li>
-    <li>El navegador puede guardar en el propio dispositivo preferencias de uso, por ejemplo la sesión abierta del personal. Esa información no se envía a ningún servidor.</li>
-  </ul>
+    <section><h2>Datos que se tratan</h2>
+      <ul><li>Nombre, correo y teléfono de contacto.</li>
+        <li>Itinerario: vuelos, clave de reserva, traslados, hospedaje y agenda.</li>
+        <li>Datos de logística del registro: ciudad de origen, tipo de traslado, habitación y estacionamiento.</li></ul>
+      <p>El sitio no solicita datos bancarios, contraseñas de servicios externos ni datos sensibles.</p></section>
 
-  <h2>Secciones con contraseña</h2>
-  <p>El panel del personal y el reporte para el cliente están protegidos con contraseña y son de uso exclusivo del equipo organizador y del cliente de cada evento. Estas contraseñas no son de ningún banco, correo ni servicio externo.</p>
+    <section><h2>Para qué se usan</h2>
+      <ul><li>Organizar vuelos, hospedaje y traslados de cada invitado.</li>
+        <li>Enviar invitaciones, confirmaciones e itinerarios.</li>
+        <li>Dar seguimiento al estatus de cada invitado y generar el reporte del evento para el cliente.</li></ul>
+      <p>No se usan con fines publicitarios ni se venden.</p></section>
 
-  <h2>Uso de la información</h2>
-  <p>La información se usa únicamente para la logística del evento correspondiente: vuelos, hospedaje, traslados, comunicación con los invitados y reportes para el cliente. No se vende ni se comparte con terceros ajenos al evento.</p>
+    <section><h2>Con quién se comparten</h2>
+      <p>Solo con quienes prestan el servicio del evento y en la medida necesaria: aerolíneas, hoteles, empresas de transporte y la empresa organizadora del evento. Estas transferencias son necesarias para cumplir con la logística solicitada.</p></section>
 
-  <h2>Servicios de terceros</h2>
-  <ul>
-    <li>El sitio está alojado en Hostinger y usa Cloudflare para su entrega segura.</li>
-    <li>Usa bibliotecas públicas (cdnjs) para generar los PDF del itinerario.</li>
-  </ul>
+    <section><h2>Cómo se protegen</h2>
+      <ul><li>Conexión segura (HTTPS) e información guardada cifrada.</li>
+        <li>Cada invitado consulta solo su propio itinerario.</li>
+        <li>El panel del equipo y el reporte del cliente tienen contraseña.</li>
+        <li>El sitio no aparece en buscadores.</li></ul></section>
 
-  <h2>Dudas</h2>
-  <p>Para cualquier duda sobre tu itinerario o sobre este aviso, comunícate con el equipo de viajes que coordina tu evento.</p>
+    <section><h2>Información en tu dispositivo</h2>
+      <p>El sitio no usa cookies publicitarias ni de rastreo. El navegador puede guardar en tu propio dispositivo preferencias de uso, como la sesión abierta del equipo. El sitio se aloja en Hostinger, se entrega mediante Cloudflare y usa bibliotecas públicas para generar el PDF del itinerario.</p></section>
 
-  <footer>Última actualización: 10 de diciembre de 2026 · <a href="./">Volver al inicio</a></footer>
+    <section><h2>Conservación</h2>
+      <p>La información se conserva solo durante el tiempo necesario para la organización del evento y su cierre administrativo.</p></section>
+
+    <section><h2>Tus derechos (ARCO)</h2>
+      <p>Puedes solicitar el acceso, rectificación, cancelación u oposición al uso de tus datos, o revocar tu consentimiento, escribiendo al equipo de viajes que coordina tu evento, por el mismo medio en que recibiste tu invitación.</p></section>
+
+    <section class="w"><h2>Cambios a este aviso</h2>
+      <p>Cualquier cambio se publicará en esta misma página con su fecha de actualización. Para dudas sobre tu itinerario o sobre este aviso, comunícate con el equipo de viajes de tu evento.</p></section>
+  </div>
+
+  <footer><span>Última actualización: 11 de diciembre de 2026</span><a href="/">Volver al inicio</a></footer>
 </main>
 </body>
 </html>

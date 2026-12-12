@@ -20,7 +20,7 @@ const tipoSinAer = e => { const T = N([e.st, e.tras, e.com, e.seg].join(' ')), r
   if(/(LLEGA|LLEGARA|LLEGAN) POR SU CUENTA|NO REQUIERE TRASLADO/.test(T)) return 'cuenta';
   if(/TERRESTRE/.test(T)) return 'terrestre';
   if(/\bVUELO\b/.test(N(e.com || ''))) return '';
-  if(/^LOCAL/.test(N(e.tras || '')) || /^LOCAL/.test(N(e.st || '')) || /CD ORIGEN CDMX/.test(T) || /METRO CDMX/.test(rg)) return 'local';
+  if(/^LOCAL/.test(N(e.tras || '')) || /^LOCAL/.test(N(e.st || '')) || /^LOCAL SOLO/.test(N(e.seg || '')) || /CD ORIGEN CDMX/.test(T) || /METRO CDMX/.test(rg)) return 'local';
   if(/CONURBADO|^SUR/.test(rg) && cd) return 'terrestre';
   return ''; };
 
@@ -156,8 +156,8 @@ function comparar(xl, tel, rep, kox, evForzado){
     const sinAer = e.aer !== null && !/[A-Z]{3}/.test(N(e.aer || '').replace(/^(NA|N\/A)$/, '')) && !Object.keys(e.legs).length;
     const tSA = sinAer ? tipoSinAer(e) : '', cdT = tcase(String(e.cdr || '').replace(/^(NA|N\/A|-)$/i, ''));
     const sinVu = x && ![x.c1, x.ida, x.reg, x.c2].some(Boolean) && !Object.keys(e.legs).length;
-    if(x && (x.ev || []).includes(ev) && !x.loc && sinVu && (x.tipo === 'vuelo' ? (sinAer || /^LOCAL/.test(N(e.tras || ''))) : ['terrestre', 'cuenta'].includes(x.tipo))){
-      const t2 = (sinAer || x.tipo !== 'vuelo') ? tipoSinAer(e) : (/^LOCAL/.test(N(e.tras || '')) ? 'local' : ''), antes = {vuelo: 'con vuelo', terrestre: 'traslado terrestre', cuenta: 'llega por su cuenta'}[x.tipo] || x.tipo;
+    if(x && (x.ev || []).includes(ev) && !x.loc && sinVu && (x.tipo === 'vuelo' ? (sinAer || /^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || ''))) : ['terrestre', 'cuenta'].includes(x.tipo))){
+      const t2 = (sinAer || x.tipo !== 'vuelo') ? tipoSinAer(e) : (/^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || '')) ? 'local' : ''), antes = {vuelo: 'con vuelo', terrestre: 'traslado terrestre', cuenta: 'llega por su cuenta'}[x.tipo] || x.tipo;
       if(t2 === 'local'){ ch.push(`Tipo: ${antes} → local`); x.tipo = 'local'; x.loc = 1; delete x.vu; delete x.pe; x.hab = ''; x.notas = (x.notas || []).filter(n => n.k !== 'tr').concat(LOCAL_NOTE); if(y){ y.tipo = 'local'; y.cat = 'local'; y.pern = false; y.tras = false; } }
       else if(t2 === 'terrestre' && x.tipo !== 'terrestre'){ ch.push(`Tipo: ${antes} → traslado terrestre` + (cdT ? ` desde ${cdT}` : '')); x.tipo = 'terrestre'; delete x.vu; x.pe = 1; x.tc = ''; if(cdT) x.cd = cdT; x.notas = (x.notas || []).filter(n => n.k !== 'tr').concat(TER_NOTE); if(y){ y.tipo = 'terrestre'; y.cat = 'terrestre'; y.pern = false; y.tras = true; } }
       else if(t2 === 'cuenta' && x.tipo !== 'cuenta'){ ch.push(`Tipo: ${antes} → llega por su cuenta (hospedaje y estacionamiento)`); x.tipo = 'cuenta'; delete x.vu; delete x.tc; x.pe = 1; x.notas = (x.notas || []).filter(n => n.k !== 'tr');
@@ -215,7 +215,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       if(pv && !pr && !pr2) avisos.push(`${nombre}: tiene pernocta en el Excel, pero sus vuelos están dentro de las fechas del evento.`); }
     /* coherencia de estatus y tipo */
     if(/^LOCAL/.test(N(x.st)) && x.tipo !== 'local') avisos.push(`${nombre}: su estatus es "${x.st}" pero está publicado como "${x.tipo}". Revisa si es local.`);
-    if(/^TERRESTRE/.test(N(x.st)) && x.tipo !== 'terrestre') avisos.push(`${nombre}: su estatus es "${x.st}" pero está publicado como "${x.tipo}".`);
+    if(/^TERRESTRE/.test(N(x.st)) && x.tipo !== 'terrestre' && !(x.tipo === 'cuenta' && /POR SU CUENTA|NO REQUIERE TRASLADO/.test(N([e.seg, e.com, e.tras].join(' '))))) avisos.push(`${nombre}: su estatus es "${x.st}" pero está publicado como "${x.tipo}".`);
     y.tipo = x.tipo;
     if(e.com || e.seg) coms.push({n: nombre, t: [e.com, e.seg].filter(Boolean).join(' · ')});
     if(ch.length) cambios.push({n: nombre, ch});

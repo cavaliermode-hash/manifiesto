@@ -217,6 +217,7 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
 @media(max-width:700px){.fg.g4{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.05fr);gap:5px}.fg.g4 input,.fg.g4 select{height:38px}.fg.g4 input:disabled,.fg.g4 select{font-size:11px!important;padding-left:4px!important;padding-right:2px!important}.fg.g4 label{font-size:10.5px;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
   .fg.g4 input,.fg.g4 select{font-size:12.5px;padding:8px 5px;border-radius:8px}.fg.g4 input[type=date]{font-size:11px;padding:8px 2px;letter-spacing:-.3px}.fg.g4 input[type=date]::-webkit-calendar-picker-indicator{display:none}
   .fg.g4 .lc{display:none}.fg.g4 .sc{display:inline}}
+.lugck{display:flex;gap:9px;align-items:flex-start;margin:12px 0 6px;font-size:14px;color:var(--ink);cursor:pointer}.lugck input{margin-top:3px;accent-color:var(--green);width:16px;height:16px}.lugck b{font-weight:700}
 </style>
 </head>
 <body>
@@ -377,16 +378,18 @@ const CFG = (() => {
     $('xl_ok').onclick = () => { const idx = new Map(D.inv.map((x, i) => [nrm(x.n), i])); let a = 0, u = 0;
       D.inv = D.inv.filter(x => x.n); XLP.forEach(x => { const k = nrm(x.n), i = D.inv.findIndex(z => nrm(z.n) === k); if(i >= 0){ D.inv[i] = {...D.inv[i], ...Object.fromEntries(Object.entries(x).filter(([kk, v]) => v && kk !== 'con' && kk !== 'ag' && kk !== 'st'))}; u++; } else { D.inv.push(x); a++; } });
       if(!D.inv.length) D.inv.push({...vacio().inv[0]}); XLP = null; pinta(); msg(`${a} ${a === 1 ? 'invitado agregado' : 'invitados agregados'}${u ? `, ${u} actualizados` : ''}. Revisa y toca Guardar.`, 'ok'); }; };
-  const vacio = () => ({gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
+  const vacio = () => ({lug: {on: false, n: '', dir: ''}, gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
   let D = null, EV = null, TAB = 'gen', REV = '';
-  const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.g && x.h),
-    inv: d => d.inv.some(x => x.n)};
+  const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.h),
+    inv: d => d.inv.some(x => x.n) || d.sinInv};
   const av = () => SECS.filter(([k]) => ok[k](D)).length;
   const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
   const msg = (t, c) => { const m = $('cfg_m'); m.textContent = t; m.className = 'cfgm ' + (c || ''); };
   const nav = () => { const ex = $('cfg_n').querySelectorAll('[data-t]'); if(ex.length && nav.tab === TAB){ ex.forEach(b => { const k = b.dataset.t, ck = b.querySelector('.ck'); if(ck && ok[k]){ const v = ok[k](D); ck.classList.toggle('ok', !!v); ck.textContent = v ? '✓' : ''; } }); return; } nav.tab = TAB;
     $('cfg_n').innerHTML = SECS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${TAB === k}"><span class="ck${ok[k](D) ? ' ok' : ''}">${ok[k](D) ? '✓' : ''}</span>${t}</button>`).join('') ;
     $('cfg_n').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { TAB = b.dataset.t; pinta(); }); };
+  const fRango = (a, b) => { if(!a) return ''; const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], A = a.split('-').map(Number), B = (b || a).split('-').map(Number);
+    return a === (b || a) ? `${A[2]} de ${M[A[1] - 1]}` : A[1] === B[1] ? `${A[2]} al ${B[2]} de ${M[A[1] - 1]}` : `${A[2]} de ${M[A[1] - 1]} al ${B[2]} de ${M[B[1] - 1]}`; };
   const padres = () => EVENTOS.filter(z => z.inv && !z.padre).map(z => [z.inv.slice(1), z.n]).concat(LST.filter(z => z.slug && !z.padre && !EVENTOS.some(y => y.slug === z.slug) && !/^Nuevo evento$/.test(z.n)).map(z => [z.slug, z.n]));
   const tipoSel = g => `<div class="tsel" role="radiogroup" aria-label="Tipo de evento">
       <label class="${g.tipo !== 'grp' ? 'on' : ''}"><input type="radio" name="cfg_tipo" data-tipo="ind"${g.tipo !== 'grp' ? ' checked' : ''}><span><b>Evento independiente</b><small>Otra empresa o cliente: tiene su propia información, invitados, link y reporte.</small></span></label>
@@ -409,9 +412,13 @@ const CFG = (() => {
       <label>Cliente${inp('gen.cli', g.cli, 'Nombre del cliente')}</label>
       <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
       <p class="hint" style="margin:10px 0 0">El evento pasará solo a <b>Pasados</b> al día siguiente de la fecha final.</p></div>`;
-    else if(TAB === 'sed') c.innerHTML = `<div class="sec"><h3>Sedes y hotel</h3><p class="hint">Un renglón por grupo o sede (por ejemplo, Promotores y Agentes).</p>
-      ${filas('sed', '1fr 1.1fr 1.3fr 1.5fr .8fr .8fr', (x, i) => `${inp(`sed.${i}.g`, x.g, 'Grupo')}${inp(`sed.${i}.f`, x.f, 'Fechas (ej. 18 y 19 de enero)')}${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}${inp(`sed.${i}.ci`, x.ci, 'Check-in', 'date')}${inp(`sed.${i}.co`, x.co, 'Check-out', 'date')}`)}
-      <button type="button" class="add" data-add="sed">＋ Agregar sede</button></div>`;
+    else if(TAB === 'sed'){ const L = D.lug || (D.lug = {on: false, n: '', dir: ''});
+      c.innerHTML = `<div class="sec"><h3>Sedes y hotel</h3><p class="hint">Hotel y dirección. Las fechas se toman de <b>General</b>.</p>
+      ${filas('sed', '1fr 1.6fr', (x, i) => `${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}`)}
+      <button type="button" class="add" data-add="sed">＋ Agregar hotel</button>
+      <label class="lugck"><input type="checkbox" id="cfg_lug"${L.on ? ' checked' : ''}><span><b>El evento es en otro lugar</b> (sede independiente del hotel)</span></label>
+      ${L.on ? `<div class="rws"><div class="rw" style="grid-template-columns:1fr 1.6fr">${inp('lug.n', L.n, 'Lugar del evento (ej. Centro de convenciones)')}${inp('lug.dir', L.dir, 'Dirección del lugar')}</div></div>` : ''}</div>`;
+      $('cfg_lug').onchange = e => { D.lug.on = e.target.checked; pinta(); }; }
     else if(TAB === 'con') c.innerHTML = `<div class="sec"><h3>Qué se considera</h3><p class="hint">Lo que cubre el evento; se usará en invitaciones, confirmaciones y reporte.</p>
       <div class="chk">${CONS.map(([k, t, d]) => `<label><input type="checkbox" data-c="${k}"${D.con.sel.includes(k) ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>
       <div class="fg" style="margin-top:12px"><label class="w2">Notas o políticas del cliente<textarea data-p="con.nota" rows="3" placeholder="Ej. La habitación sencilla tiene un costo de $2,230 por noche.">${esc(D.con.nota)}</textarea></label></div></div>`;
@@ -420,6 +427,7 @@ const CFG = (() => {
       <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
     else if(TAB === 'inv'){ const n = D.inv.filter(x => x.n).length;
       c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Sube el Excel de invitados o captúralos uno por uno. En <b>Detalle</b> están los datos de telemarketing y la agenda de cada invitado.</p>
+      <label class="lugck" style="margin:0 0 10px"><input type="checkbox" id="cfg_sininv"${D.sinInv ? ' checked' : ''}><span><b>Aún no tengo la lista de invitados</b> · guardar el evento y cargarla después</span></label>
       <div class="xlbar"><label class="btn p sm" for="cfg_xl">⬆ Subir Excel de invitados</label><input type="file" id="cfg_xl" accept=".xlsx" hidden><a class="btn sm" href="/plantilla_invitados.xlsx" download>Descargar formato de Excel</a><small>Columnas: nombre, apellidos, fecha de nacimiento, correo, celular, medio de contacto, servicio, perfil, promotoría, zona, tipo de traslado, estacionamiento y comentarios.</small></div>
       <div id="cfg_xp"></div>
       <div class="rws">${D.inv.map((x, i) => { const nd = (x.ag ? 1 : 0) + (x.com ? 1 : 0) + (x.st && x.st !== 'Por mandar info' ? 1 : 0), op = OPEN.has(i);
@@ -450,6 +458,7 @@ const CFG = (() => {
     const xf = $('cfg_xl'); if(xf) xf.onchange = async () => { const f = xf.files[0]; xf.value = ''; if(!f) return; msg('Leyendo Excel…');
       try{ XLP = leerInvitados(await hoja1(await f.arrayBuffer())); if(!XLP.length) throw new Error('El Excel no tiene invitados con nombre.'); msg(''); pintaXL(); }catch(e){ XLP = null; pintaXL(); msg(e.message, 'bad'); } };
     if(TAB === 'inv') pintaXL();
+    { const si = $('cfg_sininv'); if(si) si.onchange = () => { D.sinInv = si.checked; nav(); msg(si.checked ? 'Puedes guardar el evento sin invitados; la lista se carga después.' : ''); }; }
     c.querySelectorAll('[data-det]').forEach(b => b.onclick = () => { const i = +b.dataset.det; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); });
     c.querySelectorAll('[data-ic]').forEach(el => el.onchange = () => { const [i, k] = el.dataset.ic.split('.'), x = D.inv[+i]; x.con = x.con || []; x.con = el.checked ? [...new Set([...x.con, k])] : x.con.filter(z => z !== k); });
     c.querySelectorAll('[data-c]').forEach(el => el.onchange = () => { const k = el.dataset.c; D.con.sel = el.checked ? [...new Set([...D.con.sel, k])] : D.con.sel.filter(x => x !== k); nav(); });
@@ -465,7 +474,8 @@ const CFG = (() => {
       const usados = LST.map(x => (x.slug || '').toLowerCase()).concat(EVENTOS.map(x => (x.inv || '').slice(1).toLowerCase()), ['staff', 'reporte', 'telemarketing', 'privacidad', 'terminos', 'datos', 'eventos', 'index', 'plataforma']);
       let sl = 'ev-' + base, n = 2; while(usados.includes(sl.toLowerCase())) sl = `ev-${base}${n++}`; EV.slug = sl; }
     msg('Guardando…'); try{
-      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.g || x.h).map(x => [x.g || 'Sede', [x.f, x.h].filter(Boolean).join(' · ')]);
+      const fch = fRango(g.ini, g.fin), lug = D.lug && D.lug.on && D.lug.n ? ` · Evento en ${D.lug.n}` : '';
+      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : 'Hotel'), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]);
       const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, ...(REV !== '' ? {'X-Base-Rev': String(REV)} : {})},
         body: JSON.stringify({slug: EV.slug || g.slug, enc, res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length, padre: EV.padre || ''}})});
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');

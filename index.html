@@ -3808,7 +3808,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 756;
+const APP_V = 757;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4505,7 +4505,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
       KMET(x).replace('MetLife', '*MetLife*'), '', 'Esperamos su validación respondiendo con la siguiente leyenda: *“Estoy de acuerdo con el itinerario de vuelo, proceder con la compra”*.');
     else L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
   }
-  L.push('', ...(e.amb ? ['🗓️ *Agenda KO Promotores:*', base + 'agenda-ko-promotores.png', '🗓️ *Agenda KO Agentes:*', base + 'agenda-ko-agentes.png'] : ['🗓️ *Agenda del evento:*', base + 'agenda-ko-' + e.k + '.png']), '',
+  L.push('', ...(e.amb ? [] : ['🗓️ *Agenda del evento:*', base + 'agenda-ko-' + e.k + '.png', '']),
     'Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.', '', 'Continúo a sus órdenes.', '', 'Saludos cordiales,');
   return L.join('\n'); };
 /* Texto de la CONFIRMACIÓN (mismo formato que el .net) */

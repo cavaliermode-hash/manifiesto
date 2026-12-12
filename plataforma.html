@@ -385,7 +385,7 @@ const CFG = (() => {
   const av = () => SECS.filter(([k]) => ok[k](D)).length;
   const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
   const msg = (t, c) => { const m = $('cfg_m'); m.textContent = t; m.className = 'cfgm ' + (c || ''); };
-  const nav = () => { const ex = $('cfg_n').querySelectorAll('[data-t]'); if(ex.length && nav.tab === TAB){ ex.forEach(b => { const k = b.dataset.t, ck = b.querySelector('.ck'); if(ck && ok[k]){ const v = ok[k](D); ck.classList.toggle('ok', !!v); ck.textContent = v ? '✓' : ''; } }); return; } nav.tab = TAB;
+  const nav = () => { { const b = $('cfg_ok'); if(b) b.textContent = TAB === 'inv' ? 'Guardar' : 'Continuar'; } const ex = $('cfg_n').querySelectorAll('[data-t]'); if(ex.length && nav.tab === TAB){ ex.forEach(b => { const k = b.dataset.t, ck = b.querySelector('.ck'); if(ck && ok[k]){ const v = ok[k](D); ck.classList.toggle('ok', !!v); ck.textContent = v ? '✓' : ''; } }); return; } nav.tab = TAB;
     $('cfg_n').innerHTML = SECS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${TAB === k}"><span class="ck${ok[k](D) ? ' ok' : ''}">${ok[k](D) ? '✓' : ''}</span>${t}</button>`).join('') ;
     $('cfg_n').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { TAB = b.dataset.t; pinta(); }); };
   const fRango = (a, b) => { if(!a) return ''; const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], A = a.split('-').map(Number), B = (b || a).split('-').map(Number);
@@ -485,7 +485,11 @@ const CFG = (() => {
     $('cfg_t').textContent = e.nuevo ? 'Nuevo evento' : e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
     if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
     pinta(); };
-  $('cfg_x').onclick = cerrar; $('cfg_ok').onclick = guardar; 
+  /* Continuar → Sedes y hotel → Invitados; en Invitados el botón ya es Guardar (genera el evento) */
+  const siguiente = () => { const i = SECS.findIndex(([k]) => k === TAB), g = D.gen;
+    if(TAB === 'gen'){ if(EV.nuevo && g.tipo === 'grp' && !g.padre){ msg('Elige el evento al que pertenece el grupo.', 'bad'); return; } if(!g.n){ msg(g.tipo === 'grp' || EV.padre ? 'Falta el nombre del grupo.' : 'Falta el nombre del evento.', 'bad'); return; } }
+    msg(''); TAB = SECS[Math.min(i + 1, SECS.length - 1)][0]; pinta(); $('cfg_c').scrollTop = 0; };
+  $('cfg_x').onclick = cerrar; $('cfg_ok').onclick = () => TAB === 'inv' ? guardar() : siguiente(); 
   $('cfg').addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrar(); });
   const nuevo = () => abrir({n: 'Nuevo evento', estado: 'prep', sedes: [], h: PWH, nuevo: true});
   return {abrir, nuevo};

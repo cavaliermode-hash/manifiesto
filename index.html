@@ -3808,7 +3808,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 744;
+const APP_V = 745;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4382,7 +4382,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
   if(t === 'loc'){
     b += h2('Detalles de su participación');
     b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda del evento.'), 'padding-bottom:4px');
-    b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `<b>Los días del evento</b> · ${e.sede}` : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]);
+    b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `<b>Los días del evento</b> · ${e.sedeF ? e.sede + ' y ' + e.sedeF : e.sede}` : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]);
     b += verde('📅 Registro', `<b>${x.reg}</b>${e.amb ? '' : ' · ' + e.sede}.`);
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
     b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
@@ -4464,8 +4464,8 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
   if(t === 'loc'){
     if(seg) L.push('', 'Con base en su registro y alineado a la agenda del evento, *MetLife* estará cubriendo lo siguiente:');
     else L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda del evento.');
-    if(seg) L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}*.` : 'no aplica.'}`, '🏨 *HOSPEDAJE:* no aplica (participante local).');
-    else sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `*Los días del evento* · ${e.sede}` : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]);
+    if(seg) L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sedeF ? e.sede + '* y el *' + e.sedeF : e.sede}*.` : 'no aplica.'}`, '🏨 *HOSPEDAJE:* no aplica (participante local).');
+    else sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `*Los días del evento* · ${e.sedeF ? e.sede + ' y ' + e.sedeF : e.sede}` : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]);
     sec('📅', 'Registro', [['', `*${x.reg}*${e.amb ? '' : ' · ' + e.sede}.`]]);
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);
     L.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');

@@ -136,9 +136,13 @@ function comparar(xl, tel, rep, kox, evForzado){
     /* columna "Asiste a KO Agentes" / "Asiste KO Promotores-Agentes": SÍ = va a los dos eventos (una sola carta con los dos hoteles) */
     const amb = /^S[IÍ]\b/.test(N(e.amb || '')), otro = Object.keys(kox).find(k => k !== ev);
     if(amb && x && !(x.ev || []).includes(ev)){ x.ev = (x.ev || []).concat(ev); if(y) y.ev = (y.ev || []).concat(ev); ch.push(`Asiste también a ${ev === 'agentes' ? 'KO Agentes' : 'KO Promotores'}`); }
+    /* "Traslado de su ciudad" = LOCAL… (vive en CDMX): si está publicado con vuelo y aún no tiene vuelos, pasa a local */
+    if(x && (x.ev || []).includes(ev) && x.tipo !== 'local' && !x.loc && /^LOCAL/.test(N(e.tras || '')) && ![x.c1, x.ida, x.reg, x.c2].some(Boolean) && !Object.keys(e.legs).length){
+      ch.push(`Tipo: ${x.tipo === 'terrestre' ? 'traslado terrestre' : 'con vuelo'} → local`); x.tipo = 'local'; x.loc = 1; delete x.vu; delete x.pe; x.hab = ''; x.notas = (x.notas || []).filter(n => n.k !== 'tr').concat(LOCAL_NOTE);
+      if(y){ y.tipo = 'local'; y.cat = 'local'; y.pern = false; } }
     if(x && !(x.ev || []).includes(ev)){ avisos.push(`${nombre}: aparece en este Excel pero está publicado en otro evento (${(x.ev || []).join(', ')}). No se modificó.`); continue; }
     if(!x){
-      const vue = Object.keys(e.legs).length > 0, loc = /LOCAL/.test(N(e.st)), ter = /TERRESTRE/.test(N(e.st));
+      const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || ''))), ter = /TERRESTRE/.test(N(e.st));
       x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: loc ? 'local' : ter ? 'terrestre' : 'vuelo', hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
       if(loc) Object.assign(x, {loc: 1, est: 0, notas: [LOCAL_NOTE]}); else Object.assign(x, {vu: 1, pe: 1});
       if(amb && otro) x.ev.push(otro);
@@ -174,7 +178,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       if(ok !== !!x.hsOk){ ch.push(ok ? 'Habitación sencilla: el invitado la confirmó (la paga él)' : 'Habitación sencilla: ya no está confirmada'); if(ok) x.hsOk = 1; else delete x.hsOk; }
       if(pag !== !!x.hsPag){ ch.push(pag ? 'Habitación sencilla: pago recibido' : 'Habitación sencilla: pago pendiente (link de pago)'); if(pag) x.hsPag = 1; else delete x.hsPag; } }
     /* estacionamiento (solo se activa con evidencia en el Excel) */
-    if((/ESTACIONAMIENTO/.test(N(e.tras)) || /^S[IÍ]$/.test(N(e.est))) && !x.est){ ch.push('Estacionamiento: incluido'); x.est = 1; }
+    if(((/ESTACIONAMIENTO/.test(N(e.tras)) && !/\bNO\b|SIN ESTACIONAMIENTO/.test(N(e.tras))) || /^S[IÍ]$/.test(N(e.est))) && !x.est){ ch.push('Estacionamiento: incluido'); x.est = 1; }
     /* equipaje documentado (KO Agentes) */
     if(ev === 'agentes'){ const q = /NO REQUIER/.test(N(e.eq)) ? 'no' : /S[IÍ] REQUIER/.test(N(e.eq)) ? 'si' : '';
       if(q && q !== x.eq){ ch.push(`Equipaje documentado: ${q === 'si' ? 'sí requiere maleta' : 'no requiere'}`); x.eq = q; } }

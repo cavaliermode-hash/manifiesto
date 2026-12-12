@@ -452,7 +452,8 @@ function edForm(nombre, keep){
   <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs" placeholder="Ej. Las noches fuera de las fechas del evento corren por su cuenta.">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
   <div id="e_err"></div>
-  <div class="kxr"><button type="button" class="kxp1" id="e_prev">Vista previa</button></div>`);
+  <div class="kxr"><button type="button" class="kxp1" id="e_pub">Guardar cambios</button><button type="button" class="kxp2" id="e_prev">Vista previa</button></div>
+  <p class="kxm2" id="kxm" style="margin-top:8px">Guarda directo (por ejemplo, un cambio de estatus) o revisa antes la vista previa de su invitación.</p>`);
   const $ = id => document.getElementById(id), box = $('e_segs');
   const showT = () => { const t = (document.querySelector('#kxl [name=tipo]:checked') || {}).value; document.querySelectorAll('#kxl fieldset[data-show]').forEach(f => f.style.display = f.dataset.show.split(' ').includes(t) ? '' : 'none'); document.querySelectorAll('#kxl .vtn').forEach(z => z.style.display = t === 'vueter' ? '' : 'none'); };
   document.querySelectorAll('#kxl [name=tipo]').forEach(r => r.onchange = showT); showT();
@@ -517,6 +518,11 @@ function edForm(nombre, keep){
       box.innerHTML = G.map((g, i) => segHTML(g, i)).join(''); wire(); $('e_gdsp').hidden = true; $('e_gds').setAttribute('aria-expanded', 'false');
       box.insertAdjacentHTML('beforebegin', `<div class="kxo" id="e_gdsmsg" style="margin:8px 0">Se cargaron ${G.length} segmento${G.length === 1 ? '' : 's'} desde el GDS. Revísalos y toca Vista previa.</div>`); setTimeout(() => { const z = $('e_gdsmsg'); if(z) z.remove(); }, 6000); }; }
   $('e_prev').onclick = () => { try{ const nx = edLeer(); edPreview(nx); }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
+  /* Guardar directo sin pasar por la vista previa ni por el Excel (p. ej. "Pendiente por mandar" → "Local confirmado") */
+  $('e_pub').onclick = () => { $('e_err').innerHTML = ''; try{ const {x, y} = edLeer(), ch = edCambios(ED.orig, x, ED.origR, y);
+      if(!ch.length){ $('kxm').innerHTML = '<span style="color:#B3261E">No hay cambios por guardar.</span>'; return; }
+      $('kxm').innerHTML = `Cambios: ${ch.map(esc).join(' · ')}`; edPublicar(x, y, ch.length);
+    }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
 }
 function edLeer(){
   const x = JSON.parse(JSON.stringify(ED.x)), y = JSON.parse(JSON.stringify(ED.y)), $ = id => document.getElementById(id), q = s => document.querySelector('#kxl ' + s);

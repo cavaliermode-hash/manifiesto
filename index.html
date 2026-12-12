@@ -3808,7 +3808,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 755;
+const APP_V = 756;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4391,7 +4391,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
   if(t === 'loc'){
     b += h2('Detalles de su participación');
     b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda del evento.'), 'padding-bottom:4px');
-    if(e.amb){ kAmbLoc(e, r).forEach(([t, R]) => { b += blk('📅', t, R); }); b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '<b>Incluido</b> en ambas sedes' : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]); }
+    if(e.amb){ b += blk('🅿️', 'Estacionamiento', [['', r.est ? `Incluido los días del evento en el <b>${e.sede}</b> y el <b>${e.sedeF}</b>.` : 'No aplica.']]); kAmbLoc(e, r).forEach(([t, R]) => { b += blk('📅', t, R); }); }
     else { b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `<b>Los días del evento</b> · ${e.sede}` : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]);
     b += blk('📅', 'Registro y horarios · ' + e.sede, kCitRows(e)); }
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
@@ -4472,10 +4472,11 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
   else L.push(`👋 Estimado(a) *${r.n.toUpperCase()}*`, '', 'Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es *${CFG.yo}*.` : '.'), '',
     (CFG.ag ? `Le escribo de *${CFG.ag}* en representación de *MetLife*` : 'Le escribimos en representación de *MetLife*') + (e.amb ? ` para dar seguimiento a su participación en los eventos ${kAmbTxt(e, true)}.` : ` para dar seguimiento a su participación al evento *${e.n} 2027*, que se llevará a cabo el *${kFechas(e)}* en el *${e.sede}* (${e.dir}).`));
   if(t === 'loc'){
-    if(seg) L.push('', 'Con base en su registro y alineado a la agenda del evento, *MetLife* estará cubriendo lo siguiente:');
+    if(seg) L.push('', e.amb ? 'Con base en su registro, *MetLife* cubrirá lo siguiente:' : 'Con base en su registro y alineado a la agenda del evento, *MetLife* estará cubriendo lo siguiente:');
     else L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda del evento.');
     if(seg && !e.amb) L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}*.` : 'no aplica.'}`, '🏨 *HOSPEDAJE:* no aplica (participante local).');
-    else if(e.amb){ kAmbLoc(e, r, true).forEach(([t, R]) => sec('📅', t, R)); sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? '*Incluido* en ambas sedes' : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]); }
+    else if(e.amb){ /* ambos eventos: estacionamiento primero y luego el registro de cada evento */
+      L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}* y el *${e.sedeF}*.` : 'no aplica.'}`); kAmbLoc(e, r, true).forEach(([t, R]) => sec('📅', t, R)); }
     else sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `*Los días del evento* · ${e.sede}` : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]);
     if(!e.amb) sec('📅', 'Registro y horarios · ' + e.sede, kCitRows(e, true));
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);

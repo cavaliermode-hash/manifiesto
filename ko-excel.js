@@ -14,8 +14,8 @@ const TER_NOTE = {k:'tr', t:'Traslado terrestre: el punto de salida y el horario
 /* Tipo según el Excel cuando NO trae aeropuerto de salida (no se toma como vuelo): revisa estatus, comentarios, región y ciudad.
    Devuelve 'local', 'terrestre', 'cuenta' o '' (no se puede saber: queda como está y se avisa). */
 const tipoSinAer = e => { const T = N([e.st, e.tras, e.com, e.seg].join(' ')), rg = N(e.rg || ''), cd = N(e.cdr || '').replace(/^(NA|N\/A|-)$/, '');
+  if(/(LLEGA|LLEGARA|LLEGAN) POR SU CUENTA|NO REQUIERE TRASLADO/.test(T)) return 'cuenta';
   if(/TERRESTRE/.test(T)) return 'terrestre';
-  if(/LLEGA POR SU CUENTA/.test(T)) return 'cuenta';
   if(/\bVUELO\b/.test(N(e.com || ''))) return '';
   if(/^LOCAL/.test(N(e.tras || '')) || /^LOCAL/.test(N(e.st || '')) || /CD ORIGEN CDMX/.test(T) || /METRO CDMX/.test(rg)) return 'local';
   if(/CONURBADO|^SUR/.test(rg) && cd) return 'terrestre';
@@ -156,6 +156,11 @@ function comparar(xl, tel, rep, kox, evForzado){
       else if(t2 === 'terrestre'){ ch.push('Tipo: con vuelo → traslado terrestre' + (cdT ? ` desde ${cdT}` : '')); x.tipo = 'terrestre'; delete x.vu; x.pe = 1; x.tc = ''; if(cdT) x.cd = cdT; x.notas = (x.notas || []).filter(n => n.k !== 'tr').concat(TER_NOTE); if(y){ y.tipo = 'terrestre'; y.cat = 'terrestre'; y.pern = false; y.tras = true; } }
       else if(t2 === 'cuenta'){ ch.push('Tipo: con vuelo → llega por su cuenta'); x.tipo = 'cuenta'; delete x.vu; x.pe = 1; if(y){ y.tipo = 'cuenta'; y.cat = 'cuenta'; y.pern = false; } }
       else if(sinAer) avisos.push(`${nombre}: el Excel no trae aeropuerto de salida ni datos para saber si es local o traslado terrestre (región ${e.rg || '—'}${cdT ? ', ' + cdT : ''}). Sigue "con vuelo"; revisa su tipo.`); }
+    if(x && (x.ev || []).includes(ev) && (x.tipo === 'terrestre' || (x.tipo === 'vuelo' && ![x.c1, x.ida, x.reg, x.c2].some(Boolean))) && !Object.keys(e.legs).length
+       && /(LLEGA|LLEGARA|LLEGAN) POR SU CUENTA|NO REQUIERE TRASLADO/.test(N([e.st, e.tras, e.com, e.seg].join(' ')))){
+      ch.push(`Tipo: ${x.tipo === 'terrestre' ? 'traslado terrestre' : 'con vuelo'} → llega por su cuenta (hospedaje y estacionamiento)`); x.tipo = 'cuenta'; delete x.vu; delete x.tc; x.pe = 1; x.notas = (x.notas || []).filter(n => n.k !== 'tr');
+      if(/APLICA ESTACIONAMIENTO|ESTACIONAMIENTO PARA EL EVENTO/.test(N([e.seg, e.com].join(' '))) || (/ESTACIONAMIENTO/.test(N([e.tras, e.com, e.seg].join(' '))) && !/NO REQUIERE ESTACIONAMIENTO|SIN ESTACIONAMIENTO/.test(N([e.tras, e.com, e.seg].join(' '))))) x.est = 1; /* el seguimiento (más reciente) manda */
+      if(y){ y.tipo = 'cuenta'; y.cat = 'cuenta'; y.tras = false; y.pern = false; } }
     if(x && !(x.ev || []).includes(ev)){ avisos.push(`${nombre}: aparece en este Excel pero está publicado en otro evento (${(x.ev || []).join(', ')}). No se modificó.`); continue; }
     if(!x){
       const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre');

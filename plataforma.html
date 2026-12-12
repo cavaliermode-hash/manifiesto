@@ -205,6 +205,13 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
 .split .foot{font-size:13px;color:var(--muted)}.split .foot a{color:inherit}
 @media(max-width:860px){main.split{grid-template-columns:1fr;min-height:0}.split .art{min-height:280px}.split .side{padding:28px 22px 26px}.split .brand{order:-1}}
 </style>
+<style>/* Panel: filtros en control segmentado y botón Nuevo evento compacto */
+.pres button b{order:2}#p_new{font-size:14px!important;padding:0 16px!important;height:36px!important;min-height:0!important;border-radius:8px!important}
+.pres{gap:0!important;background:#EEF3EF;border-radius:10px;padding:3px}.pres button{border:0!important;background:transparent!important;color:var(--muted)!important;border-radius:8px!important;padding:6px 12px!important;font-size:13.5px!important;align-items:center!important;gap:6px!important}
+.pres button b{font:600 11.5px/1 var(--body)!important;background:#DCE6DF;color:var(--ink)!important;border-radius:999px;padding:3px 7px}
+.pres button[aria-selected=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}.pres button[aria-selected=true] b{background:var(--green);color:#fff!important}
+@media(max-width:600px){.pres button{padding:6px 9px!important;font-size:12.5px!important}}
+</style>
 </head>
 <body>
 <main class="split">

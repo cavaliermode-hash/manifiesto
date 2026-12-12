@@ -33,15 +33,15 @@ if (!is_int($d['rev'] ?? null) || !is_string($d['actualizado'] ?? null)) out(400
 $ok = ['actualizado', 'app', 'evento', 'tel', 'rep', 'pub', 'repc', 'tel_s', 'rep_s', 'rev', 'via'];
 foreach (array_keys($d) as $c) if (!in_array($c, $ok, true)) unset($d[$c]);
 
-$dir = __DIR__ . '/_live';
+require __DIR__ . '/live_dir.php';
+$dir = live_dir(); /* fuera de la carpeta pública: no se borra al redistribuir */
 if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
-if (!file_exists("$dir/.htaccess")) @file_put_contents("$dir/.htaccess", "Require all denied\nDeny from all\n");
 $f = "$dir/com.json";
 /* candado: un guardado a la vez; y solo se acepta si se armó sobre la versión vigente (si no, 409 y el navegador vuelve a leer y combina) */
 $lk = @fopen("$dir/.lock", 'c');
 if (!$lk || !flock($lk, LOCK_EX)) out(503, ['error' => 'El servidor está ocupado, intenta de nuevo']);
 $revDe = function ($p) { if (!file_exists($p)) return 0; $j = json_decode(@file_get_contents($p), true); return is_array($j) ? (int)($j['rev'] ?? 0) : 0; };
-$cur = max($revDe($f), $revDe(__DIR__ . '/eventos/com/data.json'));
+$cur = max($revDe($f), $revDe(__DIR__ . '/_live/com.json'), $revDe(__DIR__ . '/eventos/com/data.json'));
 $base = $_SERVER['HTTP_X_BASE_REV'] ?? '';
 if ($base !== '' && (int)$base !== $cur) out(409, ['error' => 'Alguien más guardó cambios mientras trabajabas', 'conflicto' => 1, 'rev' => $cur]);
 if ($d['rev'] <= $cur) $d['rev'] = $cur + 1;

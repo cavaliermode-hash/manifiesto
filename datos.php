@@ -5,7 +5,9 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-cache');
 header('X-Robots-Tag: noindex, nofollow');
 $repo = __DIR__ . '/eventos/com/data.json';
-$live = __DIR__ . '/_live/com.json';
+require __DIR__ . '/live_dir.php';
+$live = live_dir() . '/com.json';
+if (live_rev(__DIR__ . '/_live/com.json') > live_rev($live)) $live = __DIR__ . '/_live/com.json';
 $r = @file_get_contents($repo);
 $l = file_exists($live) ? @file_get_contents($live) : false;
 if ($l !== false) {

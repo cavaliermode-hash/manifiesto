@@ -14,9 +14,9 @@ function out($code, $data) { http_response_code($code); echo json_encode($data, 
 $host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
 if (!preg_match('/(^|\.)manifiestodevuelos\.com$/', $host) && !in_array($host, ['localhost', '127.0.0.1'], true)) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com']);
 
-$dir = __DIR__ . '/_live/eventos';
+require __DIR__ . '/live_dir.php';
+$dir = live_dir() . '/eventos'; /* fuera de la carpeta pública: no se borra al redistribuir */
 if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
-if (!file_exists(__DIR__ . '/_live/.htaccess')) @file_put_contents(__DIR__ . '/_live/.htaccess', "Require all denied\nDeny from all\n");
 $okSlug = fn($s) => is_string($s) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $s);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {

@@ -16,6 +16,7 @@ const TER_NOTE = {k:'tr', t:'Traslado terrestre: el punto de salida y el horario
 const tipoSinAer = e => { const T = N([e.st, e.tras, e.com, e.seg].join(' ')), rg = N(e.rg || ''), cd = N(e.cdr || '').replace(/^(NA|N\/A|-)$/, ''), trt = N(e.trt || '');
   /* columna "Traslado terrestre metro conurbado y Sur": SÍ REQUIERO = traslado terrestre (manda sobre los comentarios) */
   if(/^S[IÍ]\b/.test(trt) || /S[IÍ] REQUIERE TRASLADO/.test(N(e.tras || ''))) return 'terrestre';
+  if(/^NO\b/.test(trt) && /CONURBADO|^SUR/.test(rg) && !/^LOCAL/.test(N(e.tras || ''))) return 'cuenta'; /* conurbado/sur que NO requiere traslado: llega por su cuenta */
   if(/(LLEGA|LLEGARA|LLEGAN) POR SU CUENTA|NO REQUIERE TRASLADO/.test(T)) return 'cuenta';
   if(/TERRESTRE/.test(T)) return 'terrestre';
   if(/\bVUELO\b/.test(N(e.com || ''))) return '';
@@ -150,6 +151,8 @@ function comparar(xl, tel, rep, kox, evForzado){
     if(amb && x && !(x.ev || []).includes(ev)){ x.ev = (x.ev || []).concat(ev); if(y) y.ev = (y.ev || []).concat(ev); ch.push(`Asiste también a ${ev === 'agentes' ? 'KO Agentes' : 'KO Promotores'}`); }
     /* Sin aeropuerto de salida en el Excel = no es vuelo: local (CDMX), traslado terrestre o por su cuenta, según estatus, comentarios y región.
        Solo cambia a quien está publicado "con vuelo" y todavía no tiene vuelos. */
+    /* quien ya está como "llega por su cuenta" o local no recibe vuelos desde el Excel (se avisa para corregir el Excel) */
+    if(x && (x.tipo === 'cuenta' || x.loc) && Object.keys(e.legs).length){ avisos.push(`${nombre}: está como ${x.loc ? 'local' : '"llega por su cuenta"'} pero el Excel trae vuelos. No se cargaron; si sí viaja en avión, cambia su tipo en el editor.`); e.legs = {}; }
     const sinAer = e.aer !== null && !/[A-Z]{3}/.test(N(e.aer || '').replace(/^(NA|N\/A)$/, '')) && !Object.keys(e.legs).length;
     const tSA = sinAer ? tipoSinAer(e) : '', cdT = tcase(String(e.cdr || '').replace(/^(NA|N\/A|-)$/i, ''));
     const sinVu = x && ![x.c1, x.ida, x.reg, x.c2].some(Boolean) && !Object.keys(e.legs).length;

@@ -212,6 +212,11 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
 .pres button[aria-selected=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}.pres button[aria-selected=true] b{background:var(--green);color:#fff!important}
 @media(max-width:600px){.pres button{padding:6px 9px!important;font-size:12.5px!important}}
 .tsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.tsel label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}.tsel label.on{border-color:var(--green);background:#EEF6F0}.tsel input{margin-top:3px;accent-color:var(--green)}.tsel b{display:block;font-size:14.5px}.tsel small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}@media(max-width:640px){.tsel{grid-template-columns:1fr}}
+/* Datos generales: los 4 campos en una sola línea, en computadora y en celular */
+.fg .sc{display:none}.fg.g4{grid-template-columns:minmax(0,1.15fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr)}.fg.g4 .w2{grid-column:auto}
+@media(max-width:700px){.fg.g4{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.05fr);gap:5px}.fg.g4 input,.fg.g4 select{height:38px}.fg.g4 input:disabled,.fg.g4 select{font-size:11px!important;padding-left:4px!important;padding-right:2px!important}.fg.g4 label{font-size:10.5px;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
+  .fg.g4 input,.fg.g4 select{font-size:12.5px;padding:8px 5px;border-radius:8px}.fg.g4 input[type=date]{font-size:11px;padding:8px 2px;letter-spacing:-.3px}.fg.g4 input[type=date]::-webkit-calendar-picker-indicator{display:none}
+  .fg.g4 .lc{display:none}.fg.g4 .sc{display:inline}}
 </style>
 </head>
 <body>
@@ -389,20 +394,20 @@ const CFG = (() => {
   const inp = (path, v, ph, type) => `<input data-p="${path}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}>`;
   const filas = (k, cols, tpl) => `<div class="rws">${D[k].map((x, i) => `<div class="rw" style="grid-template-columns:${cols} 34px">${tpl(x, i)}<button type="button" class="del" data-del="${k}.${i}" aria-label="Quitar">×</button></div>`).join('')}</div>`;
   const pinta = () => { nav(); const c = $('cfg_c'), g = D.gen;
-    if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos del grupo</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || nomPadre(EV.padre))}</b> y se publicará en el mismo link, junto a ${esc((P.sedes || []).map(x => x[0]).join(' y '))}.</p><div class="fg">
+    if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos del grupo</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || nomPadre(EV.padre))}</b> y se publicará en el mismo link, junto a ${esc((P.sedes || []).map(x => x[0]).join(' y '))}.</p><div class="fg g4">
       <label>Evento<input value="${esc(P.n || nomPadre(EV.padre))}" disabled></label>
-      <label class="w2">Nombre del grupo${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
-      <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <label class="w2"><span class="lc">Nombre del grupo</span><span class="sc">Grupo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
+      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
       <p class="hint" style="margin:10px 0 0">Cuando se active, aparecerá como una tarjeta más del evento y como pestaña en Telemarketing, Claves y el reporte del cliente.</p></div>`; }
-    else if(TAB === 'gen' && EV.nuevo && g.tipo === 'grp'){ const PS = padres(); c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${tipoSel(g)}<div class="fg">
+    else if(TAB === 'gen' && EV.nuevo && g.tipo === 'grp'){ const PS = padres(); c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${tipoSel(g)}<div class="fg g4">
       <label class="w2">Evento al que pertenece<select data-p="gen.padre"><option value="">Elige el evento…</option>${PS.map(([v, t]) => `<option value="${esc(v)}"${g.padre === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-      <label class="w2">Nombre del grupo${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
-      <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <label class="w2"><span class="lc">Nombre del grupo</span><span class="sc">Grupo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
+      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
       <p class="hint" style="margin:10px 0 0">Comparte el link, el cliente y el reporte del evento elegido; aparecerá como un grupo más dentro de él.</p></div>`; }
-    else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${EV.nuevo ? tipoSel(g) : ''}<p class="hint">Nombre con el que aparecerá el evento en el panel. El link para invitados y para el cliente lo asigna el administrador al publicarlo.</p><div class="fg">
+    else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${EV.nuevo ? tipoSel(g) : ''}<p class="hint">Nombre con el que aparecerá el evento en el panel. El link para invitados y para el cliente lo asigna el administrador al publicarlo.</p><div class="fg g4">
       <label class="w2">Nombre del evento${inp('gen.n', g.n, 'Ej. Convención Comercial 2027')}</label>
       <label>Cliente${inp('gen.cli', g.cli, 'Nombre del cliente')}</label>
-      <label>Fecha de inicio${inp('gen.ini', g.ini, '', 'date')}</label><label>Fecha final${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
       <p class="hint" style="margin:10px 0 0">El evento pasará solo a <b>Pasados</b> al día siguiente de la fecha final.</p></div>`;
     else if(TAB === 'sed') c.innerHTML = `<div class="sec"><h3>Sedes y hotel</h3><p class="hint">Un renglón por grupo o sede (por ejemplo, Promotores y Agentes).</p>
       ${filas('sed', '1fr 1.1fr 1.3fr 1.5fr .8fr .8fr', (x, i) => `${inp(`sed.${i}.g`, x.g, 'Grupo')}${inp(`sed.${i}.f`, x.f, 'Fechas (ej. 18 y 19 de enero)')}${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}${inp(`sed.${i}.ci`, x.ci, 'Check-in', 'date')}${inp(`sed.${i}.co`, x.co, 'Check-out', 'date')}`)}

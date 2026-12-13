@@ -3822,7 +3822,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 774;
+const APP_V = 775;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4702,6 +4702,31 @@ const quita = root => { const tw = document.createTreeWalker(root, NodeFilter.SH
 document.title = document.title.replace(/ConoceMet by MetLife|ConoceMet/g, 'Kick Off 2027');
 const goQ = () => { quita(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) quita(n); else if(n.nodeType === 3 && /ConoceMet/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/ConoceMet by MetLife|ConoceMet/g, 'Kick Off 2027'); }))).observe(document.body, {childList:true, subtree:true}); };
 document.readyState === 'loading' ? addEventListener('DOMContentLoaded', goQ) : goQ();
+})();
+
+/* Descripción en cada icono de Itinerario (Claves): al pasar el mouse, con el teclado o al tocar en celular */
+(() => { const TIP = [
+  ['[data-cvf]', '🛫', 'Ver vuelos (formato de invitación)'],
+  ['[data-vpdf]', '🎫', 'Descargar PDF de vuelos'],
+  ['.cwainv', '📲', 'Enviar <b>invitación</b> por WhatsApp'],
+  ['[data-cwac]', '💬', 'Copiar texto del WhatsApp'],
+  ['[data-cinv]', '📨', 'Copiar correo de <b>invitación</b>'],
+  ['[data-cmail]', '📋', 'Copiar correo de <b>confirmación</b>']];
+  const st = document.createElement('style'); st.textContent = '#ictip{position:fixed;z-index:9999;white-space:nowrap;padding:4px 8px;border-radius:6px;background:#0f3d22;color:#fff;font:500 12px/1.3 var(--body,system-ui);box-shadow:0 6px 18px rgba(0,0,0,.22);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}#ictip.on{opacity:1;transform:none}#ictip b{color:#9fd3b0}#ictip::after{content:"";position:absolute;left:var(--ax,50%);top:100%;border:5px solid transparent;border-top-color:#0f3d22;transform:translateX(-50%)}#ictip.dn::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#0f3d22}';
+  document.head.appendChild(st);
+  let tip = null, tm = 0, cur = null; const sel = TIP.map(t => t[0]).join(',');
+  const show = el => { const d = TIP.find(t => el.matches(t[0])); if(!d) return; if(el.title){ el.dataset.t = el.title; el.removeAttribute('title'); }
+    if(!tip){ tip = document.createElement('div'); tip.id = 'ictip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    tip.innerHTML = d[1] + ' ' + d[2];
+    tip.classList.remove('dn'); tip.style.left = '0px'; tip.style.top = '0px'; tip.classList.add('on');
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, cx = r.left + r.width / 2;
+    let x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)), y = r.top - h - 7; if(y < 8){ y = r.bottom + 7; tip.classList.add('dn'); }
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.setProperty('--ax', (cx - x) + 'px'); cur = el; };
+  const hide = () => { clearTimeout(tm); if(tip) tip.classList.remove('on'); cur = null; };
+  document.addEventListener('mouseover', ev => { const el = ev.target.closest && ev.target.closest(sel); if(el){ if(el !== cur) show(el); } else if(cur && !(ev.target.closest && ev.target.closest('#ictip'))) hide(); });
+  document.addEventListener('focusin', ev => { const el = ev.target.closest && ev.target.closest(sel); el ? show(el) : hide(); });
+  document.addEventListener('touchstart', ev => { const el = ev.target.closest && ev.target.closest(sel); if(el){ show(el); clearTimeout(tm); tm = setTimeout(hide, 2600); } else hide(); }, {passive: true});
+  addEventListener('scroll', () => { if(cur && !matchMedia('(hover:none)').matches) hide(); }, {passive: true, capture: true});
 })();
 </script>
 </body>

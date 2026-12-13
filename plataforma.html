@@ -187,6 +187,18 @@ footer{font-size:13.5px}
 
 #evs{display:grid;gap:12px}
 .tag.sm{font-size:10px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+
+/* Menú de eventos compacto (opción A): una línea por evento, sedes como etiquetas */
+#p_rows .tr,.tr.th{display:flex!important;align-items:center;gap:10px;padding:8px 14px}.tr.th{display:none!important}
+#p_rows .c-n{order:1;flex:none}#p_rows .c-n b{font-size:16px!important;white-space:nowrap}#p_rows .c-e{order:2;flex:none}#p_rows .c-e .tag{font-size:10.5px;padding:2px 8px}
+#p_rows .c-s{order:3;flex:1;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;font-size:12.5px}
+#p_rows .c-s>span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:2px 6px 2px 10px;background:#FAFCFA;white-space:nowrap;max-width:100%}
+#p_rows .c-s strong{margin:0;font-weight:600}#p_rows .c-s em{font-style:normal;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+#p_rows .c-s .lkg{font-size:12px;text-decoration:none;padding:0 2px}#p_rows .c-s .lkg:hover{text-decoration:underline}
+#p_rows .c-s .rst,#p_rows .c-s .evac{border-style:dashed;color:var(--muted)}
+#p_rows .c-a{order:4;flex:none;flex-wrap:nowrap}#p_rows .c-a .btn.sm{padding:5px 11px;font-size:13px}
+@media(max-width:980px){#p_rows .tr{flex-wrap:wrap}#p_rows .c-a{margin-left:auto}#p_rows .c-s{order:5;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}}
+@media(max-width:600px){#p_rows .c-a{flex-basis:100%;justify-content:flex-start;order:4}#p_rows .c-a .btn.sm{padding:5px 10px;font-size:12.5px}}
 </style>
 
 <style>.sg.f4 .s{flex-direction:row!important;align-items:flex-start;gap:14px!important;padding:18px 18px!important}.sg.f4 .s .ic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#E6F2EA;display:grid;place-items:center;color:var(--green)}.sg.f4 .s .ic svg{width:21px!important;height:21px!important;stroke-width:1.8}.sg.f4 .s h4{font-size:16.5px!important;margin:2px 0 4px!important}.sg.f4 .s p{font-size:14px!important;line-height:1.45!important}</style>
@@ -315,11 +327,15 @@ let PW = '';
 let FIL = 'todos', LST = [], PWH = '', SRV = [];
 const nomPadre = p => (EVENTOS.find(z => z.inv === '/' + p) || LST.find(z => z.slug === p && !z.padre) || SRV.find(z => z.slug === p && !z.padre) || {}).n || p;
 const ESTT = {act: 'En curso', prep: 'En preparación', pas: 'Pasado'};
+/* Opción A: fechas cortas en las etiquetas de sede (18–19 ene · Hyatt Regency) */
+const corto = t => { const M = {enero: 'ene', febrero: 'feb', marzo: 'mar', abril: 'abr', mayo: 'may', junio: 'jun', julio: 'jul', agosto: 'ago', septiembre: 'sep', octubre: 'oct', noviembre: 'nov', diciembre: 'dic'};
+  const p = String(t || '').split(' · '), f = (p[0] || '').replace(/(\d+) (y|al) (\d+)/g, '$1–$3').replace(/ de (\w+)/g, (m, x) => M[x] ? ' ' + M[x] : m), h = p.slice(1).join(' · ').split(',')[0];
+  return p.length > 1 ? `${f} · ${h}` : f; };
 const fila = e => { const t = est(e);
   const G = e.grp || [], gS = G.flatMap(g => (g.sedes || []).map(([a, b]) => [g.grupo || a, b, g.slug]));
   return `<div class="tr ${t}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ') + ' ' + gS.map(x => x[0] + ' ' + x[1]).join(' ')).toLowerCase())}">
     <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
-    <span class="c-s" role="cell">${e.sedes.map((S, gi) => { if(!S) return ''; const [a, b] = S, fx = e.grupos && e.grupos[gi] ? `${e.slug}-${gKey(e.grupos[gi].g)}` : ''; return `<span><strong>${esc(a)}</strong> ${esc(b)}${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" data-g="${gi}" title="Editar fechas y sede de ${esc(a)}">Editar</button>` : ''}${t === 'act' && fx ? `<button type="button" class="lkg lkd" data-del="${esc(fx)}" data-nom="${esc(a)}" data-fijo="1" title="Eliminar ${esc(a)}">Eliminar</button>` : ''}</span>`; }).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del evento paralelo">Editar</button><button type="button" class="lkg lkd" data-del="${esc(sl)}" data-nom="${esc(a)}" title="Eliminar ${esc(a)}">Eliminar</button></span>`).join('')}${(e.ocultos || []).length ? `<span class="eacc muted" style="font-size:12px">Eliminados: ${e.ocultos.map(r => `${esc(r.grupo || r.slug.split('-').pop())} <button type="button" class="lkg" data-rest="${esc(r.slug)}">Restaurar</button>`).join(' · ')}</span>` : ''}${guardado(e) ? `<span class="eacc"><button type="button" class="lkg" data-cfg="${esc(e.slug)}" title="Editar ${esc(e.n)}">Editar</button><button type="button" class="lkg lkd" data-del="${esc(e.slug)}" data-nom="${esc(e.n)}" title="Eliminar ${esc(e.n)}">Eliminar</button></span>` : ''}</span>
+    <span class="c-s" role="cell">${e.sedes.map((S, gi) => { if(!S) return ''; const [a, b] = S, fx = e.grupos && e.grupos[gi] ? `${e.slug}-${gKey(e.grupos[gi].g)}` : ''; return `<span class="sch"><strong>${esc(a)}</strong> <em>${esc(corto(b))}</em>${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" data-g="${gi}" title="Editar fechas y sede de ${esc(a)}" aria-label="Editar ${esc(a)}">✎</button>` : ''}${t === 'act' && fx ? `<button type="button" class="lkg lkd" data-del="${esc(fx)}" data-nom="${esc(a)}" data-fijo="1" title="Eliminar ${esc(a)}" aria-label="Eliminar ${esc(a)}">✕</button>` : ''}</span>`; }).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span class="sch"><strong>${esc(a)}</strong> <em>${esc(corto(b))}</em> <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del evento paralelo" aria-label="Editar ${esc(a)}">✎</button><button type="button" class="lkg lkd" data-del="${esc(sl)}" data-nom="${esc(a)}" title="Eliminar ${esc(a)}" aria-label="Eliminar ${esc(a)}">✕</button></span>`).join('')}${(e.ocultos || []).length ? `<span class="sch rst">Eliminados: ${e.ocultos.map(r => `${esc(r.grupo || r.slug.split('-').pop())} <button type="button" class="lkg" data-rest="${esc(r.slug)}">Restaurar</button>`).join(' · ')}</span>` : ''}${guardado(e) ? `<span class="sch evac"><button type="button" class="lkg" data-cfg="${esc(e.slug)}" title="Editar ${esc(e.n)}">✎ Editar evento</button><button type="button" class="lkg lkd" data-del="${esc(e.slug)}" data-nom="${esc(e.n)}" title="Eliminar ${esc(e.n)}">✕</button></span>` : ''}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${Math.min(100, (e.av || 0) / 3 * 100)}%"></i></span><small>${Math.min(e.av || 0, 3)} de 3 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
       : t === 'pas' ? (evLinks(e).rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')

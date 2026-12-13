@@ -106,7 +106,7 @@ td.ico{text-align:right;white-space:nowrap}
 .rmode button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
 .rmode button b{font:600 11.5px var(--body);background:#E2E6E2;border-radius:999px;padding:2px 7px}
 .rmode button[aria-pressed=true]{color:var(--green);font-weight:600;border-color:var(--green)}.rmode button[aria-pressed=true] b{background:var(--green);color:#fff}
-.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:6px 0}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin:6px 0}
 .rc{padding:16px 18px}.rh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.rh small{color:var(--muted)}
 .rl2{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto 56px 10px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #EEF1EE;font-size:14px;cursor:pointer;color:var(--ink)}
 div.rl2{grid-template-columns:1fr auto 56px;cursor:default}
@@ -119,6 +119,10 @@ dialog#dlg{border:0;border-radius:14px;padding:18px 20px;max-width:860px;width:c
 .eh{display:flex;align-items:center;gap:6px;font:700 16px var(--display);color:var(--green-dark);margin:14px 0 0}.eh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
 .delb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}button.nm{font:inherit;color:var(--ink);text-decoration:none;padding:0}button.nm:hover{text-decoration:underline;color:var(--green)}
 @media(max-width:700px){.eg,.eg.e5{grid-template-columns:1fr 1fr}.eg .w2{grid-column:span 2}}
+.inv{position:relative}.imp{font:600 44px/1.1 var(--display);margin:10px 0 4px}.ivg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px dashed #CBD3CD;padding-top:10px}.ivg small{display:block;color:var(--muted);font-size:12.5px}.ivg b{font:500 15px var(--body);white-space:nowrap}.ivg b.g{color:var(--green)}
+h3.emh{font:600 17px var(--body);color:var(--green);margin:16px 0 6px}table.emt th,table.emt td{text-align:right}table.emt th:first-child,table.emt td:first-child{text-align:left}
+.nota{background:#FFF7E3;border-left:3px solid #E3A008;border-radius:6px;padding:8px 12px;margin:10px 0 0;font-size:13.5px}.btn.xbtn{border-radius:8px}
+@media(max-width:900px){.rgrid{grid-template-columns:1fr}}@media(max-width:700px){.ivg{grid-template-columns:1fr 1fr}.imp{font-size:34px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:600 14px var(--body);padding:9px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:50}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:700px){.fases{gap:6px}.fase{padding:7px 8px;gap:6px}.fase svg{display:none}.fase b{font-size:12.5px}.fase em{font-size:15px}.fase small{display:none}.xlb .btn{font-size:12px;padding:6px 10px}.back{font-size:17px}body.stf .tabs{overflow-x:auto;flex-wrap:nowrap}.tabs .tlink{margin-left:0}.rmode{overflow-x:auto;flex-wrap:nowrap}.rmode button{padding:8px 10px;font-size:13.5px}td.ico{white-space:normal}}
 </style>
@@ -134,7 +138,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp
 const {tit, nrm, M} = EvPub;
 const fLarga = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(+m[1], m[2] - 1, +m[3]); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()] + ' ' + (+m[3]) + ' de ' + M[m[2] - 1]; };
 const MODO = {vuelo: 'Vuelo', terrestre: 'Traslado terrestre', local: 'Local', cuenta: 'Por su cuenta'};
-const EST = ['Por mandar info', 'Por confirmar', 'Confirmado', 'Cancelado'];
+const EST = ['Por mandar info', 'Por confirmar', 'Emitido', 'Local confirmado', 'Terrestre confirmado', 'Cancelado'];
 const URL_INV = () => location.origin + '/evento.html?e=' + encodeURIComponent(SLUG);
 
 /* ---------------- Itinerarios (público) ---------------- */
@@ -202,8 +206,8 @@ const REv = () => REC.find(r => r.slug === SEV) || MAIN();
 const nomEv = r => (r.D.gen && r.D.gen.n) || r.res.n || r.slug;
 const fchEv = r => { const g = r.D.gen || {}, m = MAIN().D.gen || {}; return EvPub.fRango(g.ini || m.ini, g.fin || m.fin); };
 const sedeEv = r => { const s = (r.D.sed || []).find(x => x.h) || (MAIN().D.sed || []).find(x => x.h) || {}; return s; };
-const est0 = x => x.st || EST[0];
-const conf = x => /^Confirmado/.test(est0(x)), canc = x => /^Cancel/.test(est0(x));
+const est0 = x => { const s = x.st || EST[0]; if(s === 'Confirmado') return x.m === 'local' ? 'Local confirmado' : x.m === 'terrestre' || x.m === 'cuenta' ? 'Terrestre confirmado' : 'Emitido'; return EST.includes(s) ? s : EST[0]; };
+const conf = x => ['Emitido', 'Local confirmado', 'Terrestre confirmado'].includes(est0(x)), canc = x => /^Cancel/.test(est0(x));
 const FILAS = () => REv().D.inv.map((x, i) => ({x, i, r: REv()}));
 const DIRTY = () => REC.some(r => r.dirty);
 function pedirPw(){ $('tabs').hidden = true; app.innerHTML = `<div class="card pwf"><h3 style="margin:0 0 6px;font:700 22px var(--display)">Entrar como Staff</h3><p class="muted">Escribe la contraseña de Staff para abrir Telemarketing y el reporte.</p>
@@ -272,46 +276,69 @@ function servicio(){ const F = FILAS().map(o => o.x), act = F.filter(x => !canc(
   enlazar(); }
 
 const COLS = [['n', 'Nombre'], ['r', 'Grupo / perfil'], ['pro', 'Promotoría'], ['c', 'Ciudad / zona'], ['m', 'Servicio'], ['t', 'Celular'], ['e', 'Correo'], ['med', 'Medio de contacto'], ['st', 'Estatus'], ['cl', 'Clave de reserva'], ['llf', 'Llegada'], ['llv', 'Vuelo llegada'], ['saf', 'Salida'], ['sav', 'Vuelo salida'], ['est', 'Estacionamiento'], ['com', 'Comentarios']];
-const valor = (x, k) => k === 'llf' ? [x.ll && x.ll.f, x.ll && x.ll.h].filter(Boolean).join(' ') : k === 'saf' ? [x.sa && x.sa.f, x.sa && x.sa.h].filter(Boolean).join(' ') : k === 'llv' ? (x.ll ? [vuel(x.ll), x.ll.o].filter(Boolean).join(' · ') : '') : k === 'sav' ? (x.sa ? [vuel(x.sa), x.sa.d].filter(Boolean).join(' · ') : '') : k === 'n' ? tit(x.n) : k === 'm' ? (MODO[x.m] || x.m) : k === 'st' ? est0(x) : k === 'c' ? tit(x.c) : (x[k] || '');
+const valor = (x, k) => k === 'tar' ? (costo(x).t || '') : k === 'iva' ? (costo(x).i || '') : k === 'otr' ? (costo(x).o || '') : k === 'tot' ? (costo(x).tot || '') : k === 'llf' ? [x.ll && x.ll.f, x.ll && x.ll.h].filter(Boolean).join(' ') : k === 'saf' ? [x.sa && x.sa.f, x.sa && x.sa.h].filter(Boolean).join(' ') : k === 'llv' ? (x.ll ? [vuel(x.ll), x.ll.o].filter(Boolean).join(' · ') : '') : k === 'sav' ? (x.sa ? [vuel(x.sa), x.sa.d].filter(Boolean).join(' · ') : '') : k === 'n' ? tit(x.n) : k === 'm' ? (MODO[x.m] || x.m) : k === 'st' ? est0(x) : k === 'c' ? tit(x.c) : (x[k] || '');
 function concentrado(){ const F = FILAS().map(o => o.x).sort((a, b) => a.n.localeCompare(b.n, 'es'));
   app.innerHTML = evBar() + eyebrow('Concentrado') + `<p class="muted" style="margin:2px 0 8px">Todos los datos de telemarketing de ${esc(nomEv(REv()))} en una sola tabla.</p>
     <div class="bar"><button class="btn p sm" id="xl">⬇️ Descargar concentrado en Excel</button><input type="search" id="tq" class="bq" style="margin:0" placeholder="Buscar por nombre, grupo o ciudad"></div>
     ${F.length ? `<div class="tw"><table class="t"><thead><tr>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${F.map(x => `<tr data-q="${esc(nrm([x.n, x.r, x.c].join(' ')))}">${COLS.map(([k]) => `<td${k === 'n' ? ' class="n"' : k === 'st' ? ` class="st-${esc(est0(x).split(' ')[0])}"` : ''}>${esc(valor(x, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : vacio()}`;
   $('tq').oninput = () => { const t = nrm($('tq').value); app.querySelectorAll('tbody tr').forEach(tr => tr.hidden = !!t && !tr.dataset.q.includes(t)); };
   $('xl').onclick = () => excel(`Concentrado ${nomEv(REv())}`, COLS, F); enlazar(); }
+async function excelRep(F){ await exjs(); const ev = nomEv(REv()), wb = new ExcelJS.Workbook(), act = F.filter(x => !canc(x)), P = F.filter(conCosto);
+  const hd = (ws, r) => { ws.getRow(r).font = {bold: true, color: {argb: 'FFFFFFFF'}}; ws.getRow(r).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF126B30'}}; };
+  const R = wb.addWorksheet('Totales'); R.columns = [{width: 34}, {width: 14}, {width: 14}, {width: 14}, {width: 18}, {width: 16}, {width: 16}];
+  R.addRow([`Reporte de telemarketing · ${ev}`]).font = {bold: true, size: 14}; R.addRow([[MAIN().D.gen.cli, fchEv(REv())].filter(Boolean).join(' · ')]); R.addRow([]);
+  R.addRow(['Estatus de telemarketing', 'Invitados', '%']); hd(R, R.rowCount); EST.forEach(s => { const n = F.filter(x => est0(x) === s).length; R.addRow([s, n, F.length ? n / F.length : 0]).getCell(3).numFmt = '0.0%'; }); R.addRow(['Total', F.length]).font = {bold: true}; R.addRow([]);
+  R.addRow(['Cómo llegan', 'Asistentes', '%']); hd(R, R.rowCount); Object.keys(MODO).forEach(k => { const n = act.filter(x => x.m === k).length; R.addRow([MODO[k], n, act.length ? n / act.length : 0]).getCell(3).numFmt = '0%'; }); R.addRow([]);
+  const T = P.reduce((a, x) => { const c = costo(x); a.t += c.t; a.i += c.i; a.o += c.o; a.tot += c.tot; return a; }, {t: 0, i: 0, o: 0, tot: 0});
+  R.addRow(['Emisiones grupales e individuales', 'Personas', 'Tarifa', 'IVA', 'Otros imp. + TUA', 'Total', 'Promedio']); hd(R, R.rowCount);
+  const er = R.addRow(['Boletos emitidos', F.filter(x => est0(x) === 'Emitido').length, T.t, T.i, T.o, T.tot, P.length ? T.tot / P.length : 0]); [3, 4, 5, 6, 7].forEach(c => er.getCell(c).numFmt = '"$"#,##0.00');
+  R.addRow([]); R.addRow(['Nota: el presupuesto aéreo incluye asientos y pago de equipaje. No incluye los costos de telemarketing ni de emisión.']).font = {italic: true};
+  const cols = COLS.concat([['tar', 'Tarifa'], ['iva', 'IVA'], ['otr', 'Otros imp. + TUA'], ['tot', 'Total boleto']]), N = wb.addWorksheet('Nombres');
+  N.columns = cols.map(([k, t]) => ({header: t, key: k, width: k === 'n' ? 34 : k === 'com' ? 40 : 16})); hd(N, 1);
+  F.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).forEach(x => { const r = N.addRow(Object.fromEntries(cols.map(([k]) => [k, valor(x, k)]))); ['tar', 'iva', 'otr', 'tot'].forEach(k => r.getCell(k).numFmt = '"$"#,##0.00'); });
+  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = fnom(`Reporte ${ev}`); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
 async function excel(nombre, cols, F){ if(!window.ExcelJS) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/exceljs.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Concentrado'); ws.columns = cols.map(([k, t]) => ({header: t, key: k, width: k === 'n' ? 34 : k === 'com' ? 40 : 18}));
   F.forEach(x => ws.addRow(Object.fromEntries(cols.map(([k]) => [k, valor(x, k)])))); ws.getRow(1).font = {bold: true, color: {argb: 'FFFFFFFF'}}; ws.getRow(1).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF126B30'}};
-  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g, '') + '.xlsx'; a.click(); }
+  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = fnom(nombre); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
 
-const STC = {'Por mandar info': '#8FA3B0', 'Por confirmar': '#A3A01B', 'Confirmado': '#2E9A2E', 'Cancelado': '#B71C0C'};
+const STC = {'Por mandar info': '#8FA3B0', 'Por confirmar': '#A3A01B', 'Emitido': '#2E9A2E', 'Local confirmado': '#B5A96A', 'Terrestre confirmado': '#B5400C', 'Cancelado': '#B71C0C'};
+const fnom = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w .()-]/g, '').replace(/\s+/g, ' ').trim() + '.xlsx';
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; };
+const MXN = n => '$' + (n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const costo = x => { const c = x.$ || {}; return {t: num(c.t), i: num(c.i), o: num(c.o), tot: num(c.t) + num(c.i) + num(c.o)}; };
+const conCosto = x => est0(x) === 'Emitido' && costo(x).tot > 0;
 function reporte(){ const F = FILAS().map(o => o.x), act = F.filter(x => !canc(x)), N = F.length, pc = (n, d) => (d ? (n / d * 100) : 0).toFixed(1) + '%';
   const RM = [['tot', 'Totales', 'rep', F.length], ['nom', 'Nombres', 'nom', F.length], ['vuelo', 'Vuelos', 'vuelo', act.filter(x => x.m === 'vuelo').length], ['terrestre', 'Terrestres', 'terrestre', act.filter(x => x.m === 'terrestre').length], ['local', 'Locales', 'local', act.filter(x => x.m === 'local').length], ['cuenta', 'Por su cuenta', 'cuenta', act.filter(x => x.m === 'cuenta').length]];
   const tabla = L => L.length ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Servicio</th><th>Estatus</th><th>Clave</th><th>Comentario</th></tr></thead><tbody>${L.sort((a, b) => a.n.localeCompare(b.n, 'es')).map(x => `<tr><td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td>${tagM(x.m)}</td><td class="st-${esc(est0(x).split(' ')[0])}">${esc(est0(x))}</td><td>${esc(x.cl || '—')}</td><td>${esc(x.com)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin invitados en esta vista.</p>';
   let cuerpo;
   if(RV === 'tot'){ const anch = k => act.length ? act.filter(x => x.m === k).length / act.length * 100 : 0;
     cuerpo = `<div class="rgrid"><div class="card rc"><div class="rh"><span>Estatus de telemarketing</span><small>${N} invitados</small></div>${EST.map(s => { const n = F.filter(x => est0(x) === s).length; return `<button type="button" class="rl2" data-rf="${esc(s)}"><i style="background:${STC[s]}"></i><span>${s}</span><b>${n}</b><small>${pc(n, N)}</small>›</button>`; }).join('')}</div>
-      <div class="card rc"><div class="rh"><span>Cómo llegan los ${act.length} asistentes</span></div><div class="stk">${['vuelo', 'terrestre', 'local', 'cuenta'].map((k, i) => `<s style="width:${anch(k)}%;background:${['#126B30', '#7E8C83', '#B9C2BC', '#D8DED9'][i]}"></s>`).join('')}</div>${['vuelo', 'terrestre', 'local', 'cuenta'].map(k => { const n = act.filter(x => x.m === k).length; return `<button type="button" class="rl2" data-rv="${k}">${SV(k)}<span><b>${MODO[k]}</b></span><b>${n}</b><small>${pc(n, act.length).replace('.0', '')}</small>›</button>`; }).join('')}</div>
-      <div class="card rc"><div class="rh"><span>Por grupo</span></div>${[...new Set(F.map(x => x.r || 'Sin grupo'))].sort().map(g => { const n = F.filter(x => (x.r || 'Sin grupo') === g).length; return `<div class="rl2"><span>${esc(g)}</span><b>${n}</b><small>${pc(n, N)}</small></div>`; }).join('') || '<p class="muted">Sin invitados</p>'}</div></div>
+      <div class="card rc"><div class="rh"><span>Cómo llegan los ${act.length} asistentes</span></div><div class="stk">${['vuelo', 'terrestre', 'local', 'cuenta'].map((k, i) => `<s style="width:${anch(k)}%;background:${['#126B30', '#7E8C83', '#B9C2BC', '#D8DED9'][i]}"></s>`).join('')}</div>${['vuelo', 'terrestre', 'local', 'cuenta'].map(k => { const n = act.filter(x => x.m === k).length; return `<button type="button" class="rl2" data-rv="${k}">${SV(k)}<span><b>${MODO[k]}</b></span><b>${n}</b><small>${act.length ? Math.round(n / act.length * 100) : 0}%</small>›</button>`; }).join('')}</div>
+      ${(() => { const P = F.filter(conCosto), T = P.reduce((a, x) => { const c = costo(x); a.t += c.t; a.i += c.i; a.o += c.o; a.tot += c.tot; return a; }, {t: 0, i: 0, o: 0, tot: 0});
+        return `<div class="card rc inv"><div class="rh"><span>Inversión aérea total</span><small>${P.length} ${P.length === 1 ? 'pasajero' : 'pasajeros'}</small></div><div class="imp">${MXN(T.tot)}</div><p class="muted" style="margin:0 0 10px;font-size:13.5px">Incluye asientos y equipaje · sin telemarketing ni emisión</p>
+          <div class="ivg"><div><small>Tarifa</small><b>${MXN(T.t)}</b></div><div><small>IVA</small><b>${MXN(T.i)}</b></div><div><small>Otros + TUA</small><b>${MXN(T.o)}</b></div><div><small>Promedio por pasajero</small><b class="g">${MXN(P.length ? T.tot / P.length : 0)}</b></div></div></div></div>
+        <h3 class="emh">Emisiones grupales e individuales</h3><div class="tw"><table class="t emt"><thead><tr><th></th><th>Personas</th><th>Tarifa</th><th>IVA</th><th>Otros imp. + TUA</th><th>Total</th><th>Promedio</th></tr></thead><tbody><tr><td>Boletos emitidos</td><td>${F.filter(x => est0(x) === 'Emitido').length}</td>${P.length ? `<td>${MXN(T.t)}</td><td>${MXN(T.i)}</td><td>${MXN(T.o)}</td><td>${MXN(T.tot)}</td><td>${MXN(T.tot / P.length)}</td>` : '<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>'}</tr></tbody></table></div>
+        <div class="nota">ⓘ <b>Nota:</b> el presupuesto aéreo incluye asientos y pago de equipaje. No incluye los costos de telemarketing ni de emisión.</div>`; })()}
       ${RF ? `<h3 class="sub">${esc(RF)} <button type="button" class="lk" data-rf="">✕ Ver todo</button></h3>${tabla(F.filter(x => est0(x) === RF))}` : ''}`; }
   else cuerpo = tabla(RV === 'nom' ? F.slice() : act.filter(x => x.m === RV));
   app.innerHTML = eyebrow('Reporte de telemarketing') + `<p class="muted" style="margin:2px 0 8px">${esc(nomEv(MAIN()))}${MAIN().D.gen.cli ? ' · ' + esc(MAIN().D.gen.cli) : ''}. Toca un estatus para filtrar la tabla por nombre.</p>
     <div class="rmode">${RM.map(([k, t, ic, n]) => `<button type="button" data-rv="${k}" aria-pressed="${RV === k}">${SV(ic)}<span>${t}</span><b>${n}</b></button>`).join('')}</div>` + evBar() + cuerpo +
-    `<div class="bar" style="margin-top:14px"><button class="btn p sm" id="xr">⬇️ Descargar reporte en Excel</button><button class="btn sm" id="cpr">Copiar reporte para WhatsApp</button></div>`;
+    `<div class="bar" style="margin-top:14px"><button class="btn p xbtn" id="xr">⬇️ Descargar reporte en Excel</button></div>`;
   app.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { RV = b.dataset.rv; RF = ''; reporte(); });
   app.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { RF = b.dataset.rf; RV = 'tot'; reporte(); });
-  $('xr').onclick = () => excel(`Reporte ${nomEv(REv())}`, COLS, F.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')));
-  $('cpr').onclick = () => copiar([`*Reporte de telemarketing · ${nomEv(REv())}*`, '', ...EST.map(s => `${s}: ${F.filter(x => est0(x) === s).length}`), '', ...Object.keys(MODO).map(k => `${MODO[k]}: ${act.filter(x => x.m === k).length}`), '', `*TOTAL DE INVITADOS: ${N}*`].join('\n'), 'Reporte copiado');
+  $('xr').onclick = () => excelRep(F);
+  if(0) $('cpr').onclick = () => copiar([`*Reporte de telemarketing · ${nomEv(REv())}*`, '', ...EST.map(s => `${s}: ${F.filter(x => est0(x) === s).length}`), '', ...Object.keys(MODO).map(k => `${MODO[k]}: ${act.filter(x => x.m === k).length}`), '', `*TOTAL DE INVITADOS: ${N}*`].join('\n'), 'Reporte copiado');
   enlazar(); }
 
 /* ---------- Excel de invitados (mismo formato que Kick Off + columnas de vuelo) ---------- */
 const XCOLS = [['NOMBRE (S)', 'nom'], ['APELLIDO PATERNO', 'ap'], ['APELLIDO MATERNO', 'am'], ['CORREO ELECTRÓNICO', 'e'], ['CELULAR', 't'], ['MEDIO DE CONTACTO', 'med'], ['SERVICIO', 'm'], ['PERFIL', 'r'], ['PROMOTORIA', 'pro'], ['ZONA', 'c'], ['ESTACIONAMIENTO', 'est'], ['COMENTARIOS', 'com'], ['ESTATUS', 'st'], ['CLAVE DE RESERVA', 'cl'],
-  ['FECHA LLEGADA', 'll.f'], ['HORA LLEGADA', 'll.h'], ['AEROLÍNEA LLEGADA', 'll.a'], ['VUELO LLEGADA', 'll.v'], ['ORIGEN', 'll.o'], ['FECHA SALIDA', 'sa.f'], ['HORA SALIDA', 'sa.h'], ['AEROLÍNEA SALIDA', 'sa.a'], ['VUELO SALIDA', 'sa.v'], ['DESTINO', 'sa.d']];
+  ['FECHA LLEGADA', 'll.f'], ['HORA LLEGADA', 'll.h'], ['AEROLÍNEA LLEGADA', 'll.a'], ['VUELO LLEGADA', 'll.v'], ['ORIGEN', 'll.o'], ['FECHA SALIDA', 'sa.f'], ['HORA SALIDA', 'sa.h'], ['AEROLÍNEA SALIDA', 'sa.a'], ['VUELO SALIDA', 'sa.v'], ['DESTINO', 'sa.d'], ['TARIFA', '$.t'], ['IVA', '$.i'], ['OTROS IMP + TUA', '$.o']];
 const exjs = async () => { if(!window.ExcelJS) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/exceljs.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); };
 async function formatoXL(){ await exjs(); const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Invitados'); ws.addRow(XCOLS.map(c => c[0])); ws.columns.forEach((c, i) => c.width = i < 3 ? 20 : 16);
   ws.getRow(1).font = {bold: true, color: {argb: 'FFFFFFFF'}}; ws.getRow(1).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF126B30'}};
   ws.addRow(['ANA LUCIA', 'PEREZ', 'GOMEZ', 'ana@ejemplo.com', '5512345678', 'WhatsApp', 'VUELO', 'Ventas', '', 'MONTERREY', 'NO', '', 'Por mandar info', '', '2027-02-09', '09:30', 'Aeroméxico', 'AM 905', 'MTY', '2027-02-12', '18:40', 'Aeroméxico', 'AM 918', 'MTY']).font = {italic: true, color: {argb: 'FF888888'}};
-  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = 'Formato de invitados.xlsx'; a.click(); }
+  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = 'Formato de invitados.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); }
 const celda = v => { if(v == null) return ''; if(v instanceof Date) return v; if(typeof v === 'object'){ if(v.result != null) return celda(v.result); if(v.text != null) return String(v.text); if(v.richText) return v.richText.map(t => t.text).join(''); if(v.hyperlink) return String(v.text || v.hyperlink); } return v; };
 const aFecha = v => { if(v instanceof Date) return v.toISOString().slice(0, 10); if(typeof v === 'number'){ return new Date(Date.UTC(1899, 11, 30) + v * 864e5).toISOString().slice(0, 10); } const s = String(v || '').trim(); let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`; m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
 const aHora = v => { if(v instanceof Date) return v.toISOString().slice(11, 16); if(typeof v === 'number'){ const t = Math.round((v % 1) * 1440); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; } const m = String(v || '').match(/(\d{1,2}):(\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : ''; };
@@ -319,14 +346,14 @@ async function leerXL(file){ await exjs(); const wb = new ExcelJS.Workbook(); aw
   const hi = rows.findIndex(r => r.some(c => /^NOMBRE/.test(nrm(c)))); if(hi < 0) throw new Error('No encontré el encabezado NOMBRE. Usa el formato de Excel.');
   const H = rows[hi].map(c => nrm(c)), col = re => H.findIndex(h => re.test(h || ''));
   const C = {nom: col(/^NOMBRE/), ap: col(/^APELLIDO PATERNO|^APELLIDOS?$/), am: col(/^APELLIDO MATERNO/), e: col(/^CORREO/), t: col(/^(CELULAR|TELEFONO)/), med: col(/^MEDIO DE CONTACTO/), m: col(/^SERVICIO/), r: col(/^(PERFIL|ROL|GRUPO)/), pro: col(/^PROMOTORIA/), c: col(/^(ZONA|CIUDAD)/), est: col(/^ESTACIONAMIENTO/), com: col(/^COMENTARIO/), st: col(/^ESTATUS/), cl: col(/^CLAVE/),
-    llf: col(/^FECHA (DE )?LLEGADA/), llh: col(/^HORA (DE )?LLEGADA/), lla: col(/^AEROLINEA (DE )?(LLEGADA|IDA)/), llv: col(/^VUELO (DE )?(LLEGADA|IDA)/), llo: col(/^ORIGEN/), saf: col(/^FECHA (DE )?(SALIDA|REGRESO)/), sah: col(/^HORA (DE )?(SALIDA|REGRESO)/), saa: col(/^AEROLINEA (DE )?(SALIDA|REGRESO)/), sav: col(/^VUELO (DE )?(SALIDA|REGRESO)/), sad: col(/^DESTINO/)};
+    llf: col(/^FECHA (DE )?LLEGADA/), llh: col(/^HORA (DE )?LLEGADA/), lla: col(/^AEROLINEA (DE )?(LLEGADA|IDA)/), llv: col(/^VUELO (DE )?(LLEGADA|IDA)/), llo: col(/^ORIGEN/), saf: col(/^FECHA (DE )?(SALIDA|REGRESO)/), sah: col(/^HORA (DE )?(SALIDA|REGRESO)/), saa: col(/^AEROLINEA (DE )?(SALIDA|REGRESO)/), sav: col(/^VUELO (DE )?(SALIDA|REGRESO)/), sad: col(/^DESTINO/), tar: col(/^TARIFA/), iva: col(/^IVA/), otr: col(/^OTROS/)};
   const g = (r, k) => C[k] >= 0 && r[C[k]] != null && r[C[k]] !== '' ? r[C[k]] : '', s = (r, k) => String(g(r, k) instanceof Date ? '' : g(r, k)).trim();
-  return rows.slice(hi + 1).filter(r => s(r, 'nom') && !/@ejemplo\.com$/i.test(s(r, 'e'))).map(r => { const sv = nrm(s(r, 'm')), st = EST.find(e => nrm(e) === nrm(s(r, 'st')));
+  return rows.slice(hi + 1).filter(r => s(r, 'nom') && !/@ejemplo\.com$/i.test(s(r, 'e'))).map(r => { const sv = nrm(s(r, 'm')), st = EST.find(e => nrm(e) === nrm(s(r, 'st'))) || (/CONFIRMADO|EMITIDO/.test(nrm(s(r, 'st'))) ? 'Confirmado' : '');
     const x = {n: nrm([s(r, 'nom'), s(r, 'ap'), s(r, 'am')].join(' ')), r: s(r, 'r'), c: s(r, 'c'), m: /VUELO/.test(sv) ? 'vuelo' : /TRASLADO|TERRESTRE/.test(sv) ? 'terrestre' : /LOCAL/.test(sv) ? 'local' : /CUENTA/.test(sv) ? 'cuenta' : '',
       t: s(r, 't').replace(/\.0$/, ''), e: s(r, 'e').toLowerCase(), med: s(r, 'med'), pro: s(r, 'pro'), est: /^S/i.test(nrm(s(r, 'est'))) ? 'SI' : s(r, 'est') ? 'NO' : '', com: s(r, 'com'), st: st || '', cl: s(r, 'cl').toUpperCase()};
     const ll = {f: aFecha(g(r, 'llf')), h: aHora(g(r, 'llh')), a: s(r, 'lla'), v: s(r, 'llv').toUpperCase(), o: s(r, 'llo').toUpperCase()}, sa = {f: aFecha(g(r, 'saf')), h: aHora(g(r, 'sah')), a: s(r, 'saa'), v: s(r, 'sav').toUpperCase(), d: s(r, 'sad').toUpperCase()};
-    if(Object.values(ll).some(Boolean)) x.ll = ll; if(Object.values(sa).some(Boolean)) x.sa = sa; return x; }); }
-const CAMPOS = [['r', 'grupo'], ['c', 'ciudad'], ['m', 'servicio'], ['t', 'celular'], ['e', 'correo'], ['med', 'medio'], ['pro', 'promotoría'], ['est', 'estacionamiento'], ['com', 'comentarios'], ['st', 'estatus'], ['cl', 'clave'], ['ll', 'llegada'], ['sa', 'salida']];
+    const $c = {t: num(g(r, 'tar')) || '', i: num(g(r, 'iva')) || '', o: num(g(r, 'otr')) || ''}; if(Object.values($c).some(Boolean)) x.$ = $c; if(Object.values(ll).some(Boolean)) x.ll = ll; if(Object.values(sa).some(Boolean)) x.sa = sa; return x; }); }
+const CAMPOS = [['r', 'grupo'], ['c', 'ciudad'], ['m', 'servicio'], ['t', 'celular'], ['e', 'correo'], ['med', 'medio'], ['pro', 'promotoría'], ['est', 'estacionamiento'], ['com', 'comentarios'], ['st', 'estatus'], ['cl', 'clave'], ['ll', 'llegada'], ['sa', 'salida'], ['$', 'costos']];
 function compararXL(L, soloNuevos){ const ex = new Map(REv().D.inv.map((x, i) => [nrm(x.n), i])), R = [];
   L.forEach(x => { const i = ex.get(nrm(x.n)); if(i == null){ R.push({t: 'nuevo', x: {m: 'vuelo', st: EST[0], con: [], ag: '', ...Object.fromEntries(Object.entries(x).filter(([, v]) => v !== ''))}}); return; }
     if(soloNuevos){ R.push({t: 'igual', i, x}); return; } const o = REv().D.inv[i], cam = CAMPOS.filter(([k]) => x[k] !== undefined && x[k] !== '' && JSON.stringify(x[k]) !== JSON.stringify(o[k]));
@@ -351,10 +378,11 @@ function editar(i){ const r = REv(), x = r.D.inv[i] || {n: '', m: 'vuelo', st: E
       <label class="w2">Comentarios${I('com', x.com)}</label></div>
     <div class="eh">${SV('lle')} Llegada</div><div class="eg e5"><label>Fecha${I('ll.f', ll.f, '', 'date')}</label><label>Hora${I('ll.h', ll.h, '', 'time')}</label><label>Aerolínea${I('ll.a', ll.a, 'Aeroméxico')}</label><label>Vuelo${I('ll.v', ll.v, 'AM 905')}</label><label>Origen${I('ll.o', ll.o, 'MTY')}</label></div>
     <div class="eh">${SV('sal')} Salida</div><div class="eg e5"><label>Fecha${I('sa.f', sa.f, '', 'date')}</label><label>Hora${I('sa.h', sa.h, '', 'time')}</label><label>Aerolínea${I('sa.a', sa.a, 'Aeroméxico')}</label><label>Vuelo${I('sa.v', sa.v, 'AM 918')}</label><label>Destino${I('sa.d', sa.d, 'MTY')}</label></div>
+    <div class="eh">${SV('cla')} Boleto (para el presupuesto aéreo)</div><div class="eg"><label>Tarifa${I('$.t', (x.$ || {}).t, '0.00')}</label><label>IVA${I('$.i', (x.$ || {}).i, '0.00')}</label><label>Otros imp. + TUA${I('$.o', (x.$ || {}).o, '0.00')}</label><label>Total<input disabled value="${esc(costo(x).tot ? MXN(costo(x).tot) : '')}"></label></div>
     <div class="delb" style="margin-top:14px">${nuevo ? '' : '<button type="button" class="btn" id="edel" style="margin-right:auto;border-color:#B3261E;color:#B3261E">Quitar invitado</button>'}<button type="button" class="btn" data-x>Cancelar</button><button type="button" class="btn p" id="eok">Guardar cambios</button></div>`;
   d.querySelectorAll('[data-x]').forEach(b => b.onclick = () => d.close()); d.showModal();
   $('eok').onclick = async () => { const v = {}; d.querySelectorAll('[data-e]').forEach(el => { const [a, b] = el.dataset.e.split('.'); const val = ['n', 'cl', 'll.v', 'll.o', 'sa.v', 'sa.d'].includes(el.dataset.e) ? el.value.toUpperCase().trim() : el.value.trim(); if(b){ v[a] = v[a] || {}; v[a][b] = val; } else v[a] = val; });
-    if(!v.n){ toast('Falta el nombre'); return; } v.n = nrm(v.n); ['ll', 'sa'].forEach(k => { if(!Object.values(v[k]).some(Boolean)) { delete v[k]; delete x[k]; } });
+    if(!v.n){ toast('Falta el nombre'); return; } v.n = nrm(v.n); ['ll', 'sa', '$'].forEach(k => { if(!Object.values(v[k] || {}).some(Boolean)) { delete v[k]; delete x[k]; } }); if(v.$) Object.keys(v.$).forEach(k => v.$[k] = v.$[k] ? num(v.$[k]) : '');
     if(nuevo) r.D.inv.push({con: [], ag: '', ...v}); else Object.assign(r.D.inv[i], v); marcar(r); d.close(); pinta(); await guardar(); };
   if($('edel')) $('edel').onclick = async () => { if(!confirm(`¿Quitar a ${tit(x.n)} de la lista?`)) return; r.D.inv.splice(i, 1); marcar(r); d.close(); pinta(); await guardar(); }; }
 

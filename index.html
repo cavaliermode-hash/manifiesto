@@ -1463,7 +1463,7 @@ if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) &
     const listo = () => H.classList.remove('tmload', 'tmpw');
     let clic = false, rdy = 0, t0 = Date.now(); const k = setInterval(() => { try{
       if(!clic){ const b = nav.querySelector('[data-stf]'); if(b && document.readyState === 'complete' && typeof PACK !== 'undefined' && PACK){ if(!rdy) rdy = Date.now(); else if(Date.now() - rdy > 250){ b.click(); clic = true; } } /* espera a que carguen los datos del evento */ }
-      else if(typeof ctlTab === 'function' && document.getElementById('cbody') && document.getElementById('cbody').offsetParent !== null){ ctlTab('cla'); clearInterval(k); setTimeout(listo, 150); }
+      else if(typeof ctlTab === 'function' && document.getElementById('cbody') && document.getElementById('cbody').offsetParent !== null){ ctlTab('cla'); clearInterval(k); setTimeout(listo, 150); if(/[?&]xl=1/.test(location.search)) setTimeout(() => { const b = document.getElementById('kxlb'); if(b) b.click(); }, 700); /* ?xl=1: abre directo Subir Excel */ }
       else if(!document.getElementById('pwm').hidden){ H.classList.add('tmpw'); t0 = Date.now(); } /* pide contraseña: solo el cuadro, sin el fondo del evento */
       else H.classList.remove('tmpw');
       if(Date.now() - t0 > 20000){ clearInterval(k); listo(); } }catch(e){} }, 80); }
@@ -3816,7 +3816,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 767;
+const APP_V = 768;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

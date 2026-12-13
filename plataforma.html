@@ -382,7 +382,7 @@ const panel = async L => { if($('del_f') && !$('del_f').onsubmit) $('del_f').ons
   $('pq').oninput = pintar; pintar();
   document.body.classList.add('enpanel'); $('panel').hidden = false; scrollTo(0, 0); };
 const ses = () => { try{ const v = JSON.parse(sessionStorage.getItem('stf') || 'null'); return v && Date.now() - v.t < 36e5 ? v : null; }catch(e){ return null; } };
-const abrir = async pw => { const h = await sha(pw.trim().toLowerCase()), L = EVENTOS.filter(e => e.h === h); if(!L.length) return false; PWH = h;
+const abrir = async pw => { if(window.Cifra && Cifra.staff){ const k = await Cifra.staff(pw); if(k === '') return false; if(k) pw = k; } /* contraseña nueva de Staff -> llave de los datos; la anterior ya no entra */ const h = await sha(pw.trim().toLowerCase()), L = EVENTOS.filter(e => e.h === h); if(!L.length) return false; PWH = h;
   PW = pw; try{ sessionStorage.setItem('stf', JSON.stringify({pw, t: Date.now()})); }catch(e){} panel(L); return true; };
 $('acc_f').onsubmit = async ev => { ev.preventDefault();
   if(!await abrir($('acc_pw').value)){ $('acc_e').textContent = 'Contraseña incorrecta.'; $('acc_pw').select(); return; }

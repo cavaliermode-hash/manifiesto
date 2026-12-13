@@ -1477,7 +1477,7 @@ if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) &
   m.querySelector('#pwm-i').type = 'pass' + 'word'; })();
 </script>
 <script src="parse.js?v=347"></script>
-<script src="cifra.js?v=347"></script>
+<script src="cifra.js?v=348"></script>
 <script>
 let DATA = [];
 const $ = s => document.querySelector(s);
@@ -3455,7 +3455,7 @@ function askPw(msg){
     const done = v => { m.hidden = true; f.onsubmit = null; $('#pwm-c').onclick = null; m.onclick = null; document.removeEventListener('keydown', esc); setTimeout(() => { DLG = false; awaySince = 0; }, 300); res(v); };
     const esc = e => { if(e.key === 'Escape') (document.documentElement.classList.contains('tmload') ? $('#pwm-c').onclick() : done(null)); };
     document.addEventListener('keydown', esc);
-    f.onsubmit = e => { e.preventDefault(); done(i.value); };
+    f.onsubmit = async e => { e.preventDefault(); let v = i.value; if(window.Cifra && Cifra.staff){ const k = await Cifra.staff(v); if(k === '') v = '\u0000'; else if(k) v = k; } done(v); }; /* .com: contraseña nueva de Staff; la anterior ya no entra */
     const sal = () => { const tm = document.documentElement.classList.contains('tmload'); done(null); if(tm || (REPORTE && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)))) location.href = '/#staff'; }; $('#pwm-c').onclick = sal; /* .com: Cancelar en el Reporte o en Telemarketing regresa al acceso de Staff */ /* .com: Cancelar en el Reporte regresa al menú de eventos */
     m.onclick = e => { if(e.target === m && !document.documentElement.classList.contains('tmload')) done(null); };
   });
@@ -3825,7 +3825,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 785;
+const APP_V = 786;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

@@ -24,6 +24,11 @@
     const bits = await C.subtle.deriveBits({name:'PBKDF2', salt: new TextEncoder().encode('mdv-id-v1'), iterations: 30000, hash:'SHA-256'}, base, 128);
     return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  const api = {cifrar, descifrar, idDe};
+  /* Contraseña de Staff (.com): la nueva abre una llave guardada aquí cifrada; los datos siguen cifrados con la llave anterior.
+     Solo se guardan huellas y la llave cifrada, nunca contraseñas en claro. staff(pw) -> llave | '' (contraseña anterior, ya no se acepta) | null (no es de Staff) */
+  const STAFF = {h: '25b2866187c1536af98229f08bbd0b6db65cba4bf47b88ae25772ccb41fcfe10', v: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a', b: {"n": 600000, "s": "xhPD3fksG5bJnez5oWPa8g==", "i": "xK4wY0+xGxMqXiiV", "c": "T1C4WPF+91P2J6n9/8URBKuptOejImO9688zhgsAhoXdLA=="}};
+  const sha = async t => [...new Uint8Array(await C.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function staff(pw){ const p = norm(pw); if(!p) return null; const h = await sha(p); if(h === STAFF.v) return ''; if(h !== STAFF.h) return null; try{ return (await descifrar(STAFF.b, p)).k || null; }catch(e){ return null; } }
+  const api = {cifrar, descifrar, idDe, staff};
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Cifra = api;
 })(typeof window !== 'undefined' ? window : globalThis);

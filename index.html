@@ -3821,7 +3821,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 780;
+const APP_V = 781;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4235,13 +4235,15 @@ if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1);
 /* Grupos agregados al Kick Off desde el Panel (mismo evento): se suman solos a las tarjetas, a Telemarketing y al reporte con sus fechas y hotel */
 fetch('/eventos.php', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if(!j || !j.eventos) return; let n = 0;
   const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  j.eventos.filter(x => x.padre === 'KickOff2027' && (x.av || 0) >= 3 && x.n).forEach(x => {
+  const nKO = t => /^KO\b/i.test(t) ? t : 'KO ' + t; /* el nombre editado en el Panel (Evento paralelo) se publica en tarjetas, Telemarketing y reporte */
+  j.eventos.filter(x => x.padre === 'KickOff2027' && /^KickOff2027-/.test(x.slug) && x.n).forEach(x => { const e = EVK.find(z => z.k === x.slug.slice(12).toLowerCase()); if(e && e.n !== nKO(x.n)){ e.n = nKO(x.n); n++; } });
+  j.eventos.filter(x => x.padre === 'KickOff2027' && !/^KickOff2027-/.test(x.slug) && (x.av || 0) >= 3 && x.n).forEach(x => {
     const k = x.slug === 'WSG2027' ? 'wsg' : String(x.slug).toLowerCase().replace(/[^a-z0-9]/g, ''), sd = (x.sedes || [])[0] || [], pz = String(sd[1] || '').split(' · ');
     let e = EVK.find(z => z.k === k); if(!e){ e = {k, slug: x.slug, grupo: true, c: '#6B4E9C', dir: '', ag: [], dc: 'Smart Casual'}; EVK.push(e); n++; }
-    if(!e.n) e.n = x.n; if(pz.length > 1){ const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], mm = pz[0].match(/^(\d+)(?: (?:al|y) (\d+))? de (\w+)/), dw = (d, mi) => DS[new Date(2027, mi, d).getDay()];
+    if(e.n !== nKO(x.n)) e.n = nKO(x.n); if(pz.length > 1){ const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], mm = pz[0].match(/^(\d+)(?: (?:al|y) (\d+))? de (\w+)/), dw = (d, mi) => DS[new Date(2027, mi, d).getDay()];
     e.d = mm && M.indexOf(mm[3]) >= 0 ? (t => t.replace(/^./, c => c.toUpperCase()))(mm[2] ? `${dw(+mm[1], M.indexOf(mm[3]))} ${mm[1]} ${+mm[2] === +mm[1] + 1 ? 'y' : 'al'} ${dw(+mm[2], M.indexOf(mm[3]))} ${mm[2]} de ${mm[3]} de 2027` : `${dw(+mm[1], M.indexOf(mm[3]))} ${mm[1]} de ${mm[3]} de 2027`) : pz[0].replace(/^./, c => c.toUpperCase()) + ' de 2027'; e.sede = pz.slice(1).join(' · ').replace(/ · Evento en .*$/, ''); n++; }
     if(!KOX[k] && x.fin) KOX[k] = {ini: x.fin, fin: x.fin, ci: '', co: '', noches: 1, reg: 'Por confirmar'}; });
-  if(n && SEL && w && w.querySelector('.evs') && !location.hash) elegir(); }).catch(() => {});
+  if(n && SEL && w && w.querySelector('.evs') && !location.hash) elegir(); if(n && SEL && w && location.hash) evento(location.hash.slice(1)); if(n && window.KORENOM) window.KORENOM(); }).catch(() => {});
 /* ---------- .com: todo lo del evento es KO (Staff, invitaciones, confirmaciones y WhatsApp) ---------- */
 const evDe = r => EVK.find(e => (r.ev || []).includes(e.k)) || EVK[0];
 const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
@@ -4594,6 +4596,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
 { let SEV = (k => EVK.some(e => e.k === k) ? k : EVK[0].k)((new URLSearchParams(location.search).get('sev') || '').toLowerCase()), ALL = null; /* ?sev=wsg abre directo esa pestaña */ const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
   const ct0 = ctlTab;
   window.KOSEV = () => SEV;
+  window.KORENOM = () => { try{ if(ALL && typeof CTL !== 'undefined' && CTL.tab) ctlTab(CTL.tab); }catch(e){} };
   ctlTab = function(t){
     if(!DATA._sev) ALL = DATA;
     const stf = t !== 'man' && t !== 'rep';

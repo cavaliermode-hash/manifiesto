@@ -16,7 +16,8 @@
   const clave = (slug, v) => sha('mdv-ev|' + String(slug).toLowerCase() + '|' + nrm(v));
   const tit = t => String(t || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).replace(/ (De|Del|La|Las|Los|Y) /g, m => m.toLowerCase());
   /* D: datos del evento tal como se guardan en el Panel */
-  async function armar(D, slug){
+  /* slug: evento principal (las búsquedas se hacen en su página); ev: evento paralelo al que pertenece (opcional) */
+  async function armar(D, slug, ev){
     const g = D.gen || {}, fch = fRango(g.ini, g.fin), par = String(g.par || '').trim(), lug = D.lug && D.lug.on && D.lug.n ? {n: D.lug.n, dir: D.lug.dir || ''} : null;
     const sedes = (D.sed || []).filter(x => x.h).map(x => ({g: x.g || par, f: x.f || fch, h: x.h, dir: x.dir || '', ci: x.ci || '', co: x.co || ''}));
     const info = {n: g.n || '', par, cli: g.cli || '', ini: g.ini || '', fin: g.fin || '', fch, sedes, lug,
@@ -25,7 +26,7 @@
     const G = [];
     for(const x of (D.inv || [])){ if(!x.n || /CANCEL/i.test(x.st || '')) continue;
       const si = Math.max(0, sedes.findIndex(s => s.g && x.r && nrm(s.g) === nrm(x.r)));
-      const obj = {n: tit(x.n), r: x.r || '', c: x.c || '', m: x.m || 'vuelo', s: si, ag: x.ag || '', est: /^S/i.test(x.est || '') ? 1 : 0, st: x.st || ''};
+      const obj = {n: tit(x.n), r: x.r || '', c: x.c || '', m: x.m || 'vuelo', s: si, ag: x.ag || '', est: /^S/i.test(x.est || '') ? 1 : 0, st: x.st || '', cl: x.cl || '', ...(ev ? {ev} : {})};
       for(const v of variantes(x.n)) G.push({k: await clave(slug, v), e: await Cifra.cifrar(obj, slug + '|' + nrm(v), 2000)}); }
     G.sort((a, b) => a.k.localeCompare(b.k));
     return {info, g: G};

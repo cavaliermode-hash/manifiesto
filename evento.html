@@ -68,6 +68,53 @@ tr.dirty td{background:#FFFBEA}
 footer{color:var(--muted);font-size:12.5px;text-align:center;padding:26px 0 30px}
 .pwf{max-width:420px;margin:40px auto}
 @media(max-width:640px){.hero h2{font-size:34px}.hero{padding:26px 16px 64px}.srch form{flex-direction:column}.wrap{padding:0 12px}}
+
+/* Staff: mismo menú que Kick Off */
+body.stf header.top small{display:none}
+.back{font:600 22px var(--body);color:var(--green);text-decoration:none}
+body.stf .tabs{width:100%;border-bottom:1px solid var(--line);gap:2px}
+body.stf .tabs button,.tabs .tlink{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:9px 12px;font:500 14px var(--body);color:#4A564E;border-bottom:3px solid transparent}
+body.stf .tabs button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.stf .tabs button.on{color:var(--green);font-weight:600;border-color:var(--green)}
+.tabs .tlink{margin-left:auto;color:var(--green);font-weight:600}
+.korev{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:14px 0 6px}
+.korev button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid rgba(23,26,23,.14);border-radius:12px;background:#fff}
+.korev button b{font:600 15px var(--body);color:#181B18}.korev button span{font-size:12.5px;color:#5F665F}
+.korev button[aria-selected=true]{border:2px solid var(--green);background:#E8F1EB}.korev button[aria-selected=true] b{color:var(--green)}
+.eyb{font:600 11px var(--body);letter-spacing:.12em;color:#2EAA4F;margin:16px 0 2px;display:flex;align-items:center;gap:8px}.eyb::before{content:"";width:22px;height:2px;background:#2EAA4F}
+h2.ct{font:700 28px/1.1 var(--display);color:var(--green);margin:2px 0 6px}
+.xlb{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.xlb .btn{border-radius:8px}
+.fases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+.fase{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid rgba(23,26,23,.14);border-radius:10px;background:#fff}
+.fase svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}.fase span{flex:1;display:flex;flex-direction:column}.fase b{font:600 14px var(--body)}.fase small{font-size:12px;color:#5F665F}.fase em{font:600 18px var(--body);font-style:normal}
+.fase.trab.on{background:#FFF7E6;border-color:#E3B341;color:#7A4E00}.fase.on{border-color:var(--green);background:#E8F1EB}
+input.bq{width:100%;height:44px;margin:4px 0 10px}
+table.kt td{padding:4px 8px}table.kt td.n{font:600 12.5px var(--body);letter-spacing:.01em}
+.rl{color:#6B776F;font-weight:400;margin:0 4px;font-size:12.5px}
+input.cl{width:110px;font:600 13px ui-monospace,Menlo,monospace;text-transform:uppercase;padding:5px 8px}
+td.ico{text-align:right;white-space:nowrap}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;margin-left:3px;border:1px solid #D9DED9;border-radius:6px;background:#fff;cursor:pointer;color:#2A332D;position:relative;padding:0}
+.ib svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;background:#0f3d22;color:#fff;font:500 12px var(--body);padding:4px 8px;border-radius:6px;z-index:5}
+.pdesg{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;padding:5px 8px;background:#F0F8F2;border:1px solid #CDE8D5;border-radius:10px;font-size:11.5px;color:var(--green-dark)}
+.pdesg span{background:#fff;border:1px solid #CDE8D5;border-radius:999px;padding:1px 8px;display:inline-flex;align-items:center;gap:4px}.pdesg span.tot{background:var(--green-dark);color:#fff}
+.pdesg svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pgrp h3{font:700 16px var(--display);color:var(--green-dark);margin:14px 0 2px;display:flex;align-items:center;gap:6px}.pgrp h3 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+.pgrp .pw{margin:0 0 6px;font-size:13px;color:var(--muted)}.pgrp .pw b{color:var(--green)}
+.rmode{display:flex;gap:2px;flex-wrap:wrap;background:#F4F5F3;border-bottom:1px solid var(--line);margin:8px 0 4px}
+.rmode button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;font:500 15px var(--body);color:#4A564E;border-bottom:3px solid transparent}
+.rmode button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
+.rmode button b{font:600 11.5px var(--body);background:#E2E6E2;border-radius:999px;padding:2px 7px}
+.rmode button[aria-pressed=true]{color:var(--green);font-weight:600;border-color:var(--green)}.rmode button[aria-pressed=true] b{background:var(--green);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:6px 0}
+.rc{padding:16px 18px}.rh{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.rh small{color:var(--muted)}
+.rl2{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto 56px 10px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #EEF1EE;font-size:14px;cursor:pointer;color:var(--ink)}
+div.rl2{grid-template-columns:1fr auto 56px;cursor:default}
+.rl2 i{width:9px;height:9px;border-radius:50%}.rl2 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}.rl2 b{font:500 16px var(--body)}.rl2 small{color:var(--muted);text-align:right}
+.stk{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:0 0 6px;background:#EEF1EE}.stk s{display:block;height:100%}
+h3.sub{font:700 18px var(--display);margin:16px 0 6px}.lk{background:none;border:0;color:var(--green);text-decoration:underline;cursor:pointer;font:600 13px var(--body)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font:600 14px var(--body);padding:9px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:50}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.fases{gap:6px}.fase{padding:7px 8px;gap:6px}.fase svg{display:none}.fase b{font-size:12.5px}.fase em{font-size:15px}.fase small{display:none}.xlb .btn{font-size:12px;padding:6px 10px}.back{font-size:17px}body.stf .tabs{overflow-x:auto;flex-wrap:nowrap}.tabs .tlink{margin-left:0}.rmode{overflow-x:auto;flex-wrap:nowrap}.rmode button{padding:8px 10px;font-size:13.5px}td.ico{white-space:normal}}
 </style>
 </head>
 <body>
@@ -94,12 +141,12 @@ async function publico(){
     <div class="card srch"><h3>Consulta tu itinerario</h3><p class="muted" style="margin:0">Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
       <form id="fq" autocomplete="off"><input id="q" type="search" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button class="btn p" type="submit">Buscar</button></form><p class="msg" id="qm" role="status"></p></div>
     <div id="out"></div>
-    <div class="grid3">${I.sedes.map(s => `<div class="card"><div class="k">${esc(s.g || 'Sede')}${s.f ? ' · ' + esc(s.f) : ''}</div><div class="big">${esc(s.h)}</div>${s.dir ? `<div class="muted">${esc(s.dir)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.h + ' ' + s.dir)}" target="_blank" rel="noopener">Ver mapa</a></div>` : ''}</div>`).join('')}
+    <div class="grid3">${I.sedes.concat(...Object.values(P.pub.sub || {}).map(z => (z.sedes || []).map(s => ({...s, g: s.g || z.n})))).map(s => `<div class="card"><div class="k">${esc(s.g || 'Sede')}${s.f ? ' · ' + esc(s.f) : ''}</div><div class="big">${esc(s.h)}</div>${s.dir ? `<div class="muted">${esc(s.dir)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.h + ' ' + s.dir)}" target="_blank" rel="noopener">Ver mapa</a></div>` : ''}</div>`).join('')}
       ${I.lug ? `<div class="card"><div class="k">Lugar del evento</div><div class="big">${esc(I.lug.n)}</div><div class="muted">${esc(I.lug.dir)}</div></div>` : ''}</div>`;
   $('fq').onsubmit = async ev => { ev.preventDefault(); const q = $('q').value, m = $('qm'); m.className = 'msg'; m.textContent = 'Buscando…'; $('out').innerHTML = '';
     let x = null; try{ x = await EvPub.buscar(P.pub, SLUG, q); }catch(e){}
     if(!x){ m.className = 'msg bad'; m.textContent = nrm(q).split(' ').length < 2 ? 'Escribe al menos tu nombre y un apellido.' : 'No encontramos ese nombre. Revisa que esté como en tu registro (nombre y apellidos).'; return; }
-    m.textContent = ''; $('out').innerHTML = itinerario(x, I); $('out').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    m.textContent = ''; $('out').innerHTML = itinerario(x, x.ev && P.pub.sub && P.pub.sub[x.ev] ? {...I, ...P.pub.sub[x.ev], n: I.n, par: P.pub.sub[x.ev].n} : I); $('out').scrollIntoView({behavior: 'smooth', block: 'start'}); };
 }
 function itinerario(x, I){
   const s = I.sedes[x.s] || I.sedes[0] || {}, loc = x.m === 'local';
@@ -108,7 +155,7 @@ function itinerario(x, I){
     cuenta: 'Llega y regresa por su cuenta; no aplica vuelo ni traslado.', local: 'Participante local: llega por su cuenta al evento.'}[x.m] || '';
   const age = I.age || [], dias = [...new Set(age.map(a => a.f))];
   return `<div class="card it" style="margin:16px auto 0;max-width:900px"><div class="k">Itinerario de</div><h3>${esc(x.n)}</h3><div class="muted">${esc(I.n)}${I.par ? ' · ' + esc(I.par) : ''} · ${esc(s.f || I.fch)}${x.r ? ' · ' + esc(x.r) : ''}</div>
-    <div class="sec"><div class="k">Cómo llega</div><div class="big">${esc(MODO[x.m] || '')}${x.c ? ` <span class="muted" style="font:400 15px var(--body)">· desde ${esc(tit(x.c))}</span>` : ''}</div><div>${esc(como)}</div>${x.est ? '<div style="margin-top:4px"><b>Estacionamiento:</b> incluido</div>' : ''}</div>
+    <div class="sec"><div class="k">Cómo llega</div><div class="big">${esc(MODO[x.m] || '')}${x.c ? ` <span class="muted" style="font:400 15px var(--body)">· desde ${esc(tit(x.c))}</span>` : ''}</div><div>${esc(como)}</div>${x.est ? '<div style="margin-top:4px"><b>Estacionamiento:</b> incluido</div>' : ''}${x.cl ? `<div style="margin-top:4px"><b>Clave de reserva:</b> <span style="font:700 15px ui-monospace,Menlo,monospace">${esc(x.cl)}</span></div>` : ''}</div>
     <div class="sec"><div class="k">Hospedaje</div>${loc ? '<div>No aplica hospedaje (participante local).</div>' : `<div class="big">${esc(s.h || 'Por confirmar')}</div>${s.dir ? `<div class="muted">${esc(s.dir)}</div>` : ''}${s.ci || s.co ? `<div>Check-in ${esc(fLarga(s.ci))} · check-out ${esc(fLarga(s.co))}</div>` : ''}`}</div>
     ${x.ag ? `<div class="sec"><div class="k">Su agenda</div><div>${esc(x.ag)}</div></div>` : ''}
     ${age.length ? `<div class="sec"><div class="k">Agenda del evento</div><table class="ag">${dias.map(d => age.filter(a => a.f === d).map((a, i) => `<tr><td>${i ? '' : esc(fLarga(d))}</td><td style="white-space:nowrap">${esc(a.h)}</td><td>${esc(a.a)}${a.l ? ` <span class="muted">· ${esc(a.l)}</span>` : ''}</td></tr>`).join('')).join('')}</table></div>` : ''}
@@ -116,62 +163,151 @@ function itinerario(x, I){
   </div>`;
 }
 
-/* ---------------- Staff: Telemarketing y Reporte ---------------- */
-let PW = '', D = null, REV = 0, RES = null, FIL = '', DIRTY = false;
+/* ---------------- Staff: mismo menú y forma de trabajar que Kick Off ---------------- */
+const IC = {
+  cla:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  pyt:'<path d="M1.5 17.5V11a2 2 0 0 1 2-2h6.5l3 3.2v5.3"/><path d="M1.5 13h11"/><path d="M6.5 9v4"/><circle cx="4.8" cy="18" r="1.5"/><circle cx="10" cy="18" r="1.5"/><path d="M15.5 20V4.5h6V20"/><path d="M14.5 20h8"/><path d="M17.7 8h1.6M17.7 11.2h1.6M17.7 14.4h1.6"/>',
+  con:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  rep:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  nom:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  vuelo:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  terrestre:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  local:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
+  cuenta:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  wa:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>', txt:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>', cp:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', ok:'<path d="M20 6 9 17l-5-5"/>'};
+const SV = (k, c) => `<svg viewBox="0 0 24 24" class="${c || ''}" aria-hidden="true">${IC[k]}</svg>`;
+let PW = '', REC = [], SEV = '', TAB = Q.get('t') || (VISTA === 'rep' ? 'rep' : 'cla'), FASE = 'trab', ROL = '', RV = 'tot', RF = '';
 const pwSes = () => { try{ const j = JSON.parse(sessionStorage.getItem('stf') || 'null'); return j && j.pw && Date.now() - (j.t || 0) < 12 * 3600e3 ? j.pw : ''; }catch(e){ return ''; } };
-async function cargar(){ const r = await fetch('/eventos.php?e=' + encodeURIComponent(SLUG), {cache: 'no-store'}), j = await r.json(); if(!r.ok) throw new Error(j.error || 'Evento no encontrado');
-  D = await Cifra.descifrar(j.enc, PW); REV = j.rev; D.inv = (D.inv || []).filter(x => x.n);
-  const L = await (await fetch('/eventos.php', {cache: 'no-store'})).json(); RES = (L.eventos || []).find(x => x.slug === SLUG) || {}; }
-function pedirPw(){ app.innerHTML = `<div class="card pwf"><h3 style="margin:0 0 6px;font:700 22px var(--display)">Entrar como Staff</h3><p class="muted">Escribe la contraseña de Staff para ver ${VISTA === 'rep' ? 'el reporte' : 'Telemarketing'}.</p>
+const leer = async slug => { const r = await fetch('/eventos.php?e=' + encodeURIComponent(slug), {cache: 'no-store'}), j = await r.json(); if(!r.ok) throw new Error(j.error || 'Evento no encontrado');
+  const D = await Cifra.descifrar(j.enc, PW); D.inv = (D.inv || []).filter(x => x.n); return {D, rev: j.rev}; };
+async function cargar(){ const L = (await (await fetch('/eventos.php', {cache: 'no-store'})).json()).eventos || [], main = L.find(x => x.slug === SLUG) || {};
+  const hijos = L.filter(x => x.padre === SLUG).sort((a, b) => String(a.n).localeCompare(String(b.n), 'es'));
+  REC = [];
+  for(const x of [main, ...hijos]){ if(!x.slug) continue; const {D, rev} = await leer(x.slug); REC.push({slug: x.slug, res: x, D, rev, dirty: false, hijo: x.slug !== SLUG}); }
+  if(!REC.length) throw new Error('Evento no encontrado');
+  if(!SEV || !EVS().some(r => r.slug === SEV)) SEV = EVS()[0].slug; }
+const MAIN = () => REC[0];
+const EVS = () => REC.filter(r => r.hijo || r.D.inv.length || REC.length === 1);
+const REv = () => REC.find(r => r.slug === SEV) || MAIN();
+const nomEv = r => (r.D.gen && r.D.gen.n) || r.res.n || r.slug;
+const fchEv = r => { const g = r.D.gen || {}, m = MAIN().D.gen || {}; return EvPub.fRango(g.ini || m.ini, g.fin || m.fin); };
+const sedeEv = r => { const s = (r.D.sed || []).find(x => x.h) || (MAIN().D.sed || []).find(x => x.h) || {}; return s; };
+const est0 = x => x.st || EST[0];
+const conf = x => /^Confirmado/.test(est0(x)), canc = x => /^Cancel/.test(est0(x));
+const FILAS = () => REv().D.inv.map((x, i) => ({x, i, r: REv()}));
+const DIRTY = () => REC.some(r => r.dirty);
+function pedirPw(){ $('tabs').hidden = true; app.innerHTML = `<div class="card pwf"><h3 style="margin:0 0 6px;font:700 22px var(--display)">Entrar como Staff</h3><p class="muted">Escribe la contraseña de Staff para abrir Telemarketing y el reporte.</p>
   <form id="pf"><input id="pw" type="password" style="width:100%;height:44px" required autocomplete="current-password"><p class="msg bad" id="pm"></p><button class="btn p" type="submit">Entrar</button></form></div>`;
   $('pf').onsubmit = async ev => { ev.preventDefault(); PW = $('pw').value.trim(); $('pm').textContent = 'Abriendo…'; try{ await cargar(); try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} pinta(); }catch(e){ $('pm').textContent = 'Contraseña incorrecta.'; } }; }
-function tabs(){ const u = '/evento.html?e=' + encodeURIComponent(SLUG); $('tabs').hidden = false; $('h_t').textContent = (D.gen && D.gen.n) || 'Evento';
-  $('tabs').innerHTML = `<a href="${u}&v=tm" class="${VISTA === 'tm' ? 'on' : ''}">Telemarketing</a><a href="${u}&v=rep" class="${VISTA === 'rep' ? 'on' : ''}">Reporte</a><a href="${u}" target="_blank" rel="noopener">Itinerarios ↗</a>`; }
-const pinta = () => { tabs(); VISTA === 'rep' ? reporte() : telemarketing(); };
-const cnt = f => D.inv.filter(f).length;
-function telemarketing(){
-  const q = ($('tq') && $('tq').value) || '';
-  app.innerHTML = `<h2 style="font:700 30px var(--display);margin:18px 0 0;color:var(--green)">Telemarketing</h2><p class="muted" style="margin:2px 0 0">${esc(D.gen.n)}${D.gen.cli ? ' · ' + esc(D.gen.cli) : ''} · ${esc(EvPub.fRango(D.gen.ini, D.gen.fin))} · ${D.inv.length} invitados. Cambia el estatus o el comentario y presiona <b>Guardar cambios</b>.</p>
-    <div class="chips">${[['', 'Todos', D.inv.length]].concat(EST.map(s => [s, s, cnt(x => (x.st || EST[0]) === s)])).map(([k, t, n]) => `<button type="button" class="chip${FIL === k ? ' on' : ''}" data-f="${esc(k)}">${esc(t)}<b>${n}</b></button>`).join('')}</div>
-    <div class="bar"><input type="search" id="tq" placeholder="Buscar por nombre, grupo o ciudad" value="${esc(q)}"></div>
-    ${D.inv.length ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Cómo llega</th><th>Contacto</th><th>Estatus</th><th>Comentario</th></tr></thead><tbody>${D.inv.map((x, i) => [x, i]).sort((a, b) => a[0].n.localeCompare(b[0].n, 'es')).map(([x, i]) => `<tr data-i="${i}" data-q="${esc(nrm([x.n, x.r, x.c].join(' ')))}" data-st="${esc(x.st || EST[0])}">
-      <td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td><span class="tag ${esc(x.m)}">${esc(MODO[x.m] || x.m)}</span></td>
-      <td>${x.t ? `<a class="wa" href="https://wa.me/52${String(x.t).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hola ${tit(x.n).split(' ')[0]}, le compartimos la información de su viaje para ${D.gen.n}. Consulte su itinerario aquí: ${URL_INV()}`)}" target="_blank" rel="noopener">WhatsApp ${esc(x.t)}</a>` : ''}${x.e ? `<div><a class="wa" href="mailto:${esc(x.e)}">${esc(x.e)}</a></div>` : ''}</td>
-      <td><select data-k="st" class="st-${esc((x.st || EST[0]).split(' ')[0])}">${EST.map(s => `<option${(x.st || EST[0]) === s ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
-      <td><input class="cm" data-k="com" value="${esc(x.com)}" placeholder="Comentario"></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><p class="muted" style="margin:0">Este evento aún no tiene invitados. Agrégalos en el Panel (Editar → Invitados).</p></div>'}
-    <div class="save"><span class="msg" id="sm" role="status"></span><button class="btn p" id="sv" ${DIRTY ? '' : 'disabled'}>Guardar cambios</button></div>`;
-  const filtra = () => { const t = nrm($('tq').value); app.querySelectorAll('tbody tr').forEach(tr => tr.hidden = (FIL && tr.dataset.st !== FIL) || (t && !tr.dataset.q.includes(t))); };
-  filtra(); $('tq').oninput = filtra;
-  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; telemarketing(); });
-  app.querySelectorAll('tbody [data-k]').forEach(el => el.oninput = el.onchange = () => { const tr = el.closest('tr'), x = D.inv[+tr.dataset.i]; x[el.dataset.k] = el.value; tr.classList.add('dirty'); if(el.dataset.k === 'st'){ tr.dataset.st = el.value; el.className = 'st-' + el.value.split(' ')[0]; } DIRTY = true; $('sv').disabled = false; });
-  $('sv').onclick = guardar;
-}
+const TABS = [['cla', 'Claves'], ['pyt', 'Servicio'], ['con', 'Concentrado'], ['rep', 'Reporte']];
+function cabecera(){ $('h_t').innerHTML = `<a href="/" class="back">← Salir y regresar a eventos</a>`; $('tabs').hidden = false;
+  $('tabs').innerHTML = TABS.map(([k, t]) => `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${SV(k)}<span>${t}</span></button>`).join('') + `<a href="${URL_INV()}" target="_blank" rel="noopener" class="tlink">Itinerarios ↗</a>`;
+  $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; history.replaceState(null, '', `?e=${encodeURIComponent(SLUG)}&v=${TAB === 'rep' ? 'rep' : 'tm'}&t=${TAB}`); pinta(); }); }
+const evBar = () => EVS().length > 1 || REC.length > 1 ? `<div class="korev" role="tablist" aria-label="Evento">${EVS().map(r => `<button type="button" role="tab" data-sev="${esc(r.slug)}" aria-selected="${SEV === r.slug}"><b>${esc(nomEv(r))}</b><span>${r.D.inv.length} ${r.D.inv.length === 1 ? 'invitado' : 'invitados'} · ${esc(fchEv(r))}</span></button>`).join('')}</div>` : '';
+const eyebrow = t => `<div class="eyb">${esc(nomEv(MAIN()))} · Telemarketing</div><h2 class="ct">${t}</h2>`;
+function pinta(){ cabecera(); const T = {cla: claves, pyt: servicio, con: concentrado, rep: reporte}[TAB] || claves; T();
+  app.querySelectorAll('[data-sev]').forEach(b => b.onclick = () => { SEV = b.dataset.sev; ROL = ''; pinta(); }); }
+const barraGuardar = () => `<div class="save"><span class="msg" id="sm" role="status"></span><button class="btn p" id="sv" ${DIRTY() ? '' : 'disabled'}>Guardar cambios</button></div>`;
+const marcar = r => { r.dirty = true; const b = $('sv'); if(b) b.disabled = false; };
+/* textos para invitar (WhatsApp y correo) */
+const datosEv = r => { const s = sedeEv(r); return {ev: nomEv(r), f: fchEv(r), h: s.h || '', dir: s.dir || ''}; };
+const waTxt = (x, r) => { const d = datosEv(r); return `Hola ${tit(x.n).split(' ')[0]}:\n\nLe compartimos la información de su participación en *${d.ev}*${d.f ? ` (${d.f})` : ''}${d.h ? `, sede *${d.h}*` : ''}.\n\n*Cómo llega:* ${MODO[x.m] || ''}${x.c ? ` desde ${tit(x.c)}` : ''}\n\nConsulte su itinerario con su nombre completo aquí: ${URL_INV()}\n\nQuedamos atentos para confirmar su asistencia.`; };
+const mailTxt = (x, r) => { const d = datosEv(r); return `Asunto: ${d.ev} · Información de su viaje\n\nEstimado(a) ${tit(x.n)}:\n\nCon gusto le compartimos la información de su participación en ${d.ev}${d.f ? `, del ${d.f}` : ''}.\n\nSede y hospedaje: ${d.h}${d.dir ? ` (${d.dir})` : ''}\nCómo llega: ${MODO[x.m] || ''}${x.c ? ` desde ${tit(x.c)}` : ''}${x.cl ? `\nClave de reserva: ${x.cl}` : ''}\n\nPuede consultar su itinerario en cualquier momento escribiendo su nombre completo en: ${URL_INV()}\n\nQuedamos atentos para confirmar su asistencia.\n\nSaludos cordiales.`; };
+const copiar = async (t, ok) => { try{ await navigator.clipboard.writeText(t); toast(ok || 'Copiado'); }catch(e){ toast('No se pudo copiar'); } };
+const toast = t => { let n = $('toast'); if(!n){ n = document.createElement('div'); n.id = 'toast'; document.body.appendChild(n); } n.textContent = t; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 2000); };
+const tagM = m => `<span class="tag ${esc(m)}">${esc(MODO[m] || m)}</span>`;
+
+function claves(){
+  const F = FILAS(), trab = F.filter(o => !conf(o.x) && !canc(o.x)), cf = F.filter(o => conf(o.x));
+  const base = FASE === 'trab' ? trab : FASE === 'conf' ? cf : F, roles = [...new Set(base.map(o => o.x.r).filter(Boolean))].sort();
+  app.innerHTML = evBar() + eyebrow('Claves de reserva') + `
+    <div class="xlb"><a class="btn p sm" href="/" title="Abre el Panel: Editar → Invitados">⬆️ Agregar o subir invitados (Panel)</a><a class="btn p sm" href="/plantilla_invitados.xlsx" download>⬇️ Descargar formato de Excel</a></div>
+    <p class="muted" style="margin:6px 0 10px">Cambia el estatus o la clave de reserva y presiona <b>Guardar cambios</b>. Doble clic en una clave para copiarla.</p>
+    <div class="fases">${[['trab', 'clock', 'Por trabajar', 'Pendientes de confirmar o de mandar invitación', trab.length], ['conf', 'ok', 'Confirmados', 'Confirmados en telemarketing', cf.length], ['todos', 'cp', 'Todos', 'Lista completa', F.length]].map(([k, ic, t, d, n]) => `<button type="button" class="fase ${k}${FASE === k ? ' on' : ''}" data-fase="${k}">${SV(ic)}<span><b>${t}</b><small>${d}</small></span><em>${n}</em></button>`).join('')}</div>
+    <div class="chips"><button type="button" class="chip${!ROL ? ' on' : ''}" data-rol="">Todos<b>${base.length}</b></button>${roles.map(r => `<button type="button" class="chip${ROL === r ? ' on' : ''}" data-rol="${esc(r)}">${esc(r)}<b>${base.filter(o => o.x.r === r).length}</b></button>`).join('')}</div>
+    <input type="search" id="tq" class="bq" placeholder="Buscar por nombre o apellido">
+    ${F.length ? `<div class="tw"><table class="t kt"><thead><tr><th>Nombre</th><th>Estatus</th><th>Clave de reserva</th><th style="text-align:right">Itinerario</th></tr></thead><tbody>${base.filter(o => !ROL || o.x.r === ROL).sort((a, b) => a.x.n.localeCompare(b.x.n, 'es')).map(({x, i}) => `<tr data-i="${i}" data-q="${esc(nrm(x.n))}">
+      <td class="n">${esc(nrm(x.n))} <span class="rl">${esc(x.r)}</span> ${tagM(x.m)}</td>
+      <td><select data-k="st" class="st-${esc(est0(x).split(' ')[0])}">${EST.map(s => `<option${est0(x) === s ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td><input data-k="cl" class="cl" value="${esc(x.cl)}" placeholder="—" maxlength="12"></td>
+      <td class="ico">${x.t ? `<a class="ib" href="https://wa.me/52${String(x.t).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(waTxt(x, REv()))}" target="_blank" rel="noopener" data-tip="Enviar invitación por WhatsApp">${SV('wa')}</a>` : ''}<button type="button" class="ib" data-cwa="${i}" data-tip="Copiar texto del WhatsApp">${SV('txt')}</button><button type="button" class="ib" data-cml="${i}" data-tip="Copiar correo de invitación">${SV('mail')}</button>${x.e ? `<a class="ib" href="mailto:${esc(x.e)}?subject=${encodeURIComponent(nomEv(REv()) + ' · Información de su viaje')}&body=${encodeURIComponent(mailTxt(x, REv()).replace(/^Asunto:.*\n\n/, ''))}" data-tip="Abrir correo a ${esc(x.e)}">${SV('cp')}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : vacio()}
+    ${barraGuardar()}`;
+  const filtra = () => { const t = nrm($('tq').value); app.querySelectorAll('tbody tr').forEach(tr => tr.hidden = !!t && !tr.dataset.q.includes(t)); };
+  $('tq').oninput = filtra;
+  app.querySelectorAll('[data-fase]').forEach(b => b.onclick = () => { FASE = b.dataset.fase; ROL = ''; claves(); enlazar(); });
+  app.querySelectorAll('[data-rol]').forEach(b => b.onclick = () => { ROL = b.dataset.rol; claves(); enlazar(); });
+  app.querySelectorAll('tbody [data-k]').forEach(el => el.onchange = el.oninput = () => { const tr = el.closest('tr'), x = REv().D.inv[+tr.dataset.i]; x[el.dataset.k] = el.dataset.k === 'cl' ? el.value.toUpperCase().trim() : el.value; tr.classList.add('dirty'); if(el.dataset.k === 'st') el.className = 'st-' + el.value.split(' ')[0]; marcar(REv()); });
+  app.querySelectorAll('input.cl').forEach(el => el.addEventListener('dblclick', () => el.value && copiar(el.value, 'Clave copiada')));
+  app.querySelectorAll('[data-cwa]').forEach(b => b.onclick = () => copiar(waTxt(REv().D.inv[+b.dataset.cwa], REv()), 'Texto de WhatsApp copiado'));
+  app.querySelectorAll('[data-cml]').forEach(b => b.onclick = () => copiar(mailTxt(REv().D.inv[+b.dataset.cml], REv()), 'Correo de invitación copiado'));
+  enlazar(); }
+const vacio = () => `<div class="card"><p class="muted" style="margin:0">Este evento aún no tiene invitados. Agrégalos en el Panel (Editar → Invitados).</p></div>`;
+function enlazar(){ const b = $('sv'); if(b) b.onclick = guardar; app.querySelectorAll('[data-sev]').forEach(b => b.onclick = () => { SEV = b.dataset.sev; ROL = ''; pinta(); }); }
+
+const KPF = {vue: ['vuelo', 'Vuelo + hosp.', x => x.m === 'vuelo'], ter: ['terrestre', 'Terrestre + hosp.', x => x.m === 'terrestre'], cta: ['cuenta', 'Por su cuenta + hosp.', x => x.m === 'cuenta'], loc: ['local', 'Locales', x => x.m === 'local']};
+function servicio(){ const F = FILAS().map(o => o.x), act = F.filter(x => !canc(x)), N = k => act.filter(KPF[k][2]).length, s = sedeEv(REv()), lista = L => L.length ? `<div class="tw"><table class="t"><tbody>${L.sort((a, b) => a.n.localeCompare(b.n, 'es')).map(x => `<tr><td class="n">${esc(tit(x.n))} <span class="rl">${esc(x.r)}</span> ${tagM(x.m)}</td><td class="muted">${esc(tit(x.c))}</td></tr>`).join('')}</tbody></table></div>` : '';
+  const hos = act.filter(x => x.m !== 'local'), g = (ic, t, L, d) => `<div class="pgrp"><h3>${SV(ic)} ${t}</h3><p class="pw"><b>${L.length} ${L.length === 1 ? 'persona' : 'personas'}</b>${d ? ' · ' + d : ''}</p>${lista(L)}</div>`;
+  const ci = s.ci ? `check-in ${fLarga(s.ci)}` : '', co = s.co ? `check-out ${fLarga(s.co)}` : '';
+  app.innerHTML = evBar() + eyebrow('Servicio y hospedaje') + `<p class="muted" style="margin:2px 0 8px">Cómo se transporta cada invitado (vuelo, traslado terrestre, por su cuenta o local) y hospedaje en el hotel sede.</p>
+    <div class="pdesg"><b>Desglose:</b>${Object.keys(KPF).map(k => `<span>${SV(KPF[k][0])} ${KPF[k][1]} <b>${N(k)}</b></span>`).join('')}<span>✕ Declinan <b>${F.length - act.length}</b></span><span class="tot">Total <b>${F.length}</b> ✓</span></div>
+    <div class="bar"><button class="btn sm" id="cps">Copiar para WhatsApp</button></div>
+    <div class="pgrp"><h3 class="evh">${esc(nomEv(REv()))} · ${esc(fchEv(REv()))}</h3></div>
+    ${g('pyt', `Hospedaje · ${esc(s.h || 'Hotel por confirmar')}`, hos, [ci, co].filter(Boolean).join(' · '))}
+    ${g('terrestre', 'Traslado terrestre', act.filter(KPF.ter[2]), 'punto de salida y horario se proporcionan al cierre del registro')}
+    ${g('cuenta', 'Terrestre por su cuenta + hospedaje', act.filter(KPF.cta[2]), 'llegan y regresan por su cuenta (no aplica traslado)')}
+    ${g('local', 'Locales', act.filter(KPF.loc[2]), 'no aplica hospedaje')}`;
+  $('cps').onclick = () => copiar([`*Servicio y hospedaje · ${nomEv(REv())}*`, `🏨 *Hospedaje ${s.h || ''}* (${hos.length})`, ...hos.map(x => `• ${tit(x.n)} (${(MODO[x.m] || '').toLowerCase()})`), '', `🚐 *Traslado terrestre* (${N('ter')})`, `🚙 *Por su cuenta* (${N('cta')})`, `🅿️ *Locales* (${N('loc')})`].join('\n'), 'Copiado para WhatsApp');
+  enlazar(); }
+
+const COLS = [['n', 'Nombre'], ['r', 'Grupo / perfil'], ['pro', 'Promotoría'], ['c', 'Ciudad / zona'], ['m', 'Servicio'], ['t', 'Celular'], ['e', 'Correo'], ['med', 'Medio de contacto'], ['st', 'Estatus'], ['cl', 'Clave de reserva'], ['est', 'Estacionamiento'], ['com', 'Comentarios']];
+const valor = (x, k) => k === 'n' ? tit(x.n) : k === 'm' ? (MODO[x.m] || x.m) : k === 'st' ? est0(x) : k === 'c' ? tit(x.c) : (x[k] || '');
+function concentrado(){ const F = FILAS().map(o => o.x).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  app.innerHTML = evBar() + eyebrow('Concentrado') + `<p class="muted" style="margin:2px 0 8px">Todos los datos de telemarketing de ${esc(nomEv(REv()))} en una sola tabla.</p>
+    <div class="bar"><button class="btn p sm" id="xl">⬇️ Descargar concentrado en Excel</button><input type="search" id="tq" class="bq" style="margin:0" placeholder="Buscar por nombre, grupo o ciudad"></div>
+    ${F.length ? `<div class="tw"><table class="t"><thead><tr>${COLS.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${F.map(x => `<tr data-q="${esc(nrm([x.n, x.r, x.c].join(' ')))}">${COLS.map(([k]) => `<td${k === 'n' ? ' class="n"' : k === 'st' ? ` class="st-${esc(est0(x).split(' ')[0])}"` : ''}>${esc(valor(x, k))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : vacio()}`;
+  $('tq').oninput = () => { const t = nrm($('tq').value); app.querySelectorAll('tbody tr').forEach(tr => tr.hidden = !!t && !tr.dataset.q.includes(t)); };
+  $('xl').onclick = () => excel(`Concentrado ${nomEv(REv())}`, COLS, F); enlazar(); }
+async function excel(nombre, cols, F){ if(!window.ExcelJS) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/exceljs.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Concentrado'); ws.columns = cols.map(([k, t]) => ({header: t, key: k, width: k === 'n' ? 34 : k === 'com' ? 40 : 18}));
+  F.forEach(x => ws.addRow(Object.fromEntries(cols.map(([k]) => [k, valor(x, k)])))); ws.getRow(1).font = {bold: true, color: {argb: 'FFFFFFFF'}}; ws.getRow(1).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF126B30'}};
+  const b = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = nombre.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]/g, '') + '.xlsx'; a.click(); }
+
+const STC = {'Por mandar info': '#8FA3B0', 'Por confirmar': '#A3A01B', 'Confirmado': '#2E9A2E', 'Cancelado': '#B71C0C'};
+function reporte(){ const F = FILAS().map(o => o.x), act = F.filter(x => !canc(x)), N = F.length, pc = (n, d) => (d ? (n / d * 100) : 0).toFixed(1) + '%';
+  const RM = [['tot', 'Totales', 'rep', F.length], ['nom', 'Nombres', 'nom', F.length], ['vuelo', 'Vuelos', 'vuelo', act.filter(x => x.m === 'vuelo').length], ['terrestre', 'Terrestres', 'terrestre', act.filter(x => x.m === 'terrestre').length], ['local', 'Locales', 'local', act.filter(x => x.m === 'local').length], ['cuenta', 'Por su cuenta', 'cuenta', act.filter(x => x.m === 'cuenta').length]];
+  const tabla = L => L.length ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Servicio</th><th>Estatus</th><th>Clave</th><th>Comentario</th></tr></thead><tbody>${L.sort((a, b) => a.n.localeCompare(b.n, 'es')).map(x => `<tr><td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td>${tagM(x.m)}</td><td class="st-${esc(est0(x).split(' ')[0])}">${esc(est0(x))}</td><td>${esc(x.cl || '—')}</td><td>${esc(x.com)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Sin invitados en esta vista.</p>';
+  let cuerpo;
+  if(RV === 'tot'){ const anch = k => act.length ? act.filter(x => x.m === k).length / act.length * 100 : 0;
+    cuerpo = `<div class="rgrid"><div class="card rc"><div class="rh"><span>Estatus de telemarketing</span><small>${N} invitados</small></div>${EST.map(s => { const n = F.filter(x => est0(x) === s).length; return `<button type="button" class="rl2" data-rf="${esc(s)}"><i style="background:${STC[s]}"></i><span>${s}</span><b>${n}</b><small>${pc(n, N)}</small>›</button>`; }).join('')}</div>
+      <div class="card rc"><div class="rh"><span>Cómo llegan los ${act.length} asistentes</span></div><div class="stk">${['vuelo', 'terrestre', 'local', 'cuenta'].map((k, i) => `<s style="width:${anch(k)}%;background:${['#126B30', '#7E8C83', '#B9C2BC', '#D8DED9'][i]}"></s>`).join('')}</div>${['vuelo', 'terrestre', 'local', 'cuenta'].map(k => { const n = act.filter(x => x.m === k).length; return `<button type="button" class="rl2" data-rv="${k}">${SV(k)}<span><b>${MODO[k]}</b></span><b>${n}</b><small>${pc(n, act.length).replace('.0', '')}</small>›</button>`; }).join('')}</div>
+      <div class="card rc"><div class="rh"><span>Por grupo</span></div>${[...new Set(F.map(x => x.r || 'Sin grupo'))].sort().map(g => { const n = F.filter(x => (x.r || 'Sin grupo') === g).length; return `<div class="rl2"><span>${esc(g)}</span><b>${n}</b><small>${pc(n, N)}</small></div>`; }).join('') || '<p class="muted">Sin invitados</p>'}</div></div>
+      ${RF ? `<h3 class="sub">${esc(RF)} <button type="button" class="lk" data-rf="">✕ Ver todo</button></h3>${tabla(F.filter(x => est0(x) === RF))}` : ''}`; }
+  else cuerpo = tabla(RV === 'nom' ? F.slice() : act.filter(x => x.m === RV));
+  app.innerHTML = eyebrow('Reporte de telemarketing') + `<p class="muted" style="margin:2px 0 8px">${esc(nomEv(MAIN()))}${MAIN().D.gen.cli ? ' · ' + esc(MAIN().D.gen.cli) : ''}. Toca un estatus para filtrar la tabla por nombre.</p>
+    <div class="rmode">${RM.map(([k, t, ic, n]) => `<button type="button" data-rv="${k}" aria-pressed="${RV === k}">${SV(ic)}<span>${t}</span><b>${n}</b></button>`).join('')}</div>` + evBar() + cuerpo +
+    `<div class="bar" style="margin-top:14px"><button class="btn p sm" id="xr">⬇️ Descargar reporte en Excel</button><button class="btn sm" id="cpr">Copiar reporte para WhatsApp</button></div>`;
+  app.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { RV = b.dataset.rv; RF = ''; reporte(); });
+  app.querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { RF = b.dataset.rf; RV = 'tot'; reporte(); });
+  $('xr').onclick = () => excel(`Reporte ${nomEv(REv())}`, COLS, F.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')));
+  $('cpr').onclick = () => copiar([`*Reporte de telemarketing · ${nomEv(REv())}*`, '', ...EST.map(s => `${s}: ${F.filter(x => est0(x) === s).length}`), '', ...Object.keys(MODO).map(k => `${MODO[k]}: ${act.filter(x => x.m === k).length}`), '', `*TOTAL DE INVITADOS: ${N}*`].join('\n'), 'Reporte copiado');
+  enlazar(); }
+
 async function guardar(){ const b = $('sv'), m = $('sm'); b.disabled = true; m.className = 'msg'; m.textContent = 'Guardando…';
-  try{ const enc = await Cifra.cifrar(D, PW), pub = await EvPub.armar(D, SLUG);
-    const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, 'X-Base-Rev': String(REV)},
-      body: JSON.stringify({slug: SLUG, enc, pub, res: {n: RES.n || D.gen.n, fin: RES.fin || D.gen.fin, sedes: RES.sedes || [], av: RES.av || 3, inv: D.inv.length, padre: RES.padre || ''}})});
-    const j = await r.json().catch(() => ({}));
-    if(!r.ok){ if(j.conflicto){ m.className = 'msg bad'; m.textContent = 'Alguien más guardó cambios. Recarga la página para ver lo último.'; b.disabled = false; return; } throw new Error(j.error || 'No se pudo guardar'); }
-    REV = j.rev; DIRTY = false; app.querySelectorAll('tr.dirty').forEach(tr => tr.classList.remove('dirty')); m.className = 'msg ok'; m.textContent = 'Cambios guardados.';
-    app.querySelectorAll('[data-f]').forEach(c => { const k = c.dataset.f, n = k ? cnt(x => (x.st || EST[0]) === k) : D.inv.length; c.querySelector('b').textContent = n; });
+  try{ for(const r of REC.filter(z => z.dirty)){ const enc = await Cifra.cifrar(r.D, PW), pub = await EvPub.armar(r.D, SLUG, r.hijo ? r.slug : '');
+      const q = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, 'X-Base-Rev': String(r.rev)},
+        body: JSON.stringify({slug: r.slug, enc, pub, res: {n: r.res.n || r.D.gen.n, fin: r.res.fin || r.D.gen.fin, sedes: r.res.sedes || [], av: r.res.av || 3, inv: r.D.inv.length, padre: r.res.padre || ''}})});
+      const j = await q.json().catch(() => ({}));
+      if(!q.ok){ if(j.conflicto) throw new Error('Alguien más guardó cambios en ' + nomEv(r) + '. Recarga la página para ver lo último.'); throw new Error(j.error || 'No se pudo guardar'); }
+      r.rev = j.rev; r.dirty = false; }
+    app.querySelectorAll('tr.dirty').forEach(tr => tr.classList.remove('dirty')); m.className = 'msg ok'; m.textContent = 'Cambios guardados.'; if(TAB === 'cla') setTimeout(() => { claves(); }, 600);
   }catch(e){ m.className = 'msg bad'; m.textContent = e.message; b.disabled = false; } }
-function reporte(){
-  const N = D.inv.length, pc = n => N ? Math.round(n / N * 100) : 0, fila = (t, n) => `<span>${esc(t)}</span><b>${n}</b><span class="muted">${pc(n)}%</span><i style="grid-column:1/-1"><s style="width:${pc(n)}%"></s></i>`;
-  const grupos = [...new Set(D.inv.map(x => x.r || 'Sin grupo'))].sort();
-  const txt = [`*Reporte de telemarketing · ${D.gen.n}*`, ''].concat(EST.map(s => `${s}: ${cnt(x => (x.st || EST[0]) === s)}`), ['', ...Object.keys(MODO).map(k => `${MODO[k]}: ${cnt(x => x.m === k)}`), '', `*Total de invitados: ${N}*`]).join('\n');
-  app.innerHTML = `<h2 style="font:700 30px var(--display);margin:18px 0 0;color:var(--green)">Reporte de telemarketing</h2><p class="muted" style="margin:2px 0 0">${esc(D.gen.n)}${D.gen.cli ? ' · ' + esc(D.gen.cli) : ''} · ${esc(EvPub.fRango(D.gen.ini, D.gen.fin))}</p>
-    <div class="grid3"><div class="card"><div class="k">Estatus de telemarketing</div><div class="big">${N} invitados</div><div class="rb">${EST.map(s => fila(s, cnt(x => (x.st || EST[0]) === s))).join('')}</div></div>
-      <div class="card"><div class="k">Cómo llegan</div><div class="big">${N - cnt(x => /CANCEL/i.test(x.st || ''))} asistentes</div><div class="rb">${Object.keys(MODO).map(k => fila(MODO[k], cnt(x => x.m === k && !/CANCEL/i.test(x.st || '')))).join('')}</div></div>
-      <div class="card"><div class="k">Por grupo</div><div class="big">${grupos.length} ${grupos.length === 1 ? 'grupo' : 'grupos'}</div><div class="rb">${grupos.map(g => fila(g, cnt(x => (x.r || 'Sin grupo') === g))).join('')}</div></div></div>
-    <div class="bar"><button class="btn sm" id="cp">Copiar reporte para WhatsApp</button><span class="msg" id="cpm"></span></div>
-    ${N ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Cómo llega</th><th>Estatus</th><th>Comentario</th></tr></thead><tbody>${D.inv.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(x => `<tr><td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td><span class="tag ${esc(x.m)}">${esc(MODO[x.m] || x.m)}</span></td><td class="st-${esc((x.st || EST[0]).split(' ')[0])}">${esc(x.st || EST[0])}</td><td>${esc(x.com)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
-  $('cp').onclick = async () => { try{ await navigator.clipboard.writeText(txt); $('cpm').textContent = 'Copiado.'; }catch(e){ $('cpm').textContent = 'No se pudo copiar.'; } };
-}
-addEventListener('beforeunload', ev => { if(DIRTY){ ev.preventDefault(); ev.returnValue = ''; } });
+addEventListener('beforeunload', ev => { if(DIRTY()){ ev.preventDefault(); ev.returnValue = ''; } });
 (async () => {
   if(!SLUG){ app.innerHTML = '<div class="card" style="margin:30px 0"><p class="muted" style="margin:0">Falta el evento en el link.</p></div>'; return; }
   if(VISTA !== 'tm' && VISTA !== 'rep') return publico();
-  PW = pwSes(); if(!PW) return pedirPw();
+  document.body.classList.add('stf'); PW = pwSes(); if(!PW) return pedirPw();
   try{ await cargar(); pinta(); }catch(e){ pedirPw(); }
 })();
 </script>

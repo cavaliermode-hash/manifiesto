@@ -32,7 +32,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
     $j = json_decode(@file_get_contents("$dir/$s.json"), true);
     if (empty($j['pub'])) out(404, ['error' => 'Este evento aún no está publicado']);
-    out(200, ['slug' => $s, 'res' => $j['res'] ?? [], 'pub' => $j['pub']]);
+    $pub = $j['pub']; $pub['sub'] = [];
+    foreach (glob("$dir/*.json") ?: [] as $g) { $h = json_decode(@file_get_contents($g), true); /* eventos paralelos: se buscan en la misma página */
+      if (($h['res']['padre'] ?? '') === $s && !empty($h['pub']['g'])) { $pub['sub'][$h['slug']] = $h['pub']['info'] ?? []; $pub['g'] = array_merge($pub['g'], $h['pub']['g']); } }
+    out(200, ['slug' => $s, 'res' => $j['res'] ?? [], 'pub' => $pub]);
   }
   $L = [];
   foreach (glob("$dir/*.json") ?: [] as $f) { $j = json_decode(@file_get_contents($f), true); if (is_array($j) && isset($j['res'])) $L[] = $j['res'] + ['slug' => $j['slug'], 'rev' => $j['rev'] ?? 0]; }

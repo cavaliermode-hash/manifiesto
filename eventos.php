@@ -49,7 +49,7 @@ $raw = file_get_contents('php://input');
 if ($raw === false || strlen($raw) > 2 * 1024 * 1024) out(413, ['error' => 'Datos demasiado grandes']);
 $d = json_decode($raw, true);
 if (!is_array($d) || !$okSlug($d['slug'] ?? null)) out(400, ['error' => 'Dirección del evento inválida']);
-/* Eliminar: se quita del Panel y queda una copia en hist/ (recuperable por el administrador) */
+/* Eliminar: se borra del servidor por completo (evento, itinerarios publicados y versiones anteriores) */
 /* Grupos fijos de un evento en curso (p. ej. KickOff2027-Promotores): no se borran sus invitados, solo se ocultan del Panel,
    de la página de invitados, de Telemarketing y del reporte; se pueden restaurar */
 if ((!empty($d['borrar']) && !empty($d['fijo'])) || !empty($d['restaurar'])) {
@@ -66,8 +66,9 @@ if (!empty($d['borrar'])) {
   $f = "$dir/{$d['slug']}.json";
   if (!file_exists($f)) out(404, ['error' => 'El evento ya no existe']);
   foreach (glob("$dir/*.json") ?: [] as $g) { $j = json_decode(@file_get_contents($g), true); if (($j['res']['padre'] ?? '') === $d['slug']) out(409, ['error' => 'Tiene eventos paralelos; elimínalos primero']); }
-  @copy($f, "$dir/hist/{$d['slug']}-borrado-" . date('Ymd-His') . '.json');
+  /* Eliminación definitiva: se borra el evento y todas sus versiones anteriores; no queda copia en el servidor */
   if (!@unlink($f)) out(500, ['error' => 'No se pudo eliminar en el servidor']);
+  foreach (array_merge(glob("$dir/hist/{$d['slug']}-[0-9]*.json") ?: [], glob("$dir/hist/*-borrado-*.json") ?: []) as $h) @unlink($h); /* incluye copias de eliminaciones anteriores */
   out(200, ['ok' => 1, 'borrado' => $d['slug']]);
 }
 $e = $d['enc'] ?? null;

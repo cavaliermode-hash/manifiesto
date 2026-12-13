@@ -3821,7 +3821,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 782;
+const APP_V = 783;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4236,7 +4236,7 @@ if(SEL){ document.body.classList.add('kosel'); const h = location.hash.slice(1);
 fetch('/eventos.php', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(j => { if(!j || !j.eventos) return; let n = 0;
   const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const nKO = t => /^KO\b/i.test(t) ? t : 'KO ' + t; /* el nombre editado en el Panel (Evento paralelo) se publica en tarjetas, Telemarketing y reporte */
-  j.eventos.filter(x => x.padre === 'KickOff2027' && /^KickOff2027-/.test(x.slug) && x.n).forEach(x => { const e = EVK.find(z => z.k === x.slug.slice(12).toLowerCase()); if(e && e.n !== nKO(x.n)){ e.n = nKO(x.n); n++; } });
+  j.eventos.filter(x => x.padre === 'KickOff2027' && /^KickOff2027-/.test(x.slug)).forEach(x => { const k = x.slug.slice(12).toLowerCase(), e = EVK.find(z => z.k === k); if(!e) return; if(x.oculto){ if(EVK.length > 1){ EVK.splice(EVK.indexOf(e), 1); n++; } return; } if(x.n && e.n !== nKO(x.n)){ e.n = nKO(x.n); n++; } }); /* grupo eliminado en el Panel: se oculta (sus invitados se conservan) */
   j.eventos.filter(x => x.padre === 'KickOff2027' && !/^KickOff2027-/.test(x.slug) && (x.av || 0) >= 3 && x.n).forEach(x => {
     const k = x.slug === 'WSG2027' ? 'wsg' : String(x.slug).toLowerCase().replace(/[^a-z0-9]/g, ''), sd = (x.sedes || [])[0] || [], pz = String(sd[1] || '').split(' · ');
     let e = EVK.find(z => z.k === k); if(!e){ e = {k, slug: x.slug, grupo: true, c: '#6B4E9C', dir: '', ag: [], dc: 'Smart Casual'}; EVK.push(e); n++; }
@@ -4583,9 +4583,10 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   const rr0 = repRender;
   repRender = function(){ if(!REP || !REP.filas) return rr0();
     if(!REP._all) REP._all = REP.filas; const all = REP._all;
+    if(REV && !EVK.some(e => e.k === REV)) REV = EVK[0].k;
     REP.filas = REV ? all.filter(x => evOf(x).includes(REV)) : all; rr0();
     const el = $('#rout'); if(!el) return; const cnt = k => all.filter(x => evOf(x).includes(k)).length, amb = all.filter(x => evOf(x).length > 1).length;
-    if(!REV) REV = EVK[0].k;
+    if(!REV || !EVK.some(e => e.k === REV)) REV = EVK[0].k;
     const opts = EVK.map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]); /* todos los eventos y grupos del Panel, aunque aún no tengan invitados */
     el.insertAdjacentHTML('afterbegin', `<div class="korev" role="tablist" aria-label="Evento">${opts.map(([k, n, c, d]) => `<button type="button" role="tab" data-rev="${k}" aria-selected="${REV === k}"><b>${n}</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${d}</span></button>`).join('')}</div>`);
     if(!REV) el.querySelectorAll('.rlist tbody tr').forEach(tr => { const b = tr.querySelector('td b'); if(!b) return; const x = all.find(y => tcase(y.n) === b.textContent); if(x) b.insertAdjacentHTML('afterend', evOf(x).map(k => ` <span class="rtag ttag kevt">${(EVK.find(e => e.k === k) || {}).n || k}</span>`).join('')); }); };
@@ -4596,7 +4597,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
 { let SEV = (k => EVK.some(e => e.k === k) ? k : EVK[0].k)((new URLSearchParams(location.search).get('sev') || '').toLowerCase()), ALL = null; /* ?sev=wsg abre directo esa pestaña */ const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
   const ct0 = ctlTab;
   window.KOSEV = () => SEV;
-  window.KORENOM = () => { try{ if(typeof CTL !== 'undefined' && CTL.tab && (ALL || CTL.tab === 'rep')) ctlTab(CTL.tab); else if(typeof repRender === 'function' && document.querySelector('#rout .korev')) repRender(); }catch(e){} };
+  window.KORENOM = () => { try{ if(!EVK.some(e => e.k === SEV)) SEV = EVK[0].k; if(typeof CTL !== 'undefined' && CTL.tab && (ALL || CTL.tab === 'rep')) ctlTab(CTL.tab); else if(typeof repRender === 'function' && document.querySelector('#rout .korev')) repRender(); }catch(e){} };
   ctlTab = function(t){
     if(!DATA._sev) ALL = DATA;
     const stf = t !== 'man' && t !== 'rep';

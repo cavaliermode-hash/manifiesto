@@ -50,6 +50,18 @@ if ($raw === false || strlen($raw) > 2 * 1024 * 1024) out(413, ['error' => 'Dato
 $d = json_decode($raw, true);
 if (!is_array($d) || !$okSlug($d['slug'] ?? null)) out(400, ['error' => 'Dirección del evento inválida']);
 /* Eliminar: se quita del Panel y queda una copia en hist/ (recuperable por el administrador) */
+/* Grupos fijos de un evento en curso (p. ej. KickOff2027-Promotores): no se borran sus invitados, solo se ocultan del Panel,
+   de la página de invitados, de Telemarketing y del reporte; se pueden restaurar */
+if ((!empty($d['borrar']) && !empty($d['fijo'])) || !empty($d['restaurar'])) {
+  if (!preg_match('/^[A-Za-z0-9]+-[A-Za-z0-9]+$/', $d['slug'])) out(400, ['error' => 'Grupo inválido']);
+  $f = "$dir/{$d['slug']}.json"; $lk = @fopen("$dir/.lock", 'c'); if ($lk) flock($lk, LOCK_EX);
+  $doc = file_exists($f) ? json_decode(@file_get_contents($f), true) : null;
+  if (!is_array($doc)) { if (!empty($d['restaurar'])) out(200, ['ok' => 1]); $doc = ['slug' => $d['slug'], 'rev' => 0, 'res' => ['n' => mb_substr((string)($d['n'] ?? ''), 0, 80), 'fin' => '', 'sedes' => [], 'padre' => explode('-', $d['slug'])[0], 'av' => 0, 'inv' => 0], 'enc' => null]; }
+  else @copy($f, "$dir/hist/{$d['slug']}-" . date('Ymd-His') . '.json');
+  $doc['res']['oculto'] = empty($d['restaurar']) ? 1 : 0; $doc['res']['act'] = date('c'); $doc['rev'] = (int)($doc['rev'] ?? 0) + 1;
+  if (@file_put_contents($f, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false) out(500, ['error' => 'No se pudo guardar en el servidor']);
+  out(200, ['ok' => 1, 'oculto' => $doc['res']['oculto'], 'rev' => $doc['rev']]);
+}
 if (!empty($d['borrar'])) {
   $f = "$dir/{$d['slug']}.json";
   if (!file_exists($f)) out(404, ['error' => 'El evento ya no existe']);
@@ -68,6 +80,7 @@ foreach (array_slice(is_array($r['sedes'] ?? null) ? $r['sedes'] : [], 0, 6) as 
 $res = ['n' => $txt($r['n'] ?? '', 80), 'fin' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $r['fin'] ?? '') ? $r['fin'] : '', 'sedes' => $sed,
   'padre' => (is_string($r['padre'] ?? null) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $r['padre'])) ? $r['padre'] : '',
   'av' => max(0, min(5, (int)($r['av'] ?? 0))), 'inv' => max(0, min(5000, (int)($r['inv'] ?? 0))), 'act' => date('c')];
+if (file_exists("$dir/{$d['slug']}.json")) { $prev = json_decode(@file_get_contents("$dir/{$d['slug']}.json"), true); if (!empty($prev['res']['oculto'])) $res['oculto'] = 1; } /* sigue oculto aunque se edite */
 
 $f = "$dir/{$d['slug']}.json";
 $lk = @fopen("$dir/.lock", 'c');

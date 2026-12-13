@@ -235,7 +235,7 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
 @media(max-width:700px){.fg.g4{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.05fr);gap:5px}.fg.g4 input,.fg.g4 select{height:38px}.fg.g4 input:disabled,.fg.g4 select{font-size:11px!important;padding-left:4px!important;padding-right:2px!important}.fg.g4 label{font-size:10.5px;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
   .fg.g4 input,.fg.g4 select{font-size:12.5px;padding:8px 5px;border-radius:8px}.fg.g4 input[type=date]{font-size:11px;padding:8px 2px;letter-spacing:-.3px}.fg.g4 input[type=date]::-webkit-calendar-picker-indicator{display:none}
   .fg.g4 .lc{display:none}.fg.g4 .sc{display:inline}}
-.lugck{display:flex;gap:9px;align-items:flex-start;margin:12px 0 6px;font-size:14px;color:var(--ink);cursor:pointer}.lugck input{margin-top:3px;accent-color:var(--green);width:16px;height:16px}.lugck b{font-weight:700}
+.lugck.pend b{color:#9A5B00}.lugck{display:flex;gap:9px;align-items:flex-start;margin:12px 0 6px;font-size:14px;color:var(--ink);cursor:pointer}.lugck input{margin-top:3px;accent-color:var(--green);width:16px;height:16px}.lugck b{font-weight:700}
 .lkg{font:600 12px var(--body);color:var(--green);background:none;border:0;text-decoration:underline;cursor:pointer;padding:0 2px}.pav{background:#E6F2EA;border:1px solid #BFDCC9;color:#16301F;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:14px;font-weight:600}
 </style>
 </head>
@@ -438,7 +438,7 @@ const CFG = (() => {
       if(!D.inv.length) D.inv.push({...vacio().inv[0]}); XLP = null; pinta(); msg(`${a} ${a === 1 ? 'invitado agregado' : 'invitados agregados'}${u ? `, ${u} actualizados` : ''}. Revisa y toca Guardar.`, 'ok'); }; };
   const vacio = () => ({lug: {on: false, n: '', dir: ''}, gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
   let D = null, EV = null, TAB = 'gen', REV = '';
-  const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.h),
+  const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.h) || !!d.sedPend,
     inv: d => d.inv.some(x => x.n) || d.sinInv || enTlmk()};
   const av = () => SECS.filter(([k]) => ok[k](D)).length;
   const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
@@ -483,9 +483,11 @@ const CFG = (() => {
       ${D.sed.some(x => x.g) ? filas('sed', '.8fr 1fr 1.2fr 1.4fr', (x, i) => `${inp(`sed.${i}.g`, x.g, 'Grupo')}${inp(`sed.${i}.f`, x.f, 'Fechas (ej. 18 y 19 de enero)')}${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}`)
         : filas('sed', '1fr 1.6fr', (x, i) => `${inp(`sed.${i}.h`, x.h, 'Hotel')}${inp(`sed.${i}.dir`, x.dir, 'Dirección del hotel')}`)}
       <button type="button" class="add" data-add="sed">＋ Agregar hotel</button>
+      <label class="lugck pend"><input type="checkbox" id="cfg_pend"${D.sedPend ? ' checked' : ''}><span><b>Sede y/o hotel pendiente</b> · aún no se tiene; se puede guardar el evento y capturarlo después</span></label>
+      ${D.sedPend ? '<p class="pav">El evento aparecerá con <b>"Sede y hotel por confirmar"</b> en el Panel, en la página de invitados y en Telemarketing hasta que lo captures.</p>' : ''}
       <label class="lugck"><input type="checkbox" id="cfg_lug"${L.on ? ' checked' : ''}><span><b>El evento es en otro lugar</b> (sede independiente del hotel)</span></label>
       ${L.on ? `<div class="rws"><div class="rw" style="grid-template-columns:1fr 1.6fr">${inp('lug.n', L.n, 'Lugar del evento (ej. Centro de convenciones)')}${inp('lug.dir', L.dir, 'Dirección del lugar')}</div></div>` : ''}</div>`;
-      $('cfg_lug').onchange = e => { D.lug.on = e.target.checked; pinta(); }; }
+      $('cfg_lug').onchange = e => { D.lug.on = e.target.checked; pinta(); }; $('cfg_pend').onchange = e => { D.sedPend = e.target.checked; pinta(); }; }
     else if(TAB === 'con') c.innerHTML = `<div class="sec"><h3>Qué se considera</h3><p class="hint">Lo que cubre el evento; se usará en invitaciones, confirmaciones y reporte.</p>
       <div class="chk">${CONS.map(([k, t, d]) => `<label><input type="checkbox" data-c="${k}"${D.con.sel.includes(k) ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>
       <div class="fg" style="margin-top:12px"><label class="w2">Notas o políticas del cliente<textarea data-p="con.nota" rows="3" placeholder="Ej. La habitación sencilla tiene un costo de $2,230 por noche.">${esc(D.con.nota)}</textarea></label></div></div>`;
@@ -546,7 +548,7 @@ const CFG = (() => {
       let sl = 'ev-' + base, n = 2; while(usados.includes(sl.toLowerCase())) sl = `ev-${base}${n++}`; EV.slug = sl; }
     msg('Guardando…'); try{
       const fch = fRango(g.ini, g.fin), lug = D.lug && D.lug.on && D.lug.n ? ` · Evento en ${D.lug.n}` : '';
-      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : (String(g.par || '').trim() || 'Hotel')), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]);
+      const enc = await Cifra.cifrar(D, PW), sedes0 = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : (String(g.par || '').trim() || 'Hotel')), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]), sedes = sedes0.length || !D.sedPend ? sedes0 : [[EV.padre ? g.n : (String(g.par || '').trim() || 'Sede'), [fch, 'Sede y hotel por confirmar'].filter(Boolean).join(' · ')]];
       const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, ...(REV !== '' ? {'X-Base-Rev': String(REV)} : {})},
         body: JSON.stringify({slug: EV.slug || g.slug, enc, ...(av() >= 3 && window.EvPub && (!EV.padre || !EVENTOS.some(z => z.slug === EV.padre || z.inv === '/' + EV.padre)) ? {pub: (msg('Publicando itinerarios…'), EV.padre ? await EvPub.armar(D, EV.padre, EV.slug || g.slug) : await EvPub.armar(D, EV.slug || g.slug))} : {}), res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length, padre: EV.padre || ''}})});
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');

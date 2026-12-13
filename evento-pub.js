@@ -20,6 +20,7 @@
   async function armar(D, slug, ev){
     const g = D.gen || {}, fch = fRango(g.ini, g.fin), par = String(g.par || '').trim(), lug = D.lug && D.lug.on && D.lug.n ? {n: D.lug.n, dir: D.lug.dir || ''} : null;
     const sedes = (D.sed || []).filter(x => x.h).map(x => ({g: x.g || par, f: x.f || fch, h: x.h, dir: x.dir || '', ci: x.ci || '', co: x.co || ''}));
+    if(!sedes.length && D.sedPend) sedes.push({g: par, f: fch, h: 'Sede y hotel por confirmar', dir: '', ci: '', co: ''}); /* pendiente en el Panel */
     const info = {n: g.n || '', par, cli: g.cli || '', ini: g.ini || '', fin: g.fin || '', fch, sedes, lug,
       con: ((D.con || {}).sel || []).map(k => CONS[k]).filter(Boolean), nota: (D.con || {}).nota || '',
       age: (D.age || []).filter(x => x.f && x.a).sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h)).map(x => ({f: x.f, h: x.h || '', a: x.a, l: x.l || ''}))};

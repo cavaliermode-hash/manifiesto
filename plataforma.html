@@ -51,7 +51,7 @@ section{padding:34px 0}
 .acc .btn{background:#fff;border-color:#fff;color:var(--green-dark)}
 .acc .btn:hover{background:var(--green-soft);color:var(--green-dark)}
 dialog#acc{border:0;border-radius:18px;padding:24px;max-width:560px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}
-dialog#acc::backdrop{background:rgba(12,40,24,.45)}
+dialog#acc::backdrop,dialog#del::backdrop{background:rgba(12,40,24,.45)}dialog#del{border:0;border-radius:14px;padding:18px 20px;max-width:400px;width:calc(100% - 32px);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.25)}dialog#del .dh{display:flex;justify-content:space-between;align-items:center}dialog#del h2{margin:0;font:700 20px var(--display)}dialog#del .dx{background:none;border:0;cursor:pointer;color:var(--muted)}dialog#del .sub{font-size:14px;line-height:1.45;margin:8px 0 12px}dialog#del .pw{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}dialog#del input{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px}dialog#del .err{color:#B3261E;font-size:13px;min-height:18px;margin:6px 0}.delb{display:flex;gap:8px;justify-content:flex-end}.btn.dng{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}.lkd{color:#B3261E!important}.c-n .eacc{display:flex;gap:6px;margin-top:3px;background:none;padding:0}
 #acc .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}#acc h2{font-size:26px}
 #acc .dx{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px;line-height:0}
 #acc .ae{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:14px 16px;margin-top:10px;flex-wrap:wrap}
@@ -213,7 +213,7 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
 @media(max-width:600px){.pres button{padding:6px 9px!important;font-size:12.5px!important}}
 .tsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}.tsel label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}.tsel label.on{border-color:var(--green);background:#EEF6F0}.tsel input{margin-top:3px;accent-color:var(--green)}.tsel b{display:block;font-size:14.5px}.tsel small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}@media(max-width:640px){.tsel{grid-template-columns:1fr}}
 /* Datos generales: los 4 campos en una sola línea, en computadora y en celular */
-.fg .sc{display:none}.fg.g4{grid-template-columns:minmax(0,1.15fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr)}.fg.g4 .w2{grid-column:auto}
+.fg .sc{display:none}.fg.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.fg.g4 .w2{grid-column:auto}.fg.g4.gf{margin-top:10px}@media(max-width:700px){.fg.g4:not(.gf){grid-template-columns:1fr 1fr!important;gap:8px 8px!important}.fg.g4:not(.gf) input,.fg.g4:not(.gf) input:disabled{font-size:13px!important;padding:8px 8px!important}.fg.g4.gf{grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:8px}.fg.g4.gf input[type=date]{font-size:13px;padding:8px 6px}}.parh{margin:10px 0 0!important}.pch{display:inline-block;margin:2px 4px 2px 0;padding:1px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:600}.pch.on{background:var(--green);border-color:var(--green);color:#fff}
 @media(max-width:700px){.fg.g4{grid-template-columns:minmax(0,1.05fr) minmax(0,.8fr) minmax(0,1.05fr) minmax(0,1.05fr);gap:5px}.fg.g4 input,.fg.g4 select{height:38px}.fg.g4 input:disabled,.fg.g4 select{font-size:11px!important;padding-left:4px!important;padding-right:2px!important}.fg.g4 label{font-size:10.5px;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
   .fg.g4 input,.fg.g4 select{font-size:12.5px;padding:8px 5px;border-radius:8px}.fg.g4 input[type=date]{font-size:11px;padding:8px 2px;letter-spacing:-.3px}.fg.g4 input[type=date]::-webkit-calendar-picker-indicator{display:none}
   .fg.g4 .lc{display:none}.fg.g4 .sc{display:inline}}
@@ -239,6 +239,15 @@ ul.fx b{display:block;font:700 15.5px var(--display);text-transform:uppercase;le
     <label class="pw"><span>Contraseña</span><input id="acc_pw" type="password" autocomplete="current-password" required></label>
     <p class="err" id="acc_e" role="alert"></p>
     <button type="submit" class="btn p">Entrar</button>
+  </form>
+</dialog>
+<dialog id="del" aria-labelledby="del_t">
+  <div class="dh"><h2 id="del_t">Eliminar evento</h2><button type="button" class="dx" onclick="this.closest('dialog').close()" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>
+  <form id="del_f" autocomplete="off">
+    <p class="sub">Se quitará <b id="del_n"></b> del panel, con sus datos e invitados capturados. Para confirmar, escribe la contraseña de Staff.</p>
+    <label class="pw"><span>Contraseña</span><input id="del_pw" type="password" autocomplete="off" required></label>
+    <p class="err" id="del_e" role="alert"></p>
+    <div class="delb"><button type="button" class="btn" onclick="this.closest('dialog').close()">Cancelar</button><button type="submit" class="btn dng">Eliminar</button></div>
   </form>
 </dialog>
 <div id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="cfg_t">
@@ -306,12 +315,13 @@ const ESTT = {act: 'En curso', prep: 'En preparación', pas: 'Pasado'};
 const fila = e => { const t = est(e);
   const G = e.grp || [], gS = G.flatMap(g => (g.sedes || []).map(([a, b]) => [g.grupo || a, b, g.slug]));
   return `<div class="tr ${t}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ') + ' ' + gS.map(x => x[0] + ' ' + x[1]).join(' ')).toLowerCase())}">
-    <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
-    <span class="c-s" role="cell">${e.sedes.map(([a, b], gi) => `<span><strong>${esc(a)}</strong> ${esc(b)}${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" data-g="${gi}" title="Editar fechas y sede de ${esc(a)}">Editar</button>` : ''}</span>`).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del grupo">Editar</button></span>`).join('')}</span>
+    <span class="c-n" role="cell"><b>${esc(e.n)}</b>${guardado(e) ? `<span class="eacc"><button type="button" class="lkg" data-cfg="${esc(e.slug)}" title="Editar ${esc(e.n)}">Editar</button><button type="button" class="lkg lkd" data-del="${esc(e.slug)}" data-nom="${esc(e.n)}" title="Eliminar ${esc(e.n)}">Eliminar</button></span>` : ''}</span>
+    <span class="c-s" role="cell">${e.sedes.map(([a, b], gi) => `<span><strong>${esc(a)}</strong> ${esc(b)}${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" data-g="${gi}" title="Editar fechas y sede de ${esc(a)}">Editar</button>` : ''}</span>`).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del grupo">Editar</button><button type="button" class="lkg lkd" data-del="${esc(sl)}" data-nom="${esc(a)}" title="Eliminar ${esc(a)}">Eliminar</button></span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${Math.min(100, (e.av || 0) / 3 * 100)}%"></i></span><small>${Math.min(e.av || 0, 3)} de 3 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
       : `<a class="btn p sm" data-st href="${e.tm || e.staff + '?tm=1'}">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
+const guardado = e => !!(e.slug && !e.fijo && SRV.some(x => x.slug === e.slug) && !EVENTOS.some(z => z.slug === e.slug));
 const padreDe = e => e.padre && LST.find(z => !z.padre && (z.inv === '/' + e.padre || z.slug === e.padre));
 const grpListo = e => !e.fijo && e.padre && (e.av || 0) >= 3 && padreDe(e);
 const gKey = g => String(g).normalize('NFD').replace(/[^A-Za-z0-9]/g, '');
@@ -324,11 +334,22 @@ const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord
   $('p_vac').hidden = n > 0;
   { const V = LST.filter(e => !grpListo(e) && !e.fijo), k = x => V.filter(e => est(e) === x).length, N = {todos: k('act') + k('prep'), act: k('act'), prep: k('prep'), pas: k('pas')}; $('pres').querySelectorAll('[data-f]').forEach(b => { const bb = b.querySelector('b'); if(bb) bb.textContent = N[b.dataset.f]; }); }
   $('p_rows').querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => { const e = LST.find(z => z.slug === b.dataset.cfg); if(e && e.grupos && b.dataset.g != null && b.dataset.g !== ''){ const G = grpFijo(e, +b.dataset.g); if(G){ G.base = G.base || e.grupos[+b.dataset.g]; G.fijo = true; return CFG.abrir(G); } } CFG.abrir(e, b.dataset.tab, b.dataset.g); });
+  $('p_rows').querySelectorAll('[data-del]').forEach(b => b.onclick = ev => { ev.stopPropagation(); eliminar(b.dataset.del, b.dataset.nom); });
   $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
   $('p_rows').querySelectorAll('.c-a a').forEach(a => { a.title = 'Clic: abrir · Clic derecho: copiar link'; a.oncontextmenu = ev => { ev.preventDefault(); copiar(a.href, a.textContent.trim()); }; }); };
+const eliminar = (slug, nom) => { const d = $('del'); $('del_n').textContent = nom || slug; $('del_pw').value = ''; $('del_e').textContent = ''; d.dataset.slug = slug; d.showModal(); setTimeout(() => $('del_pw').focus(), 50); };
+const eliminarOk = async ev => { ev.preventDefault(); const d = $('del'), pw = $('del_pw').value.trim(), b = d.querySelector('button[type=submit]');
+  if(!pw){ $('del_e').textContent = 'Escribe la contraseña.'; return; }
+  if(await sha(pw.toLowerCase()) !== PWH && await sha(pw) !== PWH){ $('del_e').textContent = 'Contraseña incorrecta.'; return; }
+  b.disabled = true; $('del_e').textContent = 'Eliminando…';
+  try{ const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw}, body: JSON.stringify({slug: d.dataset.slug, borrar: 1})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok){ $('del_e').textContent = j.error || 'No se pudo eliminar.'; b.disabled = false; return; }
+    d.close(); b.disabled = false; LST = LST.filter(z => z.slug !== d.dataset.slug); SRV = SRV.filter(z => z.slug !== d.dataset.slug); pintar();
+    const n = $('toast'); n.textContent = `«${$('del_n').textContent}» eliminado`; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 2400);
+  }catch(e){ $('del_e').textContent = 'Sin conexión. Intenta de nuevo.'; b.disabled = false; } };
 const copiar = async (u, t) => { let ok = false; try{ await navigator.clipboard.writeText(u); ok = true; }catch(e){ const x = document.createElement('textarea'); x.value = u; document.body.appendChild(x); x.select(); try{ ok = document.execCommand('copy'); }catch(_){} x.remove(); }
   const n = document.getElementById('toast'); n.textContent = ok ? `Link de ${t} copiado` : 'No se pudo copiar el link'; n.classList.add('on'); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 2200); };
-const panel = async L => { try{ const r = await fetch('/eventos.php', {cache: 'no-store'}); if(r.ok){ const j = await r.json(); SRV = j.eventos || []; (j.eventos || []).forEach(x => { const e = L.find(z => z.slug === x.slug); if(e){ if(x.n){ if(e.padre) e.grupo = x.n; else e.n = x.n; } if(x.sedes && x.sedes.length) e.sedes = x.sedes; if(x.fin) e.fin = x.fin; e.av = x.av; e.ninv = x.inv; e.rev = x.rev; } else L.push({fijo: EVENTOS.some(z => z.slug && z.grupos && String(x.slug).startsWith(z.slug + '-')), n: x.padre ? `${nomPadre(x.padre)} · ${x.n}` : (x.n || x.slug), grupo: x.padre ? x.n : undefined, slug: x.slug, padre: x.padre || undefined, estado: 'prep', sedes: x.sedes && x.sedes.length ? x.sedes : [], fin: x.fin || '', av: x.av, ninv: x.inv, rev: x.rev, h: PWH}); }); } }catch(e){} LST = L; const c = k => L.filter(e => !e.fijo && !(e.padre && (e.av || 0) >= 3 && L.some(z => !z.padre && (z.inv === '/' + e.padre || z.slug === e.padre))) && est(e) === k).length;
+const panel = async L => { if($('del_f') && !$('del_f').onsubmit) $('del_f').onsubmit = eliminarOk; try{ const r = await fetch('/eventos.php', {cache: 'no-store'}); if(r.ok){ const j = await r.json(); SRV = j.eventos || []; (j.eventos || []).forEach(x => { const e = L.find(z => z.slug === x.slug); if(e){ if(x.n){ if(e.padre) e.grupo = x.n; else e.n = x.n; } if(x.sedes && x.sedes.length) e.sedes = x.sedes; if(x.fin) e.fin = x.fin; e.av = x.av; e.ninv = x.inv; e.rev = x.rev; } else L.push({fijo: EVENTOS.some(z => z.slug && z.grupos && String(x.slug).startsWith(z.slug + '-')), n: x.padre ? `${nomPadre(x.padre)} · ${x.n}` : (x.n || x.slug), grupo: x.padre ? x.n : undefined, slug: x.slug, padre: x.padre || undefined, estado: 'prep', sedes: x.sedes && x.sedes.length ? x.sedes : [], fin: x.fin || '', av: x.av, ninv: x.inv, rev: x.rev, h: PWH}); }); } }catch(e){} LST = L; const c = k => L.filter(e => !e.fijo && !(e.padre && (e.av || 0) >= 3 && L.some(z => !z.padre && (z.inv === '/' + e.padre || z.slug === e.padre))) && est(e) === k).length;
   $('pres').innerHTML = [['todos', 'Todos', c('act') + c('prep')], ['act', 'En curso', c('act')], ['prep', 'En preparación', c('prep')], ['pas', 'Pasados', c('pas')]].map(([k, t, n]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${FIL === k}"><b>${n}</b>${t}</button>`).join('');
   $('pres').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; $('pres').querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-selected', x === b)); pintar(); });
   $('pq').oninput = pintar; pintar();
@@ -407,23 +428,25 @@ const CFG = (() => {
   const tipoSel = g => `<div class="tsel" role="radiogroup" aria-label="Tipo de evento">
       <label class="${g.tipo !== 'grp' ? 'on' : ''}"><input type="radio" name="cfg_tipo" data-tipo="ind"${g.tipo !== 'grp' ? ' checked' : ''}><span><b>Evento independiente</b><small>Otra empresa o cliente: tiene su propia información, invitados, link y reporte.</small></span></label>
       <label class="${g.tipo === 'grp' ? 'on' : ''}"><input type="radio" name="cfg_tipo" data-tipo="grp"${g.tipo === 'grp' ? ' checked' : ''}><span><b>Grupo de un evento existente</b><small>Misma empresa y mismo evento: se agrega dentro de él, en el mismo link y reporte.</small></span></label></div>`;
+  const paral = p => { if(!p) return []; const P = LST.find(z => !z.padre && (z.slug === p || z.inv === '/' + p)) || EVENTOS.find(z => z.inv === '/' + p) || {}, GG = P.grupos || [];
+    return GG.map(G => G.g).concat(LST.filter(z => z.padre && (z.padre === p || '/' + z.padre === P.inv) && !z.fijo && z.n && !/^Nuevo evento$/.test(z.n) && !GG.some(G => z.slug === `${P.slug}-${gKey(G.g)}`)).map(z => String(z.n).replace(new RegExp('^' + String(P.n || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' · '), ''))); };
+  const parHint = (p, cur) => { const N = paral(p); return N.length ? `<p class="hint parh">Eventos paralelos en <b>${esc(nomPadre(p))}</b>: ${N.map(n => `<span class="pch${cur && (n === cur || cur.endsWith(' · ' + n)) ? ' on' : ''}">${esc(n)}</span>`).join('')}</p>` : ''; };
+  const lin2 = g => `<label class="lb"><span class="lc">Grupo</span><span class="sc">Grupo</span>${inp('gen.grp', g.grp, 'Ej. Ganadores')}</label><label class="lb"><span class="lc">Cliente</span><span class="sc">Cliente</span>${inp('gen.cli', g.cli, 'Ej. MetLife')}</label>`;
+  const fch2 = g => `<div class="fg g4 gf"><label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>`;
   const inp = (path, v, ph, type) => `<input data-p="${path}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}>`;
   const filas = (k, cols, tpl) => `<div class="rws">${D[k].map((x, i) => `<div class="rw" style="grid-template-columns:${cols} 34px">${tpl(x, i)}<button type="button" class="del" data-del="${k}.${i}" aria-label="Quitar">×</button></div>`).join('')}</div>`;
   const pinta = () => { nav(); const c = $('cfg_c'), g = D.gen;
-    if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos del grupo</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || nomPadre(EV.padre))}</b> y se publicará en el mismo link${(P.sedes || []).filter(x => x[0] !== EV.grupo).length ? `, junto a ${esc((P.sedes || []).map(x => x[0]).filter(x => x !== EV.grupo).join(' y '))}` : ''}.</p><div class="fg g4">
-      <label>Evento<input value="${esc(P.n || nomPadre(EV.padre))}" disabled></label>
-      <label class="w2"><span class="lc">Nombre del grupo</span><span class="sc">Grupo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
-      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
+    if(TAB === 'gen' && EV.padre){ const P = EVENTOS.find(x => x.inv === '/' + EV.padre) || {}; c.innerHTML = `<div class="sec"><h3>Datos generales</h3><p class="hint">Este grupo forma parte de <b>${esc(P.n || nomPadre(EV.padre))}</b> y se publicará en el mismo link${(P.sedes || []).filter(x => x[0] !== EV.grupo).length ? `, junto a ${esc((P.sedes || []).map(x => x[0]).filter(x => x !== EV.grupo).join(' y '))}` : ''}.</p><div class="fg g4">
+      <label><span class="lc">Evento</span><span class="sc">Evento</span><input value="${esc(P.n || nomPadre(EV.padre))}" disabled></label>
+      <label><span class="lc">Evento paralelo</span><span class="sc">Evento paralelo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>${lin2(g)}</div>${fch2(g)}${parHint(EV.padre, g.n)}
       ${EV.fijo ? '' : '<p class="hint" style="margin:10px 0 0">Cuando se active, aparecerá como una tarjeta más del evento y como pestaña en Telemarketing, Claves y el reporte del cliente.</p>'}</div>`; }
     else if(TAB === 'gen' && EV.nuevo && g.tipo === 'grp'){ const PS = padres(); c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${tipoSel(g)}<div class="fg g4">
-      <label class="w2">Evento al que pertenece<select data-p="gen.padre"><option value="">Elige el evento…</option>${PS.map(([v, t]) => `<option value="${esc(v)}"${g.padre === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-      <label class="w2"><span class="lc">Nombre del grupo</span><span class="sc">Grupo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>
-      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <label><span class="lc">Evento</span><span class="sc">Evento</span><select data-p="gen.padre"><option value="">Elige el evento…</option>${PS.map(([v, t]) => `<option value="${esc(v)}"${g.padre === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <label><span class="lc">Evento paralelo</span><span class="sc">Evento paralelo</span>${inp('gen.n', g.n, 'Ej. KO WSG')}</label>${lin2(g)}</div>${fch2(g)}${parHint(g.padre, g.n)}
       <p class="hint" style="margin:10px 0 0">Comparte el link, el cliente y el reporte del evento elegido; aparecerá como un grupo más dentro de él.</p></div>`; }
     else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${EV.nuevo ? tipoSel(g) : ''}<p class="hint">Nombre con el que aparecerá el evento en el panel. El link para invitados y para el cliente lo asigna el administrador al publicarlo.</p><div class="fg g4">
-      <label class="w2">Nombre del evento${inp('gen.n', g.n, 'Ej. Convención Comercial 2027')}</label>
-      <label>Cliente${inp('gen.cli', g.cli, 'Nombre del cliente')}</label>
-      <label><span class="lc">Fecha de inicio</span><span class="sc">Inicio</span>${inp('gen.ini', g.ini, '', 'date')}</label><label><span class="lc">Fecha final</span><span class="sc">Final</span>${inp('gen.fin', g.fin, '', 'date')}</label></div>
+      <label><span class="lc">Evento</span><span class="sc">Evento</span>${inp('gen.n', g.n, 'Ej. Convención 2027')}</label>
+      <label><span class="lc">Evento paralelo</span><span class="sc">Evento paralelo</span><input value="${esc(paral(EV.slug).join(' · ') || 'Ninguno')}" disabled title="Los eventos paralelos se agregan con «Grupo de un evento existente»"></label>${lin2(g)}</div>${fch2(g)}${EV.nuevo ? '' : parHint(EV.slug)}
       <p class="hint" style="margin:10px 0 0">El evento pasará solo a <b>Pasados</b> al día siguiente de la fecha final.</p></div>`;
     else if(TAB === 'sed' && EV.solo != null && D.sed[EV.solo]){ const i = EV.solo, x = D.sed[i]; /* solo el grupo que se abrió; los demás no se muestran */
       c.innerHTML = `<div class="sec"><h3>${esc(x.g || 'Sede')}</h3><p class="hint">Fechas, hotel y dirección de este grupo.</p>
@@ -472,7 +495,7 @@ const CFG = (() => {
         <p class="hint" style="margin:8px 0 0">El link para invitados y para el cliente lo asigna el administrador al publicar el evento.</p></div>
 `+PVREST(); }
     c.querySelectorAll('[data-tipo]').forEach(el => el.onchange = () => { D.gen.tipo = el.dataset.tipo; pinta(); });
-    c.querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => { const p = el.dataset.p.split('.'); let o = D; while(p.length > 1) o = o[p.shift()]; o[p[0]] = el.value; if(el.dataset.p === 'gen.slug') el.value = o[p[0]] = el.value.replace(/[^A-Za-z0-9-]/g, ''); nav(); });
+    c.querySelectorAll('[data-p]').forEach(el => el.oninput = el.onchange = () => { const p = el.dataset.p.split('.'); let o = D; while(p.length > 1) o = o[p.shift()]; o[p[0]] = el.value; if(el.dataset.p === 'gen.slug') el.value = o[p[0]] = el.value.replace(/[^A-Za-z0-9-]/g, ''); if(el.dataset.p === 'gen.padre') return pinta(); nav(); });
     c.querySelectorAll('[data-sintipo]').forEach(b => b.onclick = () => { delete EV.padre; pinta(); });
     c.querySelectorAll('[name=tipo]').forEach(r => r.onchange = () => { if(r.value === 'grupo'){ const P = EVENTOS.find(x => x.inv && est(x) === 'act'); if(P){ EV.padre = P.inv.slice(1); D.gen.slug = ''; } } else delete EV.padre; pinta(); });
     const xf = $('cfg_xl'); if(xf) xf.onchange = async () => { const f = xf.files[0]; xf.value = ''; if(!f) return; msg('Leyendo Excel…');
@@ -489,7 +512,7 @@ const CFG = (() => {
   const avisoP = t => { let a = $('p_av'); if(!a){ $('pq').insertAdjacentHTML('afterend', '<div id="p_av" class="pav" role="status"></div>'); a = $('p_av'); } a.textContent = '✓ ' + t; a.hidden = false; clearTimeout(avisoP.t); avisoP.t = setTimeout(() => a.hidden = true, 6000); };
   const cerrar = () => { $('cfg').hidden = true; document.body.style.overflow = ''; };
   const guardar = async () => { const g = D.gen; if(EV.nuevo && g.tipo === 'grp' && !g.padre){ TAB = 'gen'; pinta(); msg('Elige el evento al que pertenece el grupo.', 'bad'); return; }
-    if(!g.n){ TAB = 'gen'; pinta(); msg(g.tipo === 'grp' ? 'Falta el nombre del grupo.' : 'Falta el nombre del evento.', 'bad'); return; }
+    if(!g.n){ TAB = 'gen'; pinta(); msg(g.tipo === 'grp' ? 'Falta el nombre del evento paralelo.' : 'Falta el nombre del evento.', 'bad'); return; }
     if(EV.nuevo && g.tipo === 'grp') EV.padre = g.padre; /* mismo evento: queda como grupo dentro de él */
     if(EV.nuevo){ const base = g.n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').slice(0, 32) || 'evento'; /* identificador interno; el link público lo asigna el administrador */
       const usados = LST.map(x => (x.slug || '').toLowerCase()).concat(EVENTOS.map(x => (x.inv || '').slice(1).toLowerCase()), ['staff', 'reporte', 'telemarketing', 'privacidad', 'terminos', 'datos', 'eventos', 'index', 'plataforma']);
@@ -516,7 +539,7 @@ const CFG = (() => {
     pinta(); };
   /* Continuar → Sedes y hotel → Invitados; en Invitados el botón ya es Guardar (genera el evento) */
   const siguiente = () => { const S = PAS(), i = S.findIndex(([k]) => k === TAB), g = D.gen;
-    if(TAB === 'gen'){ if(EV.nuevo && g.tipo === 'grp' && !g.padre){ msg('Elige el evento al que pertenece el grupo.', 'bad'); return; } if(!g.n){ msg(g.tipo === 'grp' || EV.padre ? 'Falta el nombre del grupo.' : 'Falta el nombre del evento.', 'bad'); return; } }
+    if(TAB === 'gen'){ if(EV.nuevo && g.tipo === 'grp' && !g.padre){ msg('Elige el evento al que pertenece el grupo.', 'bad'); return; } if(!g.n){ msg(g.tipo === 'grp' || EV.padre ? 'Falta el nombre del evento paralelo.' : 'Falta el nombre del evento.', 'bad'); return; } }
     msg(''); TAB = S[Math.min(i + 1, S.length - 1)][0]; pinta(); $('cfg_c').scrollTop = 0; };
   $('cfg_x').onclick = cerrar; $('cfg_ok').onclick = () => TAB === ULT() ? guardar() : siguiente(); 
   $('cfg').addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrar(); });

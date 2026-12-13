@@ -2,7 +2,7 @@
 /* Datos de eventos capturados desde el Panel de Staff (sin Excel).
    GET  eventos.php            -> resumen público de cada evento capturado (nombre, sedes, fechas, avance)
    GET  eventos.php?e=SLUG     -> detalle CIFRADO en el navegador con la contraseña de Staff (este servidor no ve los datos en claro)
-   POST eventos.php            -> guarda {slug, res, enc}; requiere la contraseña de Staff en X-Key (aquí solo su huella SHA-256)
+   POST eventos.php            -> guarda {slug, res, enc} (o {slug, borrar:1} para eliminar); requiere la contraseña de Staff en X-Key (aquí solo su huella SHA-256)
    Se guarda en _live/eventos/ (carpeta bloqueada al público) y conserva 20 versiones por evento. */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -38,6 +38,15 @@ $raw = file_get_contents('php://input');
 if ($raw === false || strlen($raw) > 2 * 1024 * 1024) out(413, ['error' => 'Datos demasiado grandes']);
 $d = json_decode($raw, true);
 if (!is_array($d) || !$okSlug($d['slug'] ?? null)) out(400, ['error' => 'Dirección del evento inválida']);
+/* Eliminar: se quita del Panel y queda una copia en hist/ (recuperable por el administrador) */
+if (!empty($d['borrar'])) {
+  $f = "$dir/{$d['slug']}.json";
+  if (!file_exists($f)) out(404, ['error' => 'El evento ya no existe']);
+  foreach (glob("$dir/*.json") ?: [] as $g) { $j = json_decode(@file_get_contents($g), true); if (($j['res']['padre'] ?? '') === $d['slug']) out(409, ['error' => 'Tiene eventos paralelos; elimínalos primero']); }
+  @copy($f, "$dir/hist/{$d['slug']}-borrado-" . date('Ymd-His') . '.json');
+  if (!@unlink($f)) out(500, ['error' => 'No se pudo eliminar en el servidor']);
+  out(200, ['ok' => 1, 'borrado' => $d['slug']]);
+}
 $e = $d['enc'] ?? null;
 if (!is_array($e) || !isset($e['s'], $e['i'], $e['c']) || !is_string($e['c'])) out(400, ['error' => 'Falta el bloque cifrado']);
 /* resumen público: solo textos cortos */

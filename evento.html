@@ -65,7 +65,7 @@ tr.dirty td{background:#FFFBEA}
 .rb{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;font-size:14.5px;margin-top:8px}
 .rb i{display:block;height:8px;border-radius:99px;background:var(--green-soft);overflow:hidden}.rb i s{display:block;height:100%;background:var(--green)}
 .wa{font-size:12.5px;text-decoration:none;font-weight:600}
-footer{color:var(--muted);font-size:12.5px;text-align:center;padding:26px 0 30px}
+footer{color:var(--muted);font-size:12.5px;line-height:1.5;text-align:center;padding:26px 20px 30px;max-width:1120px;margin:0 auto}footer a{color:inherit}
 .pwf{max-width:420px;margin:40px auto}
 @media(max-width:640px){.hero h2{font-size:34px}.hero{padding:26px 16px 64px}.srch form{flex-direction:column}.wrap{padding:0 12px}}
 
@@ -135,7 +135,7 @@ h3.emh{font:600 17px var(--body);color:var(--green);margin:16px 0 6px}table.emt 
 <body>
 <header class="top"><div class="wrap"><div><h1 id="h_t">Itinerarios de viaje</h1><small id="h_s">Sitio informativo de la agencia de viajes que coordina el evento</small></div><nav class="tabs" id="tabs" hidden></nav></div></header>
 <main class="wrap" id="app"><p class="muted" style="padding:30px 0">Cargando…</p></main>
-<footer>No solicitamos contraseñas de otros servicios ni datos de pago · <a href="/privacidad.html">Aviso de privacidad</a> · <a href="/terminos.html">Términos y Condiciones</a></footer>
+<footer id="pie">No solicitamos contraseñas de otros servicios ni datos de pago · <a href="/privacidad.html">Aviso de privacidad</a> · <a href="/terminos.html">Términos y Condiciones</a></footer>
 <script>
 const Q = new URLSearchParams(location.search), SLUG = (Q.get('e') || '').replace(/[^A-Za-z0-9-]/g, ''), VISTA = Q.get('v') || '';
 const $ = id => document.getElementById(id), app = $('app');
@@ -146,13 +146,17 @@ const MODO = {vuelo: 'Vuelo', terrestre: 'Traslado terrestre', local: 'Local', c
 const EST = ['Por mandar info', 'Por confirmar', 'Emitido', 'Local confirmado', 'Terrestre confirmado', 'Cancelado'];
 /* Aviso del cliente: "No es un sitio oficial de MetLife", "… de Comex", según el Cliente capturado en el Panel */
 const avisoCli = cli => { const c = String(cli || '').trim(); $('h_s').textContent = 'Sitio informativo de la agencia de viajes que coordina el evento' + (c ? ` · No es un sitio oficial de ${c}` : ''); };
+/* Pie informativo por evento: incluye todos sus eventos paralelos y el cliente; los enlaces legales llevan esos datos */
+const pie = (n, pars, cli) => { const L = [...new Set((pars || []).map(x => String(x || '').trim()).filter(Boolean))], lista = L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L.join(''), c = String(cli || '').trim();
+  const q = `?ev=${encodeURIComponent(n || '')}&par=${encodeURIComponent(L.join('|'))}&cli=${encodeURIComponent(c)}`;
+  $('pie').innerHTML = `Sitio informativo operado por la agencia de viajes que coordina el evento ${esc(n)}${lista ? ` (${esc(lista)})` : ''} para que sus invitados consulten su itinerario. No es un sitio oficial de ${c ? esc(c) : 'la empresa organizadora'} ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="/privacidad.html${q}">Aviso de privacidad</a> · <a href="/terminos.html${q}">Términos y Condiciones</a>`; };
 const URL_INV = () => location.origin + '/evento.html?e=' + encodeURIComponent(SLUG);
 
 /* ---------------- Itinerarios (público) ---------------- */
 async function publico(){
   let P; try{ const r = await fetch('/eventos.php?p=' + encodeURIComponent(SLUG), {cache: 'no-store'}); P = await r.json(); if(!r.ok) throw new Error(P.error || 'No encontrado'); }
   catch(e){ app.innerHTML = `<div class="card" style="margin:30px 0"><h3>Itinerario no disponible</h3><p class="muted">${esc(e.message)}. Si eres organizador, entra al Panel y guarda el evento para publicarlo.</p></div>`; return; }
-  const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`; avisoCli(I.cli);
+  const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`; avisoCli(I.cli); pie(I.n, [I.par, ...Object.values(P.pub.sub || {}).map(z => z.n)], I.cli);
   const sede = I.sedes[0] || {};
   app.innerHTML = `<section class="hero"><div class="ey">${esc(I.n)}</div><h2>Tu viaje <span style="color:#9fd3b0">despega</span> aquí</h2><p>${esc(I.fch)}${sede.h ? ' · ' + esc(sede.h) : ''}</p><div class="ksteps">${['Escribe tu nombre', 'Consulta tu itinerario'].map((t, i) => `<span class="${i ? '' : 'on'}"><b>${i + 1}</b>${t}</span>`).join('')}</div></section>
     <div class="card srch"><h3>Consulta tu itinerario</h3><p class="muted" style="margin:0">Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
@@ -222,7 +226,7 @@ function pedirPw(){ $('tabs').hidden = true; app.innerHTML = `<div class="card p
   <form id="pf"><input id="pw" type="password" style="width:100%;height:44px" required autocomplete="current-password"><p class="msg bad" id="pm"></p><button class="btn p" type="submit">Entrar</button></form></div>`;
   $('pf').onsubmit = async ev => { ev.preventDefault(); PW = $('pw').value.trim(); $('pm').textContent = 'Abriendo…'; try{ await cargar(); try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} pinta(); }catch(e){ $('pm').textContent = 'Contraseña incorrecta.'; } }; }
 const TABS = [['cla', 'Claves'], ['lle', 'Llegadas'], ['sal', 'Salidas'], ['pyt', 'Servicio'], ['con', 'Concentrado']]; /* Telemarketing; el Reporte se abre aparte desde el Panel */
-function cabecera(){ avisoCli((MAIN().D.gen || {}).cli || (REv().D.gen || {}).cli); $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
+function cabecera(){ avisoCli((MAIN().D.gen || {}).cli || (REv().D.gen || {}).cli); pie(nomEv(MAIN()), [(MAIN().D.gen || {}).par, ...REC.filter(r => r.hijo).map(nomEv)], (MAIN().D.gen || {}).cli); $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
   $('tabs').innerHTML = VISTA === 'rep' ? '' : TABS.map(([k, t]) => `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${SV(k)}<span>${t}</span></button>`).join('');
   $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; history.replaceState(null, '', `?e=${encodeURIComponent(SLUG)}&v=tm&t=${TAB}`); pinta(); }); }
 const evBar = () => EVS().length > 1 || REC.length > 1 ? `<div class="korev" role="tablist" aria-label="Evento">${EVS().map(r => `<button type="button" role="tab" data-sev="${esc(r.slug)}" aria-selected="${SEV === r.slug}"><b>${esc(nomEv(r))}</b><span>${r.D.inv.length} ${r.D.inv.length === 1 ? 'invitado' : 'invitados'} · ${esc(fchEv(r))}</span></button>`).join('')}</div>` : '';

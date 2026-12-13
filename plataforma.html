@@ -305,11 +305,11 @@ const fila = e => { const t = est(e);
   const G = e.grp || [], gS = G.flatMap(g => (g.sedes || []).map(([a, b]) => [g.grupo || a, b, g.slug]));
   return `<div class="tr ${t}" role="row" data-q="${esc((e.n + ' ' + e.sedes.flat().join(' ') + ' ' + gS.map(x => x[0] + ' ' + x[1]).join(' ')).toLowerCase())}">
     <span class="c-n" role="cell"><b>${esc(e.n)}</b></span>
-    <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}</span>`).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del grupo">Editar</button></span>`).join('')}</span>
+    <span class="c-s" role="cell">${e.sedes.map(([a, b]) => `<span><strong>${esc(a)}</strong> ${esc(b)}${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" title="Editar fechas y sede">Editar</button>` : ''}</span>`).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del grupo">Editar</button></span>`).join('')}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${Math.min(100, (e.av || 0) / 3 * 100)}%"></i></span><small>${Math.min(e.av || 0, 3)} de 3 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
       : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
-      : `<a class="btn p sm" data-st href="${e.tm || e.staff + '?tm=1'}">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>${e.slug ? `<button type="button" class="btn sm" data-cfg="${esc(e.slug)}">Datos</button>` : ''}`}</span></div>`; };
+      : `<a class="btn p sm" data-st href="${e.tm || e.staff + '?tm=1'}">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
 const padreDe = e => e.padre && LST.find(z => !z.padre && (z.inv === '/' + e.padre || z.slug === e.padre));
 const grpListo = e => e.padre && (e.av || 0) >= 3 && padreDe(e); /* grupo con sus 3 apartados: se muestra dentro de su evento */
 const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord = {act: 0, prep: 1, pas: 2};
@@ -318,7 +318,7 @@ const pintar = () => { const q = ($('pq').value || '').trim().toLowerCase(), ord
   let n = 0; $('p_rows').querySelectorAll('.tr').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if(ok) n++; });
   $('p_vac').hidden = n > 0;
   { const V = LST.filter(e => !grpListo(e)), k = x => V.filter(e => est(e) === x).length, N = {todos: k('act') + k('prep'), act: k('act'), prep: k('prep'), pas: k('pas')}; $('pres').querySelectorAll('[data-f]').forEach(b => { const bb = b.querySelector('b'); if(bb) bb.textContent = N[b.dataset.f]; }); }
-  $('p_rows').querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => CFG.abrir(LST.find(e => e.slug === b.dataset.cfg)));
+  $('p_rows').querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => CFG.abrir(LST.find(e => e.slug === b.dataset.cfg), b.dataset.tab));
   $('p_rows').querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} });
   $('p_rows').querySelectorAll('.c-a a').forEach(a => { a.title = 'Clic: abrir · Clic derecho: copiar link'; a.oncontextmenu = ev => { ev.preventDefault(); copiar(a.href, a.textContent.trim()); }; }); };
 const copiar = async (u, t) => { let ok = false; try{ await navigator.clipboard.writeText(u); ok = true; }catch(e){ const x = document.createElement('textarea'); x.value = u; document.body.appendChild(x); x.select(); try{ ok = document.execCommand('copy'); }catch(_){} x.remove(); }
@@ -490,7 +490,7 @@ const CFG = (() => {
       REV = j.rev; if(EV.padre) EV.grupo = g.n || EV.grupo; else EV.n = g.n || EV.n; if(sedes.length) EV.sedes = sedes; if(g.fin) EV.fin = g.fin; EV.av = av(); EV.ninv = D.inv.filter(x => x.n).length; EV.rev = j.rev; if(EV.nuevo){ EV.nuevo = false; if(EV.padre){ EV.grupo = g.n; EV.n = `${nomPadre(EV.padre)} · ${g.n}`; } $('cfg_t').textContent = EV.n; if(!LST.includes(EV)) LST.push(EV); panel(LST); }
       msg(`Guardado. ${av()} de 3 apartados completos.`, 'ok'); pintar();
       if(av() >= 3 || EV.datos){ cerrar(); avisoP(EV.padre ? `${g.n} se guardó y quedó dentro de ${nomPadre(EV.padre)}.` : `${EV.n} se guardó.`); } }catch(e){ msg(e.message, 'bad'); } };
-  const abrir = async e => { if(!e) return; EV = e; e.datos = est(e) === 'act'; OPEN.clear(); XLP = null; TAB = 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
+  const abrir = async (e, tab) => { if(!e) return; EV = e; e.datos = est(e) === 'act'; OPEN.clear(); XLP = null; TAB = tab || 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
     $('cfg_t').textContent = e.nuevo ? 'Nuevo evento' : e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
     if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
     if(!REV && !e.nuevo){ /* precarga con lo publicado: fechas y sedes (grupo · fechas · hotel) */

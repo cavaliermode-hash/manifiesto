@@ -519,7 +519,7 @@ const CFG = (() => {
       let sl = 'ev-' + base, n = 2; while(usados.includes(sl.toLowerCase())) sl = `ev-${base}${n++}`; EV.slug = sl; }
     msg('Guardando…'); try{
       const fch = fRango(g.ini, g.fin), lug = D.lug && D.lug.on && D.lug.n ? ` · Evento en ${D.lug.n}` : '';
-      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : 'Hotel'), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]);
+      const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : (String(g.par || '').trim() || 'Hotel')), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]);
       const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, ...(REV !== '' ? {'X-Base-Rev': String(REV)} : {})},
         body: JSON.stringify({slug: EV.slug || g.slug, enc, res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length, padre: EV.padre || ''}})});
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');

@@ -3026,7 +3026,7 @@ function estRender(){
   $('#eout').innerHTML = html || '<p class="cnote">No hay vuelos cargados.</p>';
 }
 /* ---------- Marcas compartidas en tiempo real (Google Apps Script) ---------- */
-const SYNC_URL = ''; // URL de la aplicación web de Apps Script; vacío = marcas solo en este dispositivo
+const SYNC_URL = 'marcas.php'; // marcas compartidas entre dispositivos (servidor del sitio); se activan al entrar con la contraseña de Staff
 const SYNC = {key:null, timer:null, ok:false};
 function syncShow(){
   const el = document.getElementById('ksync'); if(!el || !SYNC_URL) return;
@@ -3041,7 +3041,11 @@ function syncApply(m){
 async function syncPull(){
   if(!SYNC_URL || !SYNC.key) return;
   try{ const r = await fetch(SYNC_URL + '?k=' + SYNC.key + '&_=' + Date.now()); const j = await r.json();
-    if(j.marks){ SYNC.ok = true; syncApply(j.marks); } else SYNC.ok = false; }
+    if(j.marks){ SYNC.ok = true;
+      if(!SYNC.sub){ SYNC.sub = true; /* primera vez: sube las marcas que ya había en este dispositivo y no están en el servidor */
+        const P = []; ['lle', 'sal'].forEach(t => Object.entries(CTL.marks[t] || {}).forEach(([n, v]) => { if(!(j.marks[t] || {})[n]) { (j.marks[t] = j.marks[t] || {})[n] = v; P.push({op: 'set', t, n, s: v}); } }));
+        P.forEach(b => syncPush(b)); }
+      syncApply(j.marks); } else SYNC.ok = false; }
   catch(e){ SYNC.ok = false; }
   syncShow();
 }
@@ -3461,6 +3465,7 @@ const stfSave = pw => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: p
 const stfEnd = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} TEL = {}; MAIL = {}; CFG = {}; DATA = DATA.filter(r => !r.staff); };
 async function stfTel(pw){ if(PACK && PACK.tel && !Object.keys(TEL).length){ try{ const c = await Cifra.descifrar(PACK.tel, pw); TEL = c.tel || {}; MAIL = c.mail || {}; CFG = c.cfg || {};
     if(c.filas){ DATA = c.filas; llegadaPrevia(DATA); init(); } // lista completa de invitados: solo con la contraseña Staff
+    if(!SYNC.key) syncStart(pw + '|' + location.hostname.replace(/^www\./, '')); /* marcas de Check-in / No show iguales en todos los dispositivos */
     staffAdd(c.staff || []); }catch(e){ TEL = {}; MAIL = {}; } } }
 /* Staff: viene protegido con la contraseña Staff y solo se agrega a las pestañas de Staff (no al buscador público ni a Traslados y pernoctas) */
 const stTag = n => { const r = DATA.find(x => x.staff && x.n === n); return r ? rolTag(r.rol || 'STAFF') : ''; }; // staff: mismo formato que los demás roles
@@ -3816,7 +3821,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 770;
+const APP_V = 772;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -3857,10 +3862,20 @@ async function unlock(pin, fromSaved){
    Antes de recargar guarda dónde estaba (reserva abierta, pestaña, búsqueda y posición) para dejarlo igual. */
 let DLG = false, awaySince = 0;
 ['prompt','alert','confirm'].forEach(k => { const f = window[k].bind(window); window[k] = (...a) => { DLG = true; try{ return f(...a); } finally { setTimeout(() => { DLG = false; awaySince = 0; }, 800); } }; });
+/* Si alguien está trabajando (editor abierto, escribiendo, contraseña…), no se recarga de golpe: aparece un aviso y se actualiza al terminar.
+   Lo que se guarda desde cualquier dispositivo se combina en el servidor por invitado, así que guardar nunca se bloquea por otro usuario. */
+const ocupado = () => { const a = document.activeElement, pw = document.getElementById('pwm');
+  return !!(document.getElementById('kxl') || document.getElementById('kxsg') || (pw && !pw.hidden) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'button' && String(a.value || '').length)); };
 function freshReload(){
-  try{ sessionStorage.setItem('restore', JSON.stringify({ n: state.sel != null && DATA[state.sel] ? DATA[state.sel].n : '', tab: CTL.tab, q: state.q || '', y: window.scrollY, ag: AG_DAY })); }catch(e){}
-  location.replace(location.pathname + '?v=' + Date.now());
+  if(STAFF && ocupado()){ freshReload.pend = true; let b = document.getElementById('nuevo'); if(!b){ document.body.insertAdjacentHTML('beforeend', '<div id="nuevo" role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;background:#0F5A2E;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:600 14px var(--body,inherit);display:flex;gap:10px;align-items:center">🔄 Hay cambios guardados desde otro dispositivo. Se actualizará al terminar lo que estás haciendo. <button type="button" id="nuevo_b" style="font:inherit;border:0;border-radius:8px;padding:6px 10px;background:#fff;color:#0F5A2E;cursor:pointer">Actualizar ahora</button></div>'); document.getElementById('nuevo_b').onclick = () => { freshReload.pend = false; freshReload.go(); }; } return; }
+  freshReload.go();
 }
+freshReload.go = () => {
+  try{ sessionStorage.setItem('restore', JSON.stringify({ n: state.sel != null && DATA[state.sel] ? DATA[state.sel].n : '', tab: CTL.tab, q: state.q || '', y: window.scrollY, ag: AG_DAY })); }catch(e){}
+  const q = new URLSearchParams(location.search); q.delete('xl'); q.set('v', Date.now()); location.replace(location.pathname + '?' + q.toString());
+};
+/* aviso pendiente: en cuanto se deja de trabajar (sin editor ni campo activo), se actualiza solo */
+setInterval(() => { if(freshReload.pend && !ocupado() && !document.hidden && !DLG){ freshReload.pend = false; freshReload.go(); } }, 5000);
 function leave(){ if(!DLG && PACK) awaySince = awaySince || Date.now(); }
 function back(){ if(DLG || !awaySince) return; const fuera = Date.now() - awaySince; awaySince = 0; if(fuera <= 1000) return;
   fetch('data.json?v=' + Date.now(), {cache:'no-store'}).then(r => r.json()).then(j => { if(PACK && ((j.app && j.app > APP_V) || (j.actualizado && j.actualizado !== PACK.actualizado))) freshReload(); }).catch(() => {}); }

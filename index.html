@@ -3821,7 +3821,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 778;
+const APP_V = 779;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4005,8 +4005,9 @@ const I = {
   local:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
   cuenta:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
   tot:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'};
-const L = {cla:'Claves', lle:'Llegadas', sal:'Salidas', pyt:'Traslados', con:'Concentrado', nom:'Nombres', vuelo:'Vuelos', terrestre:'Terrestres', local:'Locales', cuenta:'Por su cuenta', tot:'Totales'};
-const T = {pyt: (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)) ? 'Traslados y hospedaje' : 'Traslados y pernoctas'};
+const KOCOM_ = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
+const L = {cla:'Claves', lle:'Llegadas', sal:'Salidas', pyt:KOCOM_ ? 'Servicio' : 'Traslados', con:'Concentrado', nom:'Nombres', vuelo:'Vuelos', terrestre:'Terrestres', local:'Locales', cuenta:'Por su cuenta', tot:'Totales'};
+const T = {pyt: KOCOM_ ? 'Servicio y hospedaje' : 'Traslados y pernoctas'};
 const deco = () => document.querySelectorAll('nav.vsub [data-tab], #rep .rmode [data-rv]').forEach(b => { const k = b.dataset.tab || b.dataset.rv; if(b.dataset.sb === k || !I[k]) return; b.dataset.sb = k;
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg><span>${L[k]}</span>`; b.title = T[k] || L[k]; b.setAttribute('aria-label', T[k] || L[k]); });
 const go = () => { deco(); new MutationObserver(deco).observe(document.body, {childList:true, subtree:true}); };
@@ -4261,8 +4262,8 @@ const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
     det: (r, lle) => { const e = evDe(r), L = KOL[evDe(r).k]; return lle ? `Registro ${L.ent} h · ${e.sede}${r.est ? ' · estacionamiento' : ''}` : 'Regresa al terminar el evento'; }};
 }
 /* Traslados y hospedaje (Staff) del evento KO */
-{ const ps = document.querySelector('#pyt .cs, #pout') && [...document.querySelectorAll('p.cs')].find(p => /Hotel NH/.test(p.textContent)); if(ps) ps.textContent = 'Hospedaje en el hotel sede de cada evento, traslados terrestres y locales, por evento.';
-  { const tb = document.querySelector('[data-tab=pyt]'); if(tb){ tb.title = 'Traslados y hospedaje'; if(!tb.querySelector('svg')) tb.textContent = 'Traslados y hospedaje'; } const ht = [...document.querySelectorAll('h2.ct')].find(h => /Traslados y pernoctas/.test(h.textContent)); if(ht) ht.textContent = 'Traslados y hospedaje'; }
+{ const ps = document.querySelector('#pyt .cs, #pout') && [...document.querySelectorAll('p.cs')].find(p => /Hotel NH/.test(p.textContent)); if(ps) ps.textContent = 'Cómo se transporta cada invitado (vuelo, traslado terrestre, por su cuenta o local) y hospedaje en el hotel sede, por evento.';
+  { const tb = document.querySelector('[data-tab=pyt]'); if(tb){ tb.title = 'Servicio y hospedaje'; if(!tb.querySelector('svg')) tb.textContent = 'Servicio'; } const ht = [...document.querySelectorAll('h2.ct')].find(h => /Traslados y pernoctas/.test(h.textContent)); if(ht) ht.textContent = 'Servicio y hospedaje'; }
   const dec = r => /CANCEL/i.test(r.st || ''), terr = r => !r.loc && !dec(r) && (r.tipo ? r.tipo === 'terrestre' : r.tc !== undefined && !tieneVuelo(r)), cta = r => !r.loc && !dec(r) && r.tipo === 'cuenta', vue = r => !r.loc && !dec(r) && !terr(r) && !cta(r), loc = r => !!r.loc && !dec(r);
   const KPF = {vue:['✈️+🏨 Vuelo + hospedaje', vue], ter:['🚐+🏨 Traslado terrestre + hospedaje', terr], cta:['🚙+🏨 Terrestre por su cuenta + hospedaje', cta], loc:['🅿️ Locales (solo invitación, sin hospedaje)', loc], dec:['❌ Declinan invitación', dec]};
   const nOrd = L => L.sort((a, b) => a.n.localeCompare(b.n, 'es'));
@@ -4283,7 +4284,7 @@ const evsDe = r => EVK.filter(e => (r.ev || []).includes(e.k));
       h += `<div class="pgrp"><h3>🚙 Terrestre por su cuenta + hospedaje</h3><p class="pw"><span class="pc">${ct.length} ${ct.length===1?'persona':'personas'}</span> · llegan y regresan por su cuenta (no aplica traslado); hospedaje en ${e.sede}${ct.some(r => r.est) ? ' · con estacionamiento' : ''}</p>` + tabla(ct) + '</div>';
       h += `<div class="pgrp"><h3>🅿️ Locales</h3><p class="pw"><span class="pc">${lo.length} ${lo.length===1?'persona':'personas'}</span> · solo invitación, no aplica hospedaje · registro ${x.reg.replace(/^\S+ /, '').replace(/^(\d+ de \S+), /, '$1, ')}</p>` + tabla(lo) + '</div>'; });
     $('#pout').innerHTML = h; };
-  pytTxt = function(){ const L = ['*Traslados y hospedaje · Kick Off 2027*'];
+  pytTxt = function(){ const L = ['*Servicio y hospedaje · Kick Off 2027*'];
     EVK.forEach(e => { const G = INV().filter(r => evsDe(r).includes(e)); if(!G.length) return; const x = KOX[e.k];
       const hos = nOrd(G.filter(r => vue(r) || terr(r) || cta(r))), tr = nOrd(G.filter(terr)), ct = nOrd(G.filter(cta)), lo = nOrd(G.filter(loc));
       L.push('', `*${e.n}* · ${e.d}`, `🏨 *Hospedaje ${e.sede}* (${hos.length}) · check-in ${x.ci.toLowerCase()}, check-out ${x.co.toLowerCase()}`); hos.forEach(r => L.push('• ' + tcase(r.n) + (terr(r) ? ' (traslado)' : cta(r) ? ' (por su cuenta)' : ' (vuelo)')));

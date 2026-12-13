@@ -141,14 +141,15 @@ function comparar(xl, tel, rep, kox, evForzado){
   const byN = new Map(T.filas.map(x => [N(x.n), x])), repN = new Map(R.rep.filas.map(x => [N(x.n), x]));
   /* evento: el de la mayoría de los invitados del Excel que ya existen */
   const cuenta = {}; xl.forEach(e => { const x = byN.get(e.nk); if(x) (x.ev || []).forEach(k => cuenta[k] = (cuenta[k] || 0) + 1); });
-  const ev = evForzado || Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
+  const ev = evForzado || Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0] || (typeof root.KOSEV === 'function' && !Object.keys(cuenta).length ? root.KOSEV() : '');
+  /* Excel de un grupo nuevo (nadie existe todavía): se carga en la pestaña de evento que está abierta en Telemarketing */
   if(!ev || !kox[ev]) throw new Error('No reconozco a los invitados de este Excel en ningún evento publicado.');
   const E = kox[ev], cambios = [], avisos = [], nuevos = [], coms = []; let fix26 = 0;
   for(const e of xl){
     let x = byN.get(e.nk), y = repN.get(e.nk); const ch = [], nombre = tcase(e.n);
     /* columna "Asiste a KO Agentes" / "Asiste KO Promotores-Agentes": SÍ = va a los dos eventos (una sola carta con los dos hoteles) */
-    const amb = /^S[IÍ]\b/.test(N(e.amb || '')), otro = Object.keys(kox).find(k => k !== ev);
-    if(amb && x && !(x.ev || []).includes(ev)){ x.ev = (x.ev || []).concat(ev); if(y) y.ev = (y.ev || []).concat(ev); ch.push(`Asiste también a ${ev === 'agentes' ? 'KO Agentes' : 'KO Promotores'}`); }
+    const amb = /^S[IÍ]\b/.test(N(e.amb || '')), otro = ['promotores', 'agentes'].find(k => k !== ev && kox[k]); /* la columna "Asiste a ambos" es entre Promotores y Agentes */
+    if(amb && x && !(x.ev || []).includes(ev)){ x.ev = (x.ev || []).concat(ev); if(y) y.ev = (y.ev || []).concat(ev); ch.push(`Asiste también a ${EVN[ev] || ev}`); }
     /* Sin aeropuerto de salida en el Excel = no es vuelo: local (CDMX), traslado terrestre o por su cuenta, según estatus, comentarios y región.
        Solo cambia a quien está publicado "con vuelo" y todavía no tiene vuelos. */
     /* quien ya está como "llega por su cuenta" o local no recibe vuelos desde el Excel (se avisa para corregir el Excel) */
@@ -175,7 +176,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       nuevos.push(nombre); avisos.push(`${nombre}: invitado nuevo, se publicó como "${x.tipo === 'local' ? 'local' : x.tipo === 'terrestre' ? 'traslado terrestre' : 'con vuelo'}". Revisa su tipo y su invitación.`);
     }
     if(!y){ y = {n: x.n, st: x.st, rol: x.rol, zn: x.zn || '', tr: '', ep: '', pern: x.tipo === 'vuelo', tras: false, tarifa: 0, iva: 0, otros: 0, total: 0, ev: (x.ev || [ev]).slice(), tipo: x.tipo}; R.rep.filas.push(y); repN.set(e.nk, y); }
-    if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${otro === 'agentes' ? 'KO Agentes' : 'KO Promotores'}`); }
+    if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${EVN[otro] || otro}`); }
     /* estatus */
     if(e.st && N(e.st) !== N(x.st)){ ch.push(`Estatus: ${x.st || '—'} → ${e.st}`); x.st = e.st; }
     if(e.st) y.st = x.st;

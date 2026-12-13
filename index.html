@@ -1226,7 +1226,7 @@ html.koc .kban h2.ct{margin:6px 0 4px!important}
  .rlist .rmeta .ktag,.rlist .rmeta [class*="tag"]{font-size:10.5px;padding:1px 7px}
  .rlist .rmeta > *:not(:first-child)::before{content:""}
 }
-.ksev{padding-top:4px;padding-bottom:0}.ksev .korev{grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 4px}
+.ksev{padding-top:4px;padding-bottom:0}.ksev .korev{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:6px 0 4px}
 @media (min-width:761px){body.vctl .ksev{padding-left:0}}
 @media (prefers-reduced-motion:reduce){#kosel .hero .bg,#kosel .stars i{animation:none}#kosel .fade{animation:none;opacity:1;transform:none}}
 /* ===== Unslop (vista web; no aplica a correos, PDF ni WhatsApp) ===== */
@@ -3815,7 +3815,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 764;
+const APP_V = 765;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4008,6 +4008,9 @@ const EVK = [
   {k:'agentes', n:'KO Agentes', d:'Miércoles 20 y jueves 21 de enero de 2027', c:'#1F4E8C', sede:'Hotel Barceló Santa Fe', dir:'C. Guillermo González Camarena 300, Álvaro Obregón, CDMX', clima:'9° / 20°', ag:[
     ['Miércoles 20 de enero', [['11:00 – 13:00','Comida de bienvenida · Terraza exterior'],['13:00 – 18:30','Sesión de trabajo · Salón México'],['18:30 – 19:30','Tiempo libre'],['19:30','Cena premiación · Salón México']], 'Dress code: casual de negocios'],
     ['Jueves 21 de enero', [['07:00 – 08:45','Desayuno · Terraza exterior'],['09:00 – 14:00','Sesión de trabajo · Salón México'],['14:00 – 15:30','Comida · Terraza exterior']], 'Dress code: smart casual']]}];
+/* KO WSG: tercer grupo del Kick Off (capturado en el Panel). Aparece en Telemarketing (Claves, Llegadas, Salidas, Traslados y Concentrado);
+   en la página de invitados y en el Reporte se mostrará cuando tenga invitados. */
+EVK.push({k:'wsg', n:'KO WSG', grupo:true, d:'Lunes 18 al miércoles 20 de enero de 2027', c:'#6B4E9C', sede:'Hotel Hyatt Regency Ciudad de México', dir:'Campos Elíseos 204, Polanco, Miguel Hidalgo, CDMX', ag:[]});
 EVK.forEach(e => { e.dc = 'Smart Casual'; (e.ag || []).forEach(d => { d[2] = 'Dress code: Smart Casual'; }); });
 const SV = p => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const C = SV('<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>');
@@ -4022,7 +4025,7 @@ const hero = (ey, t, p, paso) => `<section class="hero"><div class="bg" aria-hid
   <div class="kosteps fade" style="animation-delay:.35s">${['Elige tu evento','Escribe tu nombre','Consulta tu itinerario'].map((x, i) => `<span class="kostep${i < paso ? ' on' : ''}"><b>${i + 1}</b>${x}</span>`).join('')}</div></div></section>`;
 const inc = () => `<p class="ttl2 fade" style="animation-delay:.65s">En tu itinerario encontrarás</p><div class="inc fade" style="animation-delay:.7s">${INC.map(([ic, t, d]) => `<div>${SV(ic)}<p><b>${t}</b>${d ? `<span>${d}</span>` : ''}</p></div>`).join('')}</div>`;
 const elegir = () => { w.innerHTML = hero('Kick Off 2027', 'Tu viaje <span>despega</span> aquí', 'Elige tu evento y consulta tus vuelos, traslados y hospedaje con tu nombre.', 1)
-  + `<div class="evs">${EVK.map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc()
+  + `<div class="evs">${EVK.filter(e => !e.grupo || (typeof DATA !== 'undefined' && DATA.some(r => (r.ev || []).includes(e.k)))).map((e, i) => `<button type="button" class="ev fade" data-ev="${e.k}" style="--c:${e.c};animation-delay:${.45 + i * .1}s"><b>${e.n}</b><span class="dt">${C}${e.d}</span>${e.sede ? `<span class="dt">${SV('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>')}${e.sede}</span>` : ''}<span class="go">Consultar mi itinerario ${AR}</span></button>`).join('')}</div>` + inc()
     + `<p class="foot kofoot fade" style="animation-delay:.75s">Sitio informativo operado por la agencia de viajes que coordina el evento Kick Off 2027 (KO Promotores y KO Agentes) para que sus invitados consulten su itinerario. No es un sitio oficial de MetLife ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a></p>`;
   w.querySelectorAll('.ev').forEach(b => { const st = on => w.querySelectorAll('.kostep').forEach((s, i) => s.classList.toggle('on', i < (on ? 2 : 1)));
     b.addEventListener('mouseenter', () => st(1)); b.addEventListener('mouseleave', () => st(0)); b.addEventListener('focus', () => st(1)); b.addEventListener('blur', () => st(0)); }); };
@@ -4052,7 +4055,7 @@ const agHTML = e => { if(!e.ag) return '';
   <section class="faq kofaq"><h2>Preguntas frecuentes</h2>${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</section>
   <p class="foot kofoot">Sitio informativo operado por la agencia de viajes que coordina el evento ${e.n} 2027 para que sus invitados consulten su itinerario. No es un sitio oficial de MetLife ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="privacidad.html" style="color:inherit">Aviso de privacidad</a></p>`; };
 /* Datos de cada KO para el itinerario del invitado */
-const KOX = {promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de enero', co:'Miércoles 20 de enero', noches:2, reg:'Lunes 18 de enero, de 10:00 a 13:00 h'},
+const KOX = {wsg:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de enero', co:'Miércoles 20 de enero', noches:2, reg:'Lunes 18 de enero (horario por confirmar)'}, promotores:{ini:'2027-01-18', fin:'2027-01-20', ci:'Lunes 18 de enero', co:'Miércoles 20 de enero', noches:2, reg:'Lunes 18 de enero, de 10:00 a 13:00 h'},
              agentes:{ini:'2027-01-20', fin:'2027-01-21', ci:'Miércoles 20 de enero', co:'Jueves 21 de enero', noches:1, reg:'Miércoles 20 de enero, a partir de las 11:00 h'}};
 /* Invitados que asisten a los dos eventos (KO Promotores y KO Agentes): una sola carta con los dos hoteles y el traslado entre sedes */
 KOX.ambos = {ini:'2027-01-18', fin:'2027-01-21', ci:'Lunes 18 de enero', co:'Jueves 21 de enero', noches:3, reg:'Lunes 18 de enero, de 10:00 a 13:00 h, en el Hotel Hyatt Regency Ciudad de México (KO Promotores), y miércoles 20 de enero, a partir de las 11:00 h, en el Hotel Barceló Santa Fe (KO Agentes)'};
@@ -4551,7 +4554,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
     REP.filas = REV ? all.filter(x => evOf(x).includes(REV)) : all; rr0();
     const el = $('#rout'); if(!el) return; const cnt = k => all.filter(x => evOf(x).includes(k)).length, amb = all.filter(x => evOf(x).length > 1).length;
     if(!REV) REV = EVK[0].k;
-    const opts = EVK.map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]);
+    const opts = EVK.filter(e => !e.grupo || cnt(e.k)).map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]);
     el.insertAdjacentHTML('afterbegin', `<div class="korev" role="tablist" aria-label="Evento">${opts.map(([k, n, c, d]) => `<button type="button" role="tab" data-rev="${k}" aria-selected="${REV === k}"><b>${n}</b><span>${c} ${c === 1 ? 'invitado' : 'invitados'} · ${d}</span></button>`).join('')}</div>`);
     if(!REV) el.querySelectorAll('.rlist tbody tr').forEach(tr => { const b = tr.querySelector('td b'); if(!b) return; const x = all.find(y => tcase(y.n) === b.textContent); if(x) b.insertAdjacentHTML('afterend', evOf(x).map(k => ` <span class="rtag ttag kevt">${(EVK.find(e => e.k === k) || {}).n || k}</span>`).join('')); }); };
   document.addEventListener('click', ev => { const b = ev.target.closest('#rout [data-rev]'); if(!b) return; REV = b.dataset.rev; repRender(); });
@@ -4560,6 +4563,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
 /* Staff y /telemarketing del .com separados por evento: cada sección muestra solo los invitados del evento elegido */
 { let SEV = EVK[0].k, ALL = null; const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
   const ct0 = ctlTab;
+  window.KOSEV = () => SEV;
   ctlTab = function(t){
     if(!DATA._sev) ALL = DATA;
     const stf = t !== 'man' && t !== 'rep';

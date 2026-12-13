@@ -70,7 +70,6 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:26px 0 30px
 @media(max-width:640px){.hero h2{font-size:34px}.hero{padding:26px 16px 64px}.srch form{flex-direction:column}.wrap{padding:0 12px}}
 
 /* Staff: mismo menú que Kick Off */
-body.stf header.top small{display:none}
 .back{font:600 22px var(--body);color:var(--green);text-decoration:none}
 body.stf .tabs{width:100%;border-bottom:1px solid var(--line);gap:2px}
 body.stf .tabs button,.tabs .tlink{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:9px 12px;font:500 14px var(--body);color:#4A564E;border-bottom:3px solid transparent}
@@ -134,7 +133,7 @@ h3.emh{font:600 17px var(--body);color:var(--green);margin:16px 0 6px}table.emt 
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div><h1 id="h_t">Itinerarios de viaje</h1><small>Sitio informativo de la agencia de viajes que coordina el evento</small></div><nav class="tabs" id="tabs" hidden></nav></div></header>
+<header class="top"><div class="wrap"><div><h1 id="h_t">Itinerarios de viaje</h1><small id="h_s">Sitio informativo de la agencia de viajes que coordina el evento</small></div><nav class="tabs" id="tabs" hidden></nav></div></header>
 <main class="wrap" id="app"><p class="muted" style="padding:30px 0">Cargando…</p></main>
 <footer>No solicitamos contraseñas de otros servicios ni datos de pago · <a href="/privacidad.html">Aviso de privacidad</a> · <a href="/terminos.html">Términos y Condiciones</a></footer>
 <script>
@@ -145,13 +144,15 @@ const {tit, nrm, M} = EvPub;
 const fLarga = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(+m[1], m[2] - 1, +m[3]); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()] + ' ' + (+m[3]) + ' de ' + M[m[2] - 1]; };
 const MODO = {vuelo: 'Vuelo', terrestre: 'Traslado terrestre', local: 'Local', cuenta: 'Por su cuenta'};
 const EST = ['Por mandar info', 'Por confirmar', 'Emitido', 'Local confirmado', 'Terrestre confirmado', 'Cancelado'];
+/* Aviso del cliente: "No es un sitio oficial de MetLife", "… de Comex", según el Cliente capturado en el Panel */
+const avisoCli = cli => { const c = String(cli || '').trim(); $('h_s').textContent = 'Sitio informativo de la agencia de viajes que coordina el evento' + (c ? ` · No es un sitio oficial de ${c}` : ''); };
 const URL_INV = () => location.origin + '/evento.html?e=' + encodeURIComponent(SLUG);
 
 /* ---------------- Itinerarios (público) ---------------- */
 async function publico(){
   let P; try{ const r = await fetch('/eventos.php?p=' + encodeURIComponent(SLUG), {cache: 'no-store'}); P = await r.json(); if(!r.ok) throw new Error(P.error || 'No encontrado'); }
   catch(e){ app.innerHTML = `<div class="card" style="margin:30px 0"><h3>Itinerario no disponible</h3><p class="muted">${esc(e.message)}. Si eres organizador, entra al Panel y guarda el evento para publicarlo.</p></div>`; return; }
-  const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`;
+  const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`; avisoCli(I.cli);
   const sede = I.sedes[0] || {};
   app.innerHTML = `<section class="hero"><div class="ey">${esc(I.n)}</div><h2>Tu viaje <span style="color:#9fd3b0">despega</span> aquí</h2><p>${esc(I.fch)}${sede.h ? ' · ' + esc(sede.h) : ''}</p><div class="ksteps">${['Escribe tu nombre', 'Consulta tu itinerario'].map((t, i) => `<span class="${i ? '' : 'on'}"><b>${i + 1}</b>${t}</span>`).join('')}</div></section>
     <div class="card srch"><h3>Consulta tu itinerario</h3><p class="muted" style="margin:0">Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
@@ -221,7 +222,7 @@ function pedirPw(){ $('tabs').hidden = true; app.innerHTML = `<div class="card p
   <form id="pf"><input id="pw" type="password" style="width:100%;height:44px" required autocomplete="current-password"><p class="msg bad" id="pm"></p><button class="btn p" type="submit">Entrar</button></form></div>`;
   $('pf').onsubmit = async ev => { ev.preventDefault(); PW = $('pw').value.trim(); $('pm').textContent = 'Abriendo…'; try{ await cargar(); try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} pinta(); }catch(e){ $('pm').textContent = 'Contraseña incorrecta.'; } }; }
 const TABS = [['cla', 'Claves'], ['lle', 'Llegadas'], ['sal', 'Salidas'], ['pyt', 'Servicio'], ['con', 'Concentrado']]; /* Telemarketing; el Reporte se abre aparte desde el Panel */
-function cabecera(){ $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
+function cabecera(){ avisoCli((MAIN().D.gen || {}).cli || (REv().D.gen || {}).cli); $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
   $('tabs').innerHTML = VISTA === 'rep' ? '' : TABS.map(([k, t]) => `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${SV(k)}<span>${t}</span></button>`).join('');
   $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; history.replaceState(null, '', `?e=${encodeURIComponent(SLUG)}&v=tm&t=${TAB}`); pinta(); }); }
 const evBar = () => EVS().length > 1 || REC.length > 1 ? `<div class="korev" role="tablist" aria-label="Evento">${EVS().map(r => `<button type="button" role="tab" data-sev="${esc(r.slug)}" aria-selected="${SEV === r.slug}"><b>${esc(nomEv(r))}</b><span>${r.D.inv.length} ${r.D.inv.length === 1 ? 'invitado' : 'invitados'} · ${esc(fchEv(r))}</span></button>`).join('')}</div>` : '';

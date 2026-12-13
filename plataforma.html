@@ -446,7 +446,7 @@ const CFG = (() => {
       <p class="hint" style="margin:10px 0 0">Comparte el link, el cliente y el reporte del evento elegido; aparecerá como un grupo más dentro de él.</p></div>`; }
     else if(TAB === 'gen') c.innerHTML = `<div class="sec"><h3>Datos generales</h3>${EV.nuevo ? tipoSel(g) : ''}<p class="hint">Nombre con el que aparecerá el evento en el panel. El link para invitados y para el cliente lo asigna el administrador al publicarlo.</p><div class="fg g4">
       <label><span class="lc">Evento</span><span class="sc">Evento</span>${inp('gen.n', g.n, 'Ej. Convención 2027')}</label>
-      <label><span class="lc">Evento paralelo</span><span class="sc">Evento paralelo</span><input value="${esc(paral(EV.slug).join(' · ') || 'Ninguno')}" disabled title="Los eventos paralelos se agregan con «Grupo de un evento existente»"></label>${lin2(g)}</div>${fch2(g)}${EV.nuevo ? '' : parHint(EV.slug)}
+      <label><span class="lc">Evento paralelo</span><span class="sc">Evento paralelo</span>${inp('gen.par', g.par != null ? g.par : paral(EV.slug).join(' · '), 'Ninguno (opcional)')}</label>${lin2(g)}</div>${fch2(g)}${EV.nuevo ? '' : parHint(EV.slug)}
       <p class="hint" style="margin:10px 0 0">El evento pasará solo a <b>Pasados</b> al día siguiente de la fecha final.</p></div>`;
     else if(TAB === 'sed' && EV.solo != null && D.sed[EV.solo]){ const i = EV.solo, x = D.sed[i]; /* solo el grupo que se abrió; los demás no se muestran */
       c.innerHTML = `<div class="sec"><h3>${esc(x.g || 'Sede')}</h3><p class="hint">Fechas, hotel y dirección de este grupo.</p>

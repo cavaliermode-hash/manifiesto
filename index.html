@@ -1248,7 +1248,8 @@ h2,.cday{font-weight:600!important}
 .tmbar{display:flex!important;align-items:center;justify-content:space-between;width:100%;gap:10px}
 .tmsalir{display:inline-flex;align-items:center;gap:6px;color:#126B30!important;text-decoration:none;font:600 14px var(--body,system-ui);border:1.5px solid #126B30;border-radius:999px;padding:5px 12px;background:#fff;letter-spacing:0;text-transform:none}
 .tmsalir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tmsalir:hover{background:#E8F1EB}
-@media(max-width:600px){.tmsalir span{display:none}.tmsalir{padding:6px 8px}}
+.tmback,.tmsalir{display:inline-flex!important;align-items:center;gap:7px;font:600 15px var(--body,system-ui)!important;padding:8px 16px!important;border-radius:999px!important;border:2px solid #126B30!important;background:#126B30!important;color:#fff!important;text-decoration:none!important;white-space:nowrap;letter-spacing:0!important;text-transform:none!important;line-height:1.2}.tmback:hover,.tmsalir:hover{background:#0C4F23!important;border-color:#0C4F23!important}.tmback svg,.tmsalir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.tmback,.tmsalir{font-size:13.5px!important;padding:7px 12px!important}.tmsalir span{display:none}}
 </style>
 </head>
 <body>
@@ -1454,7 +1455,7 @@ if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) &
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   const KOCOM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
-  const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Regresar al menú de eventos">← Regresar a eventos</a>' + (KOCOM ? '<a href="/" class="tmsalir" onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" title="Salir de la plataforma" aria-label="Salir de la plataforma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Salir</span></a>' : ''); if(ey && KOCOM) ey.classList.add('tmbar'); };
+  const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Regresar al menú de eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Regresar a eventos</span></a>' + (KOCOM ? '<a href="/" class="tmsalir" onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" title="Salir de la plataforma" aria-label="Salir de la plataforma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Salir</span></a>' : ''); if(ey && KOCOM) ey.classList.add('tmbar'); };
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true;
     if(KOCOM){ document.title = 'Reporte del cliente · Kick Off 2027'; volver('/#panel'); /* el Reporte regresa al menú de eventos (Todos) si hay sesión de Staff; si no, a la página principal */
     const cs = document.querySelector('#rep .cs, .cs'); const t = document.querySelectorAll('h2.ct'); t.forEach(h => { if(/Reporte de telemarketing/.test(h.textContent)){ const p = h.nextElementSibling; if(p && p.classList.contains('cs')) p.textContent = 'Avance del registro, confirmaciones y presupuesto del evento, actualizado al momento. Toca un estatus para ver el detalle por invitado.'; } }); } }
@@ -3825,7 +3826,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 787;
+const APP_V = 788;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

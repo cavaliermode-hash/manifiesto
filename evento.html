@@ -226,11 +226,14 @@ function pedirPw(){ $('tabs').hidden = true; app.innerHTML = `<div class="card p
   <form id="pf"><input id="pw" type="password" style="width:100%;height:44px" required autocomplete="current-password"><p class="msg bad" id="pm"></p><button class="btn p" type="submit">Entrar</button></form></div>`;
   $('pf').onsubmit = async ev => { ev.preventDefault(); PW = $('pw').value.trim(); $('pm').textContent = 'Abriendo…'; try{ await cargar(); try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} pinta(); }catch(e){ $('pm').textContent = 'Contraseña incorrecta.'; } }; }
 const TABS = [['cla', 'Claves'], ['lle', 'Llegadas'], ['sal', 'Salidas'], ['pyt', 'Servicio'], ['con', 'Concentrado']]; /* Telemarketing; el Reporte se abre aparte desde el Panel */
-function cabecera(){ avisoCli((MAIN().D.gen || {}).cli || (REv().D.gen || {}).cli); pie(nomEv(MAIN()), [(MAIN().D.gen || {}).par, ...REC.filter(r => r.hijo).map(nomEv)], (MAIN().D.gen || {}).cli); $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
+function cabecera(){ avisoCli(cliEv()); pie(nomEv(MAIN()), [(MAIN().D.gen || {}).par, ...REC.filter(r => r.hijo).map(nomEv)], (MAIN().D.gen || {}).cli); $('h_t').innerHTML = `<a href="/#panel" class="back" onclick="try{sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()}))}catch(e){}">← Salir y regresar a eventos</a>`; $('tabs').hidden = VISTA === 'rep';
   $('tabs').innerHTML = VISTA === 'rep' ? '' : TABS.map(([k, t]) => `<button type="button" data-tab="${k}" class="${TAB === k ? 'on' : ''}">${SV(k)}<span>${t}</span></button>`).join('');
   $('tabs').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { TAB = b.dataset.tab; history.replaceState(null, '', `?e=${encodeURIComponent(SLUG)}&v=tm&t=${TAB}`); pinta(); }); }
 const evBar = () => EVS().length > 1 || REC.length > 1 ? `<div class="korev" role="tablist" aria-label="Evento">${EVS().map(r => `<button type="button" role="tab" data-sev="${esc(r.slug)}" aria-selected="${SEV === r.slug}"><b>${esc(nomEv(r))}</b><span>${r.D.inv.length} ${r.D.inv.length === 1 ? 'invitado' : 'invitados'} · ${esc(fchEv(r))}</span></button>`).join('')}</div>` : '';
-const eyebrow = t => `<div class="eyb">${esc(nomEv(MAIN()))} · Telemarketing</div><h2 class="ct">${t}</h2>`;
+/* Cliente del evento elegido: el del evento paralelo si lo tiene, si no el del evento principal */
+const cliEv = r => String(((r || REv()).D.gen || {}).cli || (MAIN().D.gen || {}).cli || '').trim();
+const refEv = r => { r = r || REv(); const c = cliEv(r); return `<b>${esc(nomEv(r))}</b>${r.hijo ? ` · evento paralelo de ${esc(nomEv(MAIN()))}` : ''}${c ? ` · Cliente: ${esc(c)}` : ''}`; };
+const eyebrow = t => `<div class="eyb">${esc(nomEv(REv()))}${REv().hijo ? ' · ' + esc(nomEv(MAIN())) : ''} · Telemarketing</div><h2 class="ct">${t}</h2>`;
 function pinta(){ cabecera(); const T = {cla: claves, lle: llegadas, sal: salidas, pyt: servicio, con: concentrado, rep: reporte}[TAB] || claves; T();
   app.querySelectorAll('[data-sev]').forEach(b => b.onclick = () => { SEV = b.dataset.sev; ROL = ''; pinta(); }); }
 const barraGuardar = () => `<div class="save"><span class="msg" id="sm" role="status"></span><button class="btn p" id="sv" ${DIRTY() ? '' : 'disabled'}>Guardar cambios</button></div>`;
@@ -308,7 +311,7 @@ function concentrado(){ const F = FILAS().map(o => o.x).sort((a, b) => a.n.local
 async function excelRep(F){ await exjs(); const ev = nomEv(REv()), wb = new ExcelJS.Workbook(), act = F.filter(x => !canc(x)), P = F.filter(conCosto);
   const hd = (ws, r) => { ws.getRow(r).font = {bold: true, color: {argb: 'FFFFFFFF'}}; ws.getRow(r).fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FF126B30'}}; };
   const R = wb.addWorksheet('Totales'); R.columns = [{width: 34}, {width: 14}, {width: 14}, {width: 14}, {width: 18}, {width: 16}, {width: 16}];
-  R.addRow([`Reporte de telemarketing · ${ev}`]).font = {bold: true, size: 14}; R.addRow([[MAIN().D.gen.cli, fchEv(REv())].filter(Boolean).join(' · ')]); R.addRow([]);
+  R.addRow([`Reporte de telemarketing · ${ev}`]).font = {bold: true, size: 14}; R.addRow([[REv().hijo ? `Evento paralelo de ${nomEv(MAIN())}` : "", cliEv() ? `Cliente: ${cliEv()}` : "", fchEv(REv())].filter(Boolean).join(' · ')]); R.addRow([]);
   R.addRow(['Estatus de telemarketing', 'Invitados', '%']); hd(R, R.rowCount); EST.forEach(s => { const n = F.filter(x => est0(x) === s).length; R.addRow([s, n, F.length ? n / F.length : 0]).getCell(3).numFmt = '0.0%'; }); R.addRow(['Total', F.length]).font = {bold: true}; R.addRow([]);
   R.addRow(['Cómo llegan', 'Asistentes', '%']); hd(R, R.rowCount); Object.keys(MODO).forEach(k => { const n = act.filter(x => x.m === k).length; R.addRow([MODO[k], n, act.length ? n / act.length : 0]).getCell(3).numFmt = '0%'; }); R.addRow([]);
   const T = P.reduce((a, x) => { const c = costo(x); a.t += c.t; a.i += c.i; a.o += c.o; a.tot += c.tot; return a; }, {t: 0, i: 0, o: 0, tot: 0});
@@ -344,7 +347,7 @@ function reporte(){ const F = FILAS().map(o => o.x), act = F.filter(x => !canc(x
         <div class="nota">ⓘ <b>Nota:</b> el presupuesto aéreo incluye asientos y pago de equipaje. No incluye los costos de telemarketing ni de emisión.</div>`; })()}
       ${RF ? `<h3 class="sub">${esc(RF)} <button type="button" class="lk" data-rf="">✕ Ver todo</button></h3>${tabla(F.filter(x => est0(x) === RF))}` : ''}`; }
   else cuerpo = tabla(RV === 'nom' ? F.slice() : act.filter(x => x.m === RV));
-  app.innerHTML = eyebrow('Reporte de telemarketing') + `<p class="muted" style="margin:2px 0 8px">${esc(nomEv(MAIN()))}${MAIN().D.gen.cli ? ' · ' + esc(MAIN().D.gen.cli) : ''}. Toca un estatus para filtrar la tabla por nombre.</p>
+  app.innerHTML = eyebrow('Reporte de telemarketing') + `<p class="muted" style="margin:2px 0 8px">Avance del registro, confirmaciones y presupuesto del evento, actualizado al momento. Toca un estatus para ver el detalle por invitado.</p>
     <div class="rmode">${RM.map(([k, t, ic, n]) => `<button type="button" data-rv="${k}" aria-pressed="${RV === k}">${SV(ic)}<span>${t}</span><b>${n}</b></button>`).join('')}</div>` + evBar() + cuerpo +
     `<div class="bar" style="margin-top:14px"><button class="btn p xbtn" id="xr">⬇️ Descargar reporte en Excel</button></div>`;
   app.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { RV = b.dataset.rv; RF = ''; reporte(); });

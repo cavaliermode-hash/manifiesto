@@ -180,14 +180,14 @@ function comparar(xl, tel, rep, kox, evForzado){
       else if(!t2 && x.tipo === 'vuelo' && sinAer) avisos.push(`${nombre}: el Excel no trae aeropuerto de salida ni datos para saber si es local o traslado terrestre (región ${e.rg || '—'}${cdT ? ', ' + cdT : ''}). Sigue "con vuelo"; revisa su tipo.`); }
     if(x && !(x.ev || []).includes(ev)){ avisos.push(`${nombre}: aparece en este Excel pero está publicado en otro evento (${(x.ev || []).join(', ')}). No se modificó.`); continue; }
     if(!x){
-      const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre');
-      x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: loc ? 'local' : ter ? 'terrestre' : 'vuelo', hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
-      if(loc) Object.assign(x, {loc: 1, est: 0, notas: [LOCAL_NOTE]}); else if(ter) Object.assign(x, {pe: 1, tc: '', notas: [TER_NOTE]}, cdT ? {cd: cdT} : {}); else Object.assign(x, {vu: 1, pe: 1});
+      const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre'), cta = !vue && !loc && !ter && tSA === 'cuenta';
+      x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: e.rg || '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: loc ? 'local' : ter ? 'terrestre' : cta ? 'cuenta' : 'vuelo', hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
+      if(/^S/.test(N(e.est || ''))) x.est = 1; if(loc) Object.assign(x, {loc: 1, notas: [LOCAL_NOTE]}); else if(cta) Object.assign(x, {pe: 1, notas: []}, cdT ? {cd: cdT} : {}); else if(ter) Object.assign(x, {pe: 1, tc: '', notas: [TER_NOTE]}, cdT ? {cd: cdT} : {}); else Object.assign(x, {vu: 1, pe: 1});
       if(amb && otro) x.ev.push(otro);
       T.filas.push(x); byN.set(e.nk, x);
       if(e.tel){ T.tel = T.tel || {}; T.tel[e.nk] = e.tel.replace(/\D/g, '').slice(-10); }
       if(e.mail){ T.mail = T.mail || {}; T.mail[e.nk] = e.mail; }
-      nuevos.push(nombre); avisos.push(`${nombre}: invitado nuevo, se publicó como "${x.tipo === 'local' ? 'local' : x.tipo === 'terrestre' ? 'traslado terrestre' : 'con vuelo'}". Revisa su tipo y su invitación.`);
+      nuevos.push(nombre); avisos.push(`${nombre}: invitado nuevo, se publicó como "${x.tipo === 'local' ? 'local' : x.tipo === 'terrestre' ? 'traslado terrestre' : x.tipo === 'cuenta' ? 'por su cuenta' : 'con vuelo'}". Revisa su tipo y su invitación.`);
     }
     if(!y){ y = {n: x.n, st: x.st, rol: x.rol, zn: x.zn || '', tr: '', ep: '', pern: x.tipo === 'vuelo', tras: false, tarifa: 0, iva: 0, otros: 0, total: 0, ev: (x.ev || [ev]).slice(), tipo: x.tipo}; R.rep.filas.push(y); repN.set(e.nk, y); }
     if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${EVN[otro] || otro}`); }
@@ -337,14 +337,15 @@ function paso1(msg){
     catch(err){ paso1(err.message || String(err)); } };
 }
 function paso2(){
-  const r = ST.res;
+  const r = ST.res, man = ST.f === 'Captura manual'; if(man){ const nm = r.nuevos[0] || ''; r.avisos = r.avisos.filter(a => a.startsWith(nm + ':')); } /* captura manual: solo lo de este invitado */
+  r.nuevos.forEach(nm => { if(!r.cambios.some(c => c.n === nm)) r.cambios.unshift({n: nm, ch: ['Invitado nuevo']}); }); if(man) r.coms = [];
   const lista = r.cambios.map(c => `<div class="kxg"><b>${esc(c.n)}</b><ul>${c.ch.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
-  pinta(`<div class="kxs"><span>${esc(EVN[r.ev] || r.ev)}</span><span>${r.n} invitados en el Excel</span><span>${r.cambios.length} con cambios</span>${r.nuevos.length ? `<span>${r.nuevos.length} nuevos</span>` : ''}</div>
+  pinta(`<div class="kxs"><span>${esc(EVN[r.ev] || r.ev)}</span><span>${man ? 'Captura manual' : `${r.n} invitados en el Excel`}</span><span>${r.cambios.length} con cambios</span>${r.nuevos.length ? `<span>${r.nuevos.length} nuevos</span>` : ''}</div>
     ${r.avisos.length ? `<div class="kxa"><b>Revisa antes de publicar</b><ul>${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
     ${r.cambios.length ? lista : '<div class="kxo">No hay cambios: lo publicado ya coincide con este Excel.</div>'}
     ${r.coms.length ? `<details><summary>Comentarios de seguimiento del Excel (${r.coms.length}) · no se aplican solos</summary><ul>${r.coms.map(c => `<li><b>${esc(c.n)}:</b> ${esc(c.t)}</li>`).join('')}</ul></details>` : ''}
-    <div class="kxr"><button class="kxp1" id="kxgo" ${r.cambios.length ? '' : 'disabled'}>Guardar ${r.cambios.length} cambio${r.cambios.length === 1 ? '' : 's'}</button><button class="kxp2" id="kxotro">Elegir otro Excel</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
-  document.getElementById('kxotro').onclick = () => paso1();
+    <div class="kxr"><button class="kxp1" id="kxgo" ${r.cambios.length ? '' : 'disabled'}>Guardar ${r.cambios.length} cambio${r.cambios.length === 1 ? '' : 's'}</button><button class="kxp2" id="kxotro">${man ? 'Corregir datos' : 'Elegir otro Excel'}</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
+  document.getElementById('kxotro').onclick = () => man ? nuevo(r.ev) : paso1();
   document.getElementById('kxgo').onclick = publicar;
 }
 async function publicar(){
@@ -355,13 +356,13 @@ async function publicar(){
     const d = await datosFrescos();
     if(d.rev !== ST.rev) throw new Error('Alguien más guardó cambios mientras revisabas. Vuelve a subir el Excel para ver los cambios al día (no se pierde nada de lo que guardó la otra persona).');
     let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
-    const res = comparar(ST.xl, T, R, kox(), ST.res.ev), out = await armar(d, res.tel, res.rep, pw);
+    const res = comparar(ST.xl, T, R, kox(), ST.res.ev); if(ST.extra){ const z = res.tel.filas.find(q => N(q.n) === ST.nk); if(z) Object.assign(z, ST.extra); } const out = await armar(d, res.tel, res.rep, pw);
     m.textContent = 'Guardando…';
     const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw, 'X-Base-Rev': String(d.rev)}, body: JSON.stringify(out)});
     const j = await rq.json().catch(() => ({}));
     if(rq.status === 409) throw new Error('Alguien más guardó cambios en este momento. Vuelve a subir el Excel para ver los cambios al día (no se pierde nada de lo que guardó la otra persona).');
     if(!rq.ok || !j.ok) throw new Error(j.error || ('El servidor no aceptó la publicación (' + rq.status + ').'));
-    pinta(`<div class="kxo"><b>Guardado.</b> ${res.cambios.length} invitado${res.cambios.length === 1 ? '' : 's'} con cambios en ${esc(EVN[res.ev] || res.ev)} · ${esc(out.actualizado)}.<br>Los invitados, las invitaciones, Claves y el Reporte ya muestran la información nueva.</div>
+    const nC = new Set([...res.cambios.map(c => c.n), ...res.nuevos]).size; pinta(`<div class="kxo"><b>Guardado.</b> ${nC} invitado${nC === 1 ? '' : 's'} con cambios en ${esc(EVN[res.ev] || res.ev)} · ${esc(out.actualizado)}.<br>Los invitados, las invitaciones, Claves y el Reporte ya muestran la información nueva.</div>
       <div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
     document.getElementById('kxrl').onclick = () => { try{ sessionStorage.setItem('kxl-ok', '1'); }catch(e){} location.reload(); };
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
@@ -409,6 +410,42 @@ async function editar(nombre){
     ED = {d, T, R, act: d.actualizado, rev: d.rev}; nombre ? edForm(nombre) : edPick(''); }
   catch(err){ pinta(`<div class="kxe">${esc(err.message || String(err))}</div>`); }
 }
+/* Agregar invitado manual: mismos campos que el formato de Excel de invitados; pasa por la misma vista previa y reglas que subir el Excel */
+async function nuevo(evSel){
+  cssEd(); cerrar();
+  const m = document.createElement('div'); m.id = 'kxl'; m.innerHTML = `<div class="kx wide" role="dialog" aria-modal="true" aria-label="Agregar invitado"><button class="kxx" type="button" aria-label="Cerrar">×</button>
+    <h3>Agregar invitado</h3><p class="kxm2">Los mismos datos del formato de Excel de invitados. Primero verás la vista previa; nada se guarda hasta que confirmes.</p><div class="kxb"><p>Cargando…</p></div></div>`;
+  document.body.appendChild(m); m.querySelector('.kxx').onclick = cerrar;
+  const evs = Object.keys(EVN), ev0 = evs.includes(evSel) ? evSel : evs[0], F = (id, t, h, sp) => `<label class="f"${sp ? ` style="grid-column:span ${sp}"` : ''}>${t}${h}</label>`, I = (id, ph, ty) => `<input id="${id}" placeholder="${ph || ''}"${ty ? ` type="${ty}"` : ''} autocomplete="off">`;
+  pinta(`<div class="kxn" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
+    ${F('', 'Evento', `<select id="kn_ev">${evs.map(k => `<option value="${esc(k)}"${k === ev0 ? ' selected' : ''}>${esc(EVN[k])}</option>`).join('')}</select>`)}
+    ${F('', 'Nombre (s)', I('kn_n', 'Nombre(s)'))}${F('', 'Apellido paterno', I('kn_ap'))}${F('', 'Apellido materno', I('kn_am'))}
+    ${F('', 'Fecha de nacimiento', I('kn_fn', '', 'date'))}${F('', 'Correo electrónico', I('kn_m', 'correo@ejemplo.com', 'email'))}${F('', 'Celular', I('kn_t', '10 dígitos', 'tel'))}
+    ${F('', 'Medio de contacto', `<select id="kn_med"><option value="">—</option><option>WhatsApp</option><option>Llamada</option><option>Correo</option></select>`)}
+    ${F('', 'Servicio', `<select id="kn_sv"><option value="VUELO">Vuelo</option><option value="TRASLADO">Traslado</option><option value="LOCAL">Local</option><option value="POR SU CUENTA">Por su cuenta</option></select>`)}
+    ${F('', 'Perfil', `<input id="kn_p" value="${ev0 === 'agentes' ? 'Agente' : ev0 === 'promotores' ? 'Promotor' : ''}">`)}${F('', 'Promotoría', I('kn_pro'))}${F('', 'Zona', I('kn_z', 'Ej. Metro conurbado'))}
+    ${F('', 'Tipo de traslado', I('kn_tt', 'Ej. Autobús, auto propio'))}${F('', 'Estacionamiento', `<select id="kn_e"><option value="">—</option><option>SI</option><option>NO</option></select>`)}
+    ${F('', 'Comentarios', `<input id="kn_c">`, 2)}</div>
+    <div id="kn_err" class="kxe" hidden></div><div class="kxr"><button type="button" class="kxp2" id="kn_x">Cancelar</button><button type="button" class="kxp1" id="kn_ok">Ver vista previa</button></div>`);
+  const $i = id => document.getElementById(id); $i('kn_n').focus(); $i('kn_x').onclick = cerrar;
+  $i('kn_ev').onchange = () => { const v = $i('kn_ev').value, r = $i('kn_p'); if(!r.value || /^(Agente|Promotor)$/.test(r.value)) r.value = v === 'agentes' ? 'Agente' : v === 'promotores' ? 'Promotor' : ''; };
+  $i('kn_ok').onclick = async () => { const err = t => { $i('kn_err').hidden = false; $i('kn_err').textContent = t; };
+    const n = [$i('kn_n').value, $i('kn_ap').value, $i('kn_am').value].map(v => v.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    if(!$i('kn_n').value.trim() || !$i('kn_ap').value.trim()) return err('Escribe el nombre y el apellido paterno.');
+    const sv = $i('kn_sv').value, loc = sv === 'LOCAL', ter = sv === 'TRASLADO', cta = sv === 'POR SU CUENTA', ev = $i('kn_ev').value;
+    const com = [cta && !/por su cuenta/i.test($i('kn_c').value) ? 'Llega por su cuenta; no requiere vuelo ni traslado.' : '', $i('kn_c').value.trim()].filter(Boolean).join(' ');
+    const fila = {n: n.toUpperCase(), nk: N(n), st: 'PENDIENTE POR MANDAR LA INFORMACIÓN', rol: $i('kn_p').value.trim(), tel: $i('kn_t').value.replace(/\D/g, ''), mail: $i('kn_m').value.trim().toLowerCase(), hab: '', est: $i('kn_e').value, com,
+      tras: loc ? 'LOCAL' : '', hs: '', pern: '', ext: '', seg: '', amb: '', aer: loc || ter || cta ? '' : 'POR DEFINIR', trt: ter ? 'SI REQUIERO' : cta ? 'NO REQUIERO' : '', rg: $i('kn_z').value.trim(), cdr: '', eq: '', legs: {}, fixes: [], cl: '', ci: '', cr: '', tarifa: 0, iva: 0, otros: 0, total: 0};
+    KN_EXTRA = Object.fromEntries([['fn', $i('kn_fn').value], ['med', $i('kn_med').value], ['pro', $i('kn_pro').value.trim()], ['tt', $i('kn_tt').value.trim()]].filter(([, v]) => v));
+    $i('kn_ok').disabled = true; pinta('<p>Preparando la vista previa…</p>');
+    try{ const pw = pwSes(); if(!pw) throw new Error('Vuelve a entrar a Staff con tu contraseña y repite.');
+      const d = await datosFrescos(), T = await root.Cifra.descifrar(d.tel_s, pw), R = await root.Cifra.descifrar(d.rep_s, pw);
+      if(T.filas.some(x => N(x.n) === fila.nk)) throw new Error(`${n.toUpperCase()} ya está en la lista; búscalo y edítalo.`);
+      const res = comparar([fila], T, R, kox(), ev), x = res.tel.filas.find(z => N(z.n) === fila.nk);
+      Object.assign(x || {}, KN_EXTRA); ST = {f: 'Captura manual', xl: [fila], res, act: d.actualizado, rev: d.rev, extra: KN_EXTRA, nk: fila.nk}; paso2(); }
+    catch(e){ pinta(`<div class="kxe">${esc(e.message || String(e))}</div><div class="kxr"><button type="button" class="kxp2" onclick="KOXL.nuevo('${esc(ev)}')">Volver</button></div>`); } };
+}
+let KN_EXTRA = {};
 function edPick(q, ev){
   const evs = [...new Set(ED.T.filas.flatMap(x => x.ev || []))].sort((a, b) => Object.keys(EVN).indexOf(a) - Object.keys(EVN).indexOf(b));
   ev = evs.includes(ev) ? ev : (ED.ev && evs.includes(ED.ev) ? ED.ev : evs[0]); ED.ev = ev;
@@ -611,9 +648,9 @@ async function edPublicar(x, y, n){
     for(let intento = 0; ; intento++){
       const d = await datosFrescos();
       let T, R; try{ T = await root.Cifra.descifrar(d.tel_s, pw); R = await root.Cifra.descifrar(d.rep_s, pw); }catch(e){ throw new Error('Tu sesión de Staff no es válida. Vuelve a entrar con tu contraseña.'); }
-      const i = T.filas.findIndex(r => r.n === x.n); if(i < 0) throw new Error('No encontré al invitado.');
+      let i = T.filas.findIndex(r => r.n === x.n); if(i < 0 && ED.nuevo === x.n){ T.filas.push(JSON.parse(JSON.stringify(ED.orig))); i = T.filas.length - 1; } /* invitado agregado a mano */ if(i < 0) throw new Error('No encontré al invitado.');
       const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)), yr = j >= 0 ? R.rep.filas[j] : {};
-      if(d.rev !== ED.rev && (!igual(T.filas[i], ED.orig) || CAMPOS.some(k => !igual(yr[k], (ED.origR || {})[k]))))
+      if(d.rev !== ED.rev && ED.nuevo !== x.n && (!igual(T.filas[i], ED.orig) || CAMPOS.some(k => !igual(yr[k], (ED.origR || {})[k]))))
         throw new Error('Otra persona guardó cambios en este mismo invitado mientras editabas. Cierra y vuelve a abrirlo para ver lo más reciente.');
       T.filas[i] = x;
       if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
@@ -629,5 +666,5 @@ async function edPublicar(x, y, n){
     document.getElementById('kxrl').onclick = () => location.reload();
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
 }
-root.KOXL = {abrir, editar};
+root.KOXL = {abrir, editar, nuevo};
 })(typeof window !== 'undefined' ? window : globalThis);

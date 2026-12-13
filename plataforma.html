@@ -377,7 +377,7 @@ const CFG = (() => {
     ['alim', 'Alimentos según agenda', 'Desayunos, comidas y cenas del programa'], ['eq', 'Equipaje documentado', 'Una pieza por invitado'],
     ['pern', 'Pernocta por ruta', 'Noche adicional cuando el vuelo lo requiere'], ['local', 'Invitados locales sin vuelo', 'Llegan por su cuenta o con estacionamiento']];
   const SECS = [['gen', 'General'], ['sed', 'Sedes y hotel'], ['inv', 'Invitados']]; const OPEN = new Set();
-  const EST = ['Por mandar info', 'Por confirmar', 'Confirmado', 'Cancelado'];
+  const EST = ['Por mandar info', 'Por confirmar', 'Emitido', 'Local confirmado', 'Terrestre confirmado', 'Cancelado'];
   /* ---- Lectura de Excel en el navegador (el archivo no se sube al servidor) ---- */
   const XE = t => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&');
   const colN = c => [...c].reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
@@ -481,7 +481,7 @@ const CFG = (() => {
           <button type="button" class="btn sm det-b${nd ? ' p' : ''}" data-det="${i}" aria-expanded="${op}">Detalle${nd ? ` (${nd})` : ''}</button><button type="button" class="del" data-del="inv.${i}" aria-label="Quitar">×</button>
           ${op ? `<div class="det">
             <div class="dt">Datos de telemarketing de ${esc(x.n || 'este invitado')}</div><div class="fg">
-              <label>Estatus<select data-p="inv.${i}.st">${EST.map(v => `<option${(x.st || 'Por mandar info') === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+              <label>Estatus<select data-p="inv.${i}.st">${EST.map(v => `<option${((x.st === 'Confirmado' ? (x.m === 'local' ? 'Local confirmado' : x.m === 'vuelo' ? 'Emitido' : 'Terrestre confirmado') : x.st) || 'Por mandar info') === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
               <label>Promotoría${inp(`inv.${i}.pro`, x.pro, 'Promotoría')}</label><label>Medio de contacto${inp(`inv.${i}.med`, x.med, 'WhatsApp, correo…')}</label>
               <label>Fecha de nacimiento${inp(`inv.${i}.fn`, x.fn, '', 'date')}</label><label>Tipo de traslado${inp(`inv.${i}.tt`, x.tt, 'Ej. Aeropuerto – hotel')}</label><label>Estacionamiento<select data-p="inv.${i}.est">${['', 'SI', 'NO'].map(v => `<option value="${v}"${(x.est || '') === v ? ' selected' : ''}>${v || '—'}</option>`).join('')}</select></label>
               <label class="w2">Comentarios${inp(`inv.${i}.com`, x.com, 'Comentarios del telemarketing')}</label></div>

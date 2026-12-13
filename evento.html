@@ -208,7 +208,7 @@ async function cargar(){ const L = (await (await fetch('/eventos.php', {cache: '
   if(!REC.length) throw new Error('Evento no encontrado');
   if(!SEV || !EVS().some(r => r.slug === SEV)) SEV = EVS()[0].slug; }
 const MAIN = () => REC[0];
-const EVS = () => REC.filter(r => r.hijo || r.D.inv.length || REC.length === 1);
+const EVS = () => REC;
 const REv = () => REC.find(r => r.slug === SEV) || MAIN();
 const nomEv = r => (r.D.gen && r.D.gen.n) || r.res.n || r.slug;
 const fchEv = r => { const g = r.D.gen || {}, m = MAIN().D.gen || {}; return EvPub.fRango(g.ini || m.ini, g.fin || m.fin); };
@@ -246,8 +246,8 @@ function claves(){
   const F = FILAS(), trab = F.filter(o => !conf(o.x) && !canc(o.x)), cf = F.filter(o => conf(o.x));
   const base = FASE === 'trab' ? trab : FASE === 'conf' ? cf : F, roles = [...new Set(base.map(o => o.x.r).filter(Boolean))].sort();
   app.innerHTML = evBar() + eyebrow('Claves de reserva') + `
-    <div class="xlb"><button type="button" class="btn p sm" id="xact">⬆️ Actualizar desde Excel</button><button type="button" class="btn p sm" id="xsub">⬆️ Subir Excel de invitados</button><button type="button" class="btn p sm" id="xfmt">⬇️ Descargar formato de Excel</button></div>
-    <p class="muted" style="margin:6px 0 10px">Sube el Excel del evento, o toca el nombre de un invitado para editarlo; antes de guardar verás la vista previa. El estatus y la clave también se cambian en la tabla y se guardan con <b>Guardar cambios</b>.</p>
+    <div class="xlb"><button type="button" class="btn p sm" id="xact">⬆️ Actualizar desde Excel</button><button type="button" class="btn p sm" id="xsub">⬆️ Subir Excel de invitados</button><button type="button" class="btn p sm" id="xfmt">⬇️ Descargar formato de Excel</button><button type="button" class="btn p sm" id="xadd">＋ Agregar invitado</button></div>
+    <p class="muted" style="margin:6px 0 10px">Sube el Excel del evento, agrega invitados uno por uno o toca el nombre de un invitado para editarlo; antes de guardar verás la vista previa. El estatus y la clave también se cambian en la tabla y se guardan con <b>Guardar cambios</b>.</p>
     <div class="fases">${[['trab', 'clock', 'Por trabajar', 'Pendientes de confirmar o de mandar invitación', trab.length], ['conf', 'ok', 'Confirmados', 'Confirmados en telemarketing', cf.length], ['todos', 'cp', 'Todos', 'Lista completa', F.length]].map(([k, ic, t, d, n]) => `<button type="button" class="fase ${k}${FASE === k ? ' on' : ''}" data-fase="${k}">${SV(ic)}<span><b>${t}</b><small>${d}</small></span><em>${n}</em></button>`).join('')}</div>
     <div class="chips"><button type="button" class="chip${!ROL ? ' on' : ''}" data-rol="">Todos<b>${base.length}</b></button>${roles.map(r => `<button type="button" class="chip${ROL === r ? ' on' : ''}" data-rol="${esc(r)}">${esc(r)}<b>${base.filter(o => o.x.r === r).length}</b></button>`).join('')}</div>
     <input type="search" id="tq" class="bq" placeholder="Buscar por nombre o apellido">
@@ -266,7 +266,7 @@ function claves(){
   app.querySelectorAll('[data-rol]').forEach(b => b.onclick = () => { ROL = b.dataset.rol; claves(); enlazar(); });
   app.querySelectorAll('tbody [data-k]').forEach(el => el.onchange = el.oninput = () => { const tr = el.closest('tr'), x = REv().D.inv[+tr.dataset.i]; x[el.dataset.k] = el.dataset.k === 'cl' ? el.value.toUpperCase().trim() : el.value; tr.classList.add('dirty'); if(el.dataset.k === 'st') el.className = 'st-' + el.value.split(' ')[0]; marcar(REv()); });
   app.querySelectorAll('input.cl').forEach(el => el.addEventListener('dblclick', () => el.value && copiar(el.value, 'Clave copiada')));
-  $('xact').onclick = () => subirXL(false); $('xsub').onclick = () => subirXL(true); $('xfmt').onclick = formatoXL;
+  $('xact').onclick = () => subirXL(false); $('xsub').onclick = () => subirXL(true); $('xfmt').onclick = formatoXL; $('xadd').onclick = () => editar(REv().D.inv.length);
   app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => editar(+b.dataset.ed));
   app.querySelectorAll('[data-cwa]').forEach(b => b.onclick = () => copiar(waTxt(REv().D.inv[+b.dataset.cwa], REv()), 'Texto de WhatsApp copiado'));
   app.querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { const i = +b.dataset.vf; VF.has(i) ? VF.delete(i) : VF.add(i); claves(); });

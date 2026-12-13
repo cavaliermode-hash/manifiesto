@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Itinerarios de viaje</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<script src="/cifra.js"></script>
+<script src="/evento-pub.js"></script>
+<style>
+:root{--green:#126B30;--green-dark:#0C4F23;--green-soft:#E6F2EA;--bg:#F7FAF8;--ink:#16301F;--muted:#55705E;--line:#D3E4D8;--red:#B3261E;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--green)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:#fff;border-bottom:4px solid var(--green)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px;flex-wrap:wrap}
+header.top h1{margin:0;font:700 24px/1.1 var(--display);color:var(--green)}
+header.top small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{font:600 14px var(--body);text-decoration:none;color:var(--muted);padding:8px 12px;border-bottom:3px solid transparent}
+.tabs a.on{color:var(--green);border-color:var(--green)}
+.hero{background:linear-gradient(135deg,#0C4F23,#1E7A3E);color:#fff;border-radius:16px;margin:20px 0 0;padding:34px 28px 70px;text-align:center}
+.hero .ey{font:600 12.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#9fd3b0}
+.hero h2{font:600 44px/1.05 var(--display);margin:8px 0}
+.hero p{margin:0;color:#E3F1E7}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px rgba(12,40,24,.06)}
+.srch{margin:-48px auto 0;max-width:900px;position:relative}
+.srch h3{margin:0 0 4px;font:700 22px var(--display)}
+.srch form{display:flex;gap:8px;margin-top:10px}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #7CC596;border-color:var(--green)}
+.srch input{flex:1;height:46px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--body);padding:10px 18px;border-radius:999px;border:2px solid var(--green);color:var(--green);background:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--green);color:#fff}.btn.sm{font-size:13px;padding:6px 12px}.btn:disabled{opacity:.5;cursor:default}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:16px 0}
+.k{font:600 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.big{font:700 20px/1.2 var(--display);margin:2px 0 4px}
+.muted{color:var(--muted);font-size:14px}
+.msg{min-height:22px;margin:10px 0 0;font-size:14px}.msg.bad{color:var(--red)}.msg.ok{color:var(--green)}
+.it h3{font:700 26px var(--display);margin:0 0 2px}
+.it .sec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.it ul{margin:6px 0 0;padding-left:18px}
+.ag{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}.ag td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ag td:first-child{white-space:nowrap;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.chip{font:600 13px var(--body);border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink)}
+.chip b{margin-left:4px}.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{position:sticky;top:0;background:#F0F6F2;text-align:left;font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:9px 10px;white-space:nowrap}
+table.t td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:middle}
+table.t td.n{font-weight:600;min-width:180px}
+table.t select,table.t input{padding:6px 8px;font-size:13.5px;border-radius:8px}
+table.t input.cm{min-width:180px;width:100%}
+.tag{display:inline-block;font:600 11.5px var(--body);border-radius:999px;padding:1px 8px;background:#EEF4F0;color:var(--green)}
+.tag.terrestre{background:#FFF3E0;color:#9A5B00}.tag.local{background:#EEF0F6;color:#3D4A7A}.tag.cuenta{background:#F3EEF8;color:#6B4E9C}
+.st-Confirmado{color:var(--green);font-weight:700}.st-Cancelado{color:var(--red)}
+tr.dirty td{background:#FFFBEA}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.bar input[type=search]{flex:1;min-width:200px}
+.save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 0 10px;display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.rb{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;font-size:14.5px;margin-top:8px}
+.rb i{display:block;height:8px;border-radius:99px;background:var(--green-soft);overflow:hidden}.rb i s{display:block;height:100%;background:var(--green)}
+.wa{font-size:12.5px;text-decoration:none;font-weight:600}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:26px 0 30px}
+.pwf{max-width:420px;margin:40px auto}
+@media(max-width:640px){.hero h2{font-size:34px}.hero{padding:26px 16px 64px}.srch form{flex-direction:column}.wrap{padding:0 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div><h1 id="h_t">Itinerarios de viaje</h1><small>Sitio informativo de la agencia de viajes que coordina el evento</small></div><nav class="tabs" id="tabs" hidden></nav></div></header>
+<main class="wrap" id="app"><p class="muted" style="padding:30px 0">Cargando…</p></main>
+<footer>No solicitamos contraseñas de otros servicios ni datos de pago · <a href="/privacidad.html">Aviso de privacidad</a> · <a href="/terminos.html">Términos y Condiciones</a></footer>
+<script>
+const Q = new URLSearchParams(location.search), SLUG = (Q.get('e') || '').replace(/[^A-Za-z0-9-]/g, ''), VISTA = Q.get('v') || '';
+const $ = id => document.getElementById(id), app = $('app');
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const {tit, nrm, M} = EvPub;
+const fLarga = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if(!m) return iso || ''; const d = new Date(+m[1], m[2] - 1, +m[3]); return ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getDay()] + ' ' + (+m[3]) + ' de ' + M[m[2] - 1]; };
+const MODO = {vuelo: 'Vuelo', terrestre: 'Traslado terrestre', local: 'Local', cuenta: 'Por su cuenta'};
+const EST = ['Por mandar info', 'Por confirmar', 'Confirmado', 'Cancelado'];
+const URL_INV = () => location.origin + '/evento.html?e=' + encodeURIComponent(SLUG);
+
+/* ---------------- Itinerarios (público) ---------------- */
+async function publico(){
+  let P; try{ const r = await fetch('/eventos.php?p=' + encodeURIComponent(SLUG), {cache: 'no-store'}); P = await r.json(); if(!r.ok) throw new Error(P.error || 'No encontrado'); }
+  catch(e){ app.innerHTML = `<div class="card" style="margin:30px 0"><h3>Itinerario no disponible</h3><p class="muted">${esc(e.message)}. Si eres organizador, entra al Panel y guarda el evento para publicarlo.</p></div>`; return; }
+  const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`;
+  const sede = I.sedes[0] || {};
+  app.innerHTML = `<section class="hero"><div class="ey">${esc(I.n)}</div><h2>Tu viaje <span style="color:#9fd3b0">despega</span> aquí</h2><p>${esc(I.fch)}${sede.h ? ' · ' + esc(sede.h) : ''}</p></section>
+    <div class="card srch"><h3>Consulta tu itinerario</h3><p class="muted" style="margin:0">Escribe tu nombre completo (nombre y apellidos), con o sin acentos.</p>
+      <form id="fq" autocomplete="off"><input id="q" type="search" placeholder="Nombre y apellidos" aria-label="Nombre completo" required><button class="btn p" type="submit">Buscar</button></form><p class="msg" id="qm" role="status"></p></div>
+    <div id="out"></div>
+    <div class="grid3">${I.sedes.map(s => `<div class="card"><div class="k">${esc(s.g || 'Sede')}${s.f ? ' · ' + esc(s.f) : ''}</div><div class="big">${esc(s.h)}</div>${s.dir ? `<div class="muted">${esc(s.dir)} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.h + ' ' + s.dir)}" target="_blank" rel="noopener">Ver mapa</a></div>` : ''}</div>`).join('')}
+      ${I.lug ? `<div class="card"><div class="k">Lugar del evento</div><div class="big">${esc(I.lug.n)}</div><div class="muted">${esc(I.lug.dir)}</div></div>` : ''}</div>`;
+  $('fq').onsubmit = async ev => { ev.preventDefault(); const q = $('q').value, m = $('qm'); m.className = 'msg'; m.textContent = 'Buscando…'; $('out').innerHTML = '';
+    let x = null; try{ x = await EvPub.buscar(P.pub, SLUG, q); }catch(e){}
+    if(!x){ m.className = 'msg bad'; m.textContent = nrm(q).split(' ').length < 2 ? 'Escribe al menos tu nombre y un apellido.' : 'No encontramos ese nombre. Revisa que esté como en tu registro (nombre y apellidos).'; return; }
+    m.textContent = ''; $('out').innerHTML = itinerario(x, I); $('out').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+}
+function itinerario(x, I){
+  const s = I.sedes[x.s] || I.sedes[0] || {}, loc = x.m === 'local';
+  const como = {vuelo: 'Vuelo redondo desde su ciudad de origen. Su itinerario es una propuesta hasta la emisión del boleto; al confirmarse le compartiremos su clave de reserva.',
+    terrestre: 'Traslado terrestre desde su ciudad. El punto de salida y el horario se proporcionarán al cierre del registro.',
+    cuenta: 'Llega y regresa por su cuenta; no aplica vuelo ni traslado.', local: 'Participante local: llega por su cuenta al evento.'}[x.m] || '';
+  const age = I.age || [], dias = [...new Set(age.map(a => a.f))];
+  return `<div class="card it" style="margin:16px auto 0;max-width:900px"><div class="k">Itinerario de</div><h3>${esc(x.n)}</h3><div class="muted">${esc(I.n)}${I.par ? ' · ' + esc(I.par) : ''} · ${esc(s.f || I.fch)}${x.r ? ' · ' + esc(x.r) : ''}</div>
+    <div class="sec"><div class="k">Cómo llega</div><div class="big">${esc(MODO[x.m] || '')}${x.c ? ` <span class="muted" style="font:400 15px var(--body)">· desde ${esc(tit(x.c))}</span>` : ''}</div><div>${esc(como)}</div>${x.est ? '<div style="margin-top:4px"><b>Estacionamiento:</b> incluido</div>' : ''}</div>
+    <div class="sec"><div class="k">Hospedaje</div>${loc ? '<div>No aplica hospedaje (participante local).</div>' : `<div class="big">${esc(s.h || 'Por confirmar')}</div>${s.dir ? `<div class="muted">${esc(s.dir)}</div>` : ''}${s.ci || s.co ? `<div>Check-in ${esc(fLarga(s.ci))} · check-out ${esc(fLarga(s.co))}</div>` : ''}`}</div>
+    ${x.ag ? `<div class="sec"><div class="k">Su agenda</div><div>${esc(x.ag)}</div></div>` : ''}
+    ${age.length ? `<div class="sec"><div class="k">Agenda del evento</div><table class="ag">${dias.map(d => age.filter(a => a.f === d).map((a, i) => `<tr><td>${i ? '' : esc(fLarga(d))}</td><td style="white-space:nowrap">${esc(a.h)}</td><td>${esc(a.a)}${a.l ? ` <span class="muted">· ${esc(a.l)}</span>` : ''}</td></tr>`).join('')).join('')}</table></div>` : ''}
+    ${I.con && I.con.length ? `<div class="sec"><div class="k">Qué incluye</div><ul>${I.con.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${I.nota ? `<p class="muted" style="margin:8px 0 0">${esc(I.nota)}</p>` : ''}</div>` : I.nota ? `<div class="sec"><div class="k">Importante</div><div>${esc(I.nota)}</div></div>` : ''}
+  </div>`;
+}
+
+/* ---------------- Staff: Telemarketing y Reporte ---------------- */
+let PW = '', D = null, REV = 0, RES = null, FIL = '', DIRTY = false;
+const pwSes = () => { try{ const j = JSON.parse(sessionStorage.getItem('stf') || 'null'); return j && j.pw && Date.now() - (j.t || 0) < 12 * 3600e3 ? j.pw : ''; }catch(e){ return ''; } };
+async function cargar(){ const r = await fetch('/eventos.php?e=' + encodeURIComponent(SLUG), {cache: 'no-store'}), j = await r.json(); if(!r.ok) throw new Error(j.error || 'Evento no encontrado');
+  D = await Cifra.descifrar(j.enc, PW); REV = j.rev; D.inv = (D.inv || []).filter(x => x.n);
+  const L = await (await fetch('/eventos.php', {cache: 'no-store'})).json(); RES = (L.eventos || []).find(x => x.slug === SLUG) || {}; }
+function pedirPw(){ app.innerHTML = `<div class="card pwf"><h3 style="margin:0 0 6px;font:700 22px var(--display)">Entrar como Staff</h3><p class="muted">Escribe la contraseña de Staff para ver ${VISTA === 'rep' ? 'el reporte' : 'Telemarketing'}.</p>
+  <form id="pf"><input id="pw" type="password" style="width:100%;height:44px" required autocomplete="current-password"><p class="msg bad" id="pm"></p><button class="btn p" type="submit">Entrar</button></form></div>`;
+  $('pf').onsubmit = async ev => { ev.preventDefault(); PW = $('pw').value.trim(); $('pm').textContent = 'Abriendo…'; try{ await cargar(); try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} pinta(); }catch(e){ $('pm').textContent = 'Contraseña incorrecta.'; } }; }
+function tabs(){ const u = '/evento.html?e=' + encodeURIComponent(SLUG); $('tabs').hidden = false; $('h_t').textContent = (D.gen && D.gen.n) || 'Evento';
+  $('tabs').innerHTML = `<a href="${u}&v=tm" class="${VISTA === 'tm' ? 'on' : ''}">Telemarketing</a><a href="${u}&v=rep" class="${VISTA === 'rep' ? 'on' : ''}">Reporte</a><a href="${u}" target="_blank" rel="noopener">Itinerarios ↗</a>`; }
+const pinta = () => { tabs(); VISTA === 'rep' ? reporte() : telemarketing(); };
+const cnt = f => D.inv.filter(f).length;
+function telemarketing(){
+  const q = ($('tq') && $('tq').value) || '';
+  app.innerHTML = `<h2 style="font:700 30px var(--display);margin:18px 0 0;color:var(--green)">Telemarketing</h2><p class="muted" style="margin:2px 0 0">${esc(D.gen.n)}${D.gen.cli ? ' · ' + esc(D.gen.cli) : ''} · ${esc(EvPub.fRango(D.gen.ini, D.gen.fin))} · ${D.inv.length} invitados. Cambia el estatus o el comentario y presiona <b>Guardar cambios</b>.</p>
+    <div class="chips">${[['', 'Todos', D.inv.length]].concat(EST.map(s => [s, s, cnt(x => (x.st || EST[0]) === s)])).map(([k, t, n]) => `<button type="button" class="chip${FIL === k ? ' on' : ''}" data-f="${esc(k)}">${esc(t)}<b>${n}</b></button>`).join('')}</div>
+    <div class="bar"><input type="search" id="tq" placeholder="Buscar por nombre, grupo o ciudad" value="${esc(q)}"></div>
+    ${D.inv.length ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Cómo llega</th><th>Contacto</th><th>Estatus</th><th>Comentario</th></tr></thead><tbody>${D.inv.map((x, i) => [x, i]).sort((a, b) => a[0].n.localeCompare(b[0].n, 'es')).map(([x, i]) => `<tr data-i="${i}" data-q="${esc(nrm([x.n, x.r, x.c].join(' ')))}" data-st="${esc(x.st || EST[0])}">
+      <td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td><span class="tag ${esc(x.m)}">${esc(MODO[x.m] || x.m)}</span></td>
+      <td>${x.t ? `<a class="wa" href="https://wa.me/52${String(x.t).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hola ${tit(x.n).split(' ')[0]}, le compartimos la información de su viaje para ${D.gen.n}. Consulte su itinerario aquí: ${URL_INV()}`)}" target="_blank" rel="noopener">WhatsApp ${esc(x.t)}</a>` : ''}${x.e ? `<div><a class="wa" href="mailto:${esc(x.e)}">${esc(x.e)}</a></div>` : ''}</td>
+      <td><select data-k="st" class="st-${esc((x.st || EST[0]).split(' ')[0])}">${EST.map(s => `<option${(x.st || EST[0]) === s ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+      <td><input class="cm" data-k="com" value="${esc(x.com)}" placeholder="Comentario"></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><p class="muted" style="margin:0">Este evento aún no tiene invitados. Agrégalos en el Panel (Editar → Invitados).</p></div>'}
+    <div class="save"><span class="msg" id="sm" role="status"></span><button class="btn p" id="sv" ${DIRTY ? '' : 'disabled'}>Guardar cambios</button></div>`;
+  const filtra = () => { const t = nrm($('tq').value); app.querySelectorAll('tbody tr').forEach(tr => tr.hidden = (FIL && tr.dataset.st !== FIL) || (t && !tr.dataset.q.includes(t))); };
+  filtra(); $('tq').oninput = filtra;
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FIL = b.dataset.f; telemarketing(); });
+  app.querySelectorAll('tbody [data-k]').forEach(el => el.oninput = el.onchange = () => { const tr = el.closest('tr'), x = D.inv[+tr.dataset.i]; x[el.dataset.k] = el.value; tr.classList.add('dirty'); if(el.dataset.k === 'st'){ tr.dataset.st = el.value; el.className = 'st-' + el.value.split(' ')[0]; } DIRTY = true; $('sv').disabled = false; });
+  $('sv').onclick = guardar;
+}
+async function guardar(){ const b = $('sv'), m = $('sm'); b.disabled = true; m.className = 'msg'; m.textContent = 'Guardando…';
+  try{ const enc = await Cifra.cifrar(D, PW), pub = await EvPub.armar(D, SLUG);
+    const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, 'X-Base-Rev': String(REV)},
+      body: JSON.stringify({slug: SLUG, enc, pub, res: {n: RES.n || D.gen.n, fin: RES.fin || D.gen.fin, sedes: RES.sedes || [], av: RES.av || 3, inv: D.inv.length, padre: RES.padre || ''}})});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok){ if(j.conflicto){ m.className = 'msg bad'; m.textContent = 'Alguien más guardó cambios. Recarga la página para ver lo último.'; b.disabled = false; return; } throw new Error(j.error || 'No se pudo guardar'); }
+    REV = j.rev; DIRTY = false; app.querySelectorAll('tr.dirty').forEach(tr => tr.classList.remove('dirty')); m.className = 'msg ok'; m.textContent = 'Cambios guardados.';
+    app.querySelectorAll('[data-f]').forEach(c => { const k = c.dataset.f, n = k ? cnt(x => (x.st || EST[0]) === k) : D.inv.length; c.querySelector('b').textContent = n; });
+  }catch(e){ m.className = 'msg bad'; m.textContent = e.message; b.disabled = false; } }
+function reporte(){
+  const N = D.inv.length, pc = n => N ? Math.round(n / N * 100) : 0, fila = (t, n) => `<span>${esc(t)}</span><b>${n}</b><span class="muted">${pc(n)}%</span><i style="grid-column:1/-1"><s style="width:${pc(n)}%"></s></i>`;
+  const grupos = [...new Set(D.inv.map(x => x.r || 'Sin grupo'))].sort();
+  const txt = [`*Reporte de telemarketing · ${D.gen.n}*`, ''].concat(EST.map(s => `${s}: ${cnt(x => (x.st || EST[0]) === s)}`), ['', ...Object.keys(MODO).map(k => `${MODO[k]}: ${cnt(x => x.m === k)}`), '', `*Total de invitados: ${N}*`]).join('\n');
+  app.innerHTML = `<h2 style="font:700 30px var(--display);margin:18px 0 0;color:var(--green)">Reporte de telemarketing</h2><p class="muted" style="margin:2px 0 0">${esc(D.gen.n)}${D.gen.cli ? ' · ' + esc(D.gen.cli) : ''} · ${esc(EvPub.fRango(D.gen.ini, D.gen.fin))}</p>
+    <div class="grid3"><div class="card"><div class="k">Estatus de telemarketing</div><div class="big">${N} invitados</div><div class="rb">${EST.map(s => fila(s, cnt(x => (x.st || EST[0]) === s))).join('')}</div></div>
+      <div class="card"><div class="k">Cómo llegan</div><div class="big">${N - cnt(x => /CANCEL/i.test(x.st || ''))} asistentes</div><div class="rb">${Object.keys(MODO).map(k => fila(MODO[k], cnt(x => x.m === k && !/CANCEL/i.test(x.st || '')))).join('')}</div></div>
+      <div class="card"><div class="k">Por grupo</div><div class="big">${grupos.length} ${grupos.length === 1 ? 'grupo' : 'grupos'}</div><div class="rb">${grupos.map(g => fila(g, cnt(x => (x.r || 'Sin grupo') === g))).join('')}</div></div></div>
+    <div class="bar"><button class="btn sm" id="cp">Copiar reporte para WhatsApp</button><span class="msg" id="cpm"></span></div>
+    ${N ? `<div class="tw"><table class="t"><thead><tr><th>Nombre</th><th>Grupo</th><th>Ciudad</th><th>Cómo llega</th><th>Estatus</th><th>Comentario</th></tr></thead><tbody>${D.inv.slice().sort((a, b) => a.n.localeCompare(b.n, 'es')).map(x => `<tr><td class="n">${esc(tit(x.n))}</td><td>${esc(x.r)}</td><td>${esc(tit(x.c))}</td><td><span class="tag ${esc(x.m)}">${esc(MODO[x.m] || x.m)}</span></td><td class="st-${esc((x.st || EST[0]).split(' ')[0])}">${esc(x.st || EST[0])}</td><td>${esc(x.com)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  $('cp').onclick = async () => { try{ await navigator.clipboard.writeText(txt); $('cpm').textContent = 'Copiado.'; }catch(e){ $('cpm').textContent = 'No se pudo copiar.'; } };
+}
+addEventListener('beforeunload', ev => { if(DIRTY){ ev.preventDefault(); ev.returnValue = ''; } });
+(async () => {
+  if(!SLUG){ app.innerHTML = '<div class="card" style="margin:30px 0"><p class="muted" style="margin:0">Falta el evento en el link.</p></div>'; return; }
+  if(VISTA !== 'tm' && VISTA !== 'rep') return publico();
+  PW = pwSes(); if(!PW) return pedirPw();
+  try{ await cargar(); pinta(); }catch(e){ pedirPw(); }
+})();
+</script>
+</body>
+</html>

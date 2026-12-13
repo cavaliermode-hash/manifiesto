@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/cifra.js" defer></script>
+<script src="/evento-pub.js" defer></script>
 <style>
 :root{--green:#126B30;--green-dark:#0C4F23;--green-soft:#E6F2EA;--green-line:#B9D9C3;--bg:#F7FAF8;--ink:#16301F;--muted:#55705E;--line:#D3E4D8;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -291,7 +292,9 @@ const EVENTOS = [
 ];
 /* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
 const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
-const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' ? 'prep' : 'act';
+const listo = e => !!(e.slug && !e.padre && !e.fijo && (e.av || 0) >= 3 && SRV.some(x => x.slug === e.slug)); /* evento nuevo ya guardado: se habilitan Telemarketing, Itinerarios y Reporte */
+const evLinks = e => { if(listo(e)){ const u = '/evento.html?e=' + encodeURIComponent(e.slug); e.tm = u + '&v=tm'; e.inv = u; e.rep = u + '&v=rep'; } return e; };
+const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' && !listo(e) ? 'prep' : 'act';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* Eventos públicos: los fijos en curso + los que el Staff va capturando (resumen público de eventos.php) */
 const pintaPub = (X = []) => { if(!document.getElementById('evs')) return; const L = EVENTOS.filter(e => est(e) === 'act').map(e => ({...e, extra: []})), hoy = HOY, PC = 'Fechas y sede por confirmar';
@@ -319,8 +322,8 @@ const fila = e => { const t = est(e);
     <span class="c-s" role="cell">${e.sedes.map(([a, b], gi) => `<span><strong>${esc(a)}</strong> ${esc(b)}${t === 'act' && e.slug ? ` <button type="button" class="lkg" data-cfg="${esc(e.slug)}" data-tab="sed" data-g="${gi}" title="Editar fechas y sede de ${esc(a)}">Editar</button>` : ''}</span>`).join('') || (gS.length ? '' : '<span>Sedes por capturar</span>')}${gS.map(([a, b, sl]) => `<span><strong>${esc(a)}</strong> ${esc(b)} <button type="button" class="lkg" data-cfg="${esc(sl)}" title="Editar datos del grupo">Editar</button><button type="button" class="lkg lkd" data-del="${esc(sl)}" data-nom="${esc(a)}" title="Eliminar ${esc(a)}">Eliminar</button></span>`).join('')}${guardado(e) ? `<span class="eacc"><button type="button" class="lkg" data-cfg="${esc(e.slug)}" title="Editar ${esc(e.n)}">Editar</button><button type="button" class="lkg lkd" data-del="${esc(e.slug)}" data-nom="${esc(e.n)}" title="Eliminar ${esc(e.n)}">Eliminar</button></span>` : ''}</span>
     <span class="c-e" role="cell"><span class="tag${t === 'act' ? '' : ' gris'}">${ESTT[t]}</span></span>
     <span class="c-a" role="cell">${t === 'prep' ? `<span class="avc"><span class="avb"><i style="width:${Math.min(100, (e.av || 0) / 3 * 100)}%"></i></span><small>${Math.min(e.av || 0, 3)} de 3 apartados${e.ninv ? ` · ${e.ninv} invitados` : ''}</small></span><button type="button" class="btn p sm" data-cfg="${esc(e.slug || '')}">Capturar datos</button>`
-      : t === 'pas' ? (e.rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
-      : `<a class="btn p sm" data-st href="${e.tm || e.staff + '?tm=1'}">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
+      : t === 'pas' ? (evLinks(e).rep ? `<a class="btn sm" href="${e.rep}" target="_blank" rel="noopener">Ver reporte</a>` : '<em>Sin reporte</em>')
+      : `<a class="btn p sm" data-st href="${evLinks(e).tm || e.staff + '?tm=1'}">Telemarketing</a><a class="btn sm" href="${e.inv}">Itinerarios</a><a class="btn sm" href="${e.rep}">Reporte</a>`}</span></div>`; };
 const guardado = e => !!(e.slug && !e.fijo && SRV.some(x => x.slug === e.slug) && !EVENTOS.some(z => z.slug === e.slug));
 const padreDe = e => e.padre && LST.find(z => !z.padre && (z.inv === '/' + e.padre || z.slug === e.padre));
 const grpListo = e => !e.fijo && e.padre && (e.av || 0) >= 3 && padreDe(e);
@@ -521,13 +524,13 @@ const CFG = (() => {
       const fch = fRango(g.ini, g.fin), lug = D.lug && D.lug.on && D.lug.n ? ` · Evento en ${D.lug.n}` : '';
       const enc = await Cifra.cifrar(D, PW), sedes = D.sed.filter(x => x.h).map(x => [x.g || (EV.padre ? g.n : (String(g.par || '').trim() || 'Hotel')), [x.f || fch, x.h + lug].filter(Boolean).join(' · ')]);
       const r = await fetch('/eventos.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': PW, ...(REV !== '' ? {'X-Base-Rev': String(REV)} : {})},
-        body: JSON.stringify({slug: EV.slug || g.slug, enc, res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length, padre: EV.padre || ''}})});
+        body: JSON.stringify({slug: EV.slug || g.slug, enc, ...(!EV.padre && av() >= 3 && window.EvPub ? {pub: (msg('Publicando itinerarios…'), await EvPub.armar(D, EV.slug || g.slug))} : {}), res: {n: g.n, fin: g.fin, sedes, av: av(), inv: D.inv.filter(x => x.n).length, padre: EV.padre || ''}})});
       const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo guardar');
       REV = j.rev; if(EV.padre) EV.grupo = g.n || EV.grupo; else EV.n = g.n || EV.n; if(sedes.length) EV.sedes = sedes; if(g.fin) EV.fin = g.fin; EV.av = av(); EV.ninv = D.inv.filter(x => x.n).length; EV.rev = j.rev; if(EV.nuevo){ EV.nuevo = false; if(EV.padre){ EV.grupo = g.n; EV.n = `${nomPadre(EV.padre)} · ${g.n}`; } $('cfg_t').textContent = EV.n; if(!LST.includes(EV)) LST.push(EV); panel(LST); }
       if(EV.fijo && !LST.includes(EV)) LST.push(EV); /* grupo fijo: su línea dentro del evento se actualiza */
       msg(`Guardado. ${av()} de 3 apartados completos.`, 'ok'); pintar();
-      if(av() >= 3 || EV.datos){ cerrar(); avisoP(EV.padre ? `${g.n} se guardó y quedó dentro de ${nomPadre(EV.padre)}.` : `${EV.n} se guardó.`); } }catch(e){ msg(e.message, 'bad'); } };
-  const abrir = async (e, tab, gi) => { if(!e) return; EV = e; e.datos = est(e) === 'act'; e.solo = gi != null && gi !== '' ? +gi : null; OPEN.clear(); XLP = null; TAB = tab || 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
+      if(av() >= 3 || EV.datos){ cerrar(); avisoP(EV.padre ? `${g.n} se guardó y quedó dentro de ${nomPadre(EV.padre)}.` : av() >= 3 ? `${EV.n} se guardó y ya tiene Telemarketing, Itinerarios y Reporte.` : `${EV.n} se guardó.`); } }catch(e){ msg(e.message, 'bad'); } };
+  const abrir = async (e, tab, gi) => { if(!e) return; EV = e; e.datos = est(e) === 'act' && !listo(e); e.solo = gi != null && gi !== '' ? +gi : null; OPEN.clear(); XLP = null; TAB = tab || 'gen'; REV = ''; D = vacio(); D.gen.n = e.nuevo ? '' : (e.grupo || e.n); D.gen.slug = e.padre ? '' : (e.slug || ''); msg('');
     $('cfg_t').textContent = e.nuevo ? 'Nuevo evento' : e.n; $('cfg').hidden = false; document.body.style.overflow = 'hidden';
     if(e.slug){ try{ const r = await fetch('/eventos.php?e=' + encodeURIComponent(e.slug), {cache: 'no-store'}); if(r.ok){ const j = await r.json(); if(j.enc){ const x = await Cifra.descifrar(j.enc, PW); D = {...vacio(), ...x}; REV = j.rev; } } }catch(err){ msg('No se pudo leer lo guardado antes; puedes capturar de nuevo.', 'bad'); } }
     if(!REV && e.base){ /* grupo fijo (Promotores / Agentes): precarga sus datos */ D.gen.n = e.base.g; D.gen.ini = e.base.ini; D.gen.fin = e.base.fin; D.sed = [{h: e.base.h, dir: e.base.dir}]; }

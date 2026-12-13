@@ -1,6 +1,7 @@
 <?php
 /* Datos de eventos capturados desde el Panel de Staff (sin Excel).
    GET  eventos.php            -> resumen público de cada evento capturado (nombre, sedes, fechas, avance)
+   GET  eventos.php?p=SLUG     -> página pública del evento (info + itinerarios cifrados por nombre)
    GET  eventos.php?e=SLUG     -> detalle CIFRADO en el navegador con la contraseña de Staff (este servidor no ve los datos en claro)
    POST eventos.php            -> guarda {slug, res, enc} (o {slug, borrar:1} para eliminar); requiere la contraseña de Staff en X-Key (aquí solo su huella SHA-256)
    Se guarda en _live/eventos/ (carpeta bloqueada al público) y conserva 20 versiones por evento. */
@@ -25,6 +26,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
     $j = json_decode(@file_get_contents("$dir/$s.json"), true);
     out(200, ['slug' => $s, 'enc' => $j['enc'] ?? null, 'rev' => $j['rev'] ?? 0]);
+  }
+  if (isset($_GET['p'])) { /* página pública del evento: información general + itinerarios cifrados por nombre */
+    $s = $_GET['p'];
+    if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
+    $j = json_decode(@file_get_contents("$dir/$s.json"), true);
+    if (empty($j['pub'])) out(404, ['error' => 'Este evento aún no está publicado']);
+    out(200, ['slug' => $s, 'res' => $j['res'] ?? [], 'pub' => $j['pub']]);
   }
   $L = [];
   foreach (glob("$dir/*.json") ?: [] as $f) { $j = json_decode(@file_get_contents($f), true); if (is_array($j) && isset($j['res'])) $L[] = $j['res'] + ['slug' => $j['slug'], 'rev' => $j['rev'] ?? 0]; }
@@ -70,5 +78,9 @@ if (file_exists($f)) {
 }
 $tmp = "$f.tmp" . getmypid();
 $doc = ['slug' => $d['slug'], 'rev' => $cur + 1, 'res' => $res, 'enc' => $e];
+/* pub: información pública del evento e itinerarios cifrados por nombre; si no se envía, se conserva la anterior */
+$pub = $d['pub'] ?? null;
+if (is_array($pub) && isset($pub['info'], $pub['g']) && is_array($pub['g']) && count($pub['g']) <= 3000 && strlen(json_encode($pub)) < 1500000) $doc['pub'] = $pub;
+elseif (file_exists($f)) { $old = json_decode(@file_get_contents($f), true); if (!empty($old['pub'])) $doc['pub'] = $old['pub']; }
 if (@file_put_contents($tmp, json_encode($doc, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) out(500, ['error' => 'No se pudo guardar en el servidor']);
 out(200, ['ok' => 1, 'rev' => $doc['rev']]);

@@ -391,7 +391,7 @@ const CFG = (() => {
   const vacio = () => ({lug: {on: false, n: '', dir: ''}, gen: {n: '', slug: '', cli: '', ini: '', fin: ''}, sed: [{g: '', f: '', h: '', dir: '', ci: '', co: ''}], con: {sel: [], nota: ''}, age: [{f: '', h: '', a: '', l: ''}], inv: [{n: '', r: '', c: '', m: 'vuelo', t: '', e: '', con: [], ag: ''}]});
   let D = null, EV = null, TAB = 'gen', REV = '';
   const ok = {gen: d => d.gen.n && d.gen.ini && d.gen.fin, sed: d => d.sed.some(x => x.h),
-    inv: d => d.inv.some(x => x.n) || d.sinInv || (EV && EV.fijo)};
+    inv: d => d.inv.some(x => x.n) || d.sinInv || enTlmk()};
   const av = () => SECS.filter(([k]) => ok[k](D)).length;
   const fmtF = f => { if(!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-MX', {day: 'numeric', month: 'long'}); };
   const msg = (t, c) => { const m = $('cfg_m'); m.textContent = t; m.className = 'cfgm ' + (c || ''); };
@@ -401,6 +401,8 @@ const CFG = (() => {
     $('cfg_n').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { TAB = b.dataset.t; pinta(); }); };
   const fRango = (a, b) => { if(!a) return ''; const M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], A = a.split('-').map(Number), B = (b || a).split('-').map(Number);
     return a === (b || a) ? `${A[2]} de ${M[A[1] - 1]}` : A[1] === B[1] && B[2] === A[2] + 1 ? `${A[2]} y ${B[2]} de ${M[A[1] - 1]}` : A[1] === B[1] ? `${A[2]} al ${B[2]} de ${M[A[1] - 1]}` : `${A[2]} de ${M[A[1] - 1]} al ${B[2]} de ${M[B[1] - 1]}`; };
+  /* grupos de un evento en curso (Promotores, Agentes, KO WSG): sus invitados viven en Telemarketing */
+  const enTlmk = () => !!(EV && (EV.fijo || (EV.padre && !EV.nuevo && (padreDe(EV) || {}).tm)));
   const padres = () => EVENTOS.filter(z => z.inv && !z.padre).map(z => [z.inv.slice(1), z.n]).concat(LST.filter(z => z.slug && !z.padre && !EVENTOS.some(y => y.slug === z.slug) && !/^Nuevo evento$/.test(z.n)).map(z => [z.slug, z.n]));
   const tipoSel = g => `<div class="tsel" role="radiogroup" aria-label="Tipo de evento">
       <label class="${g.tipo !== 'grp' ? 'on' : ''}"><input type="radio" name="cfg_tipo" data-tipo="ind"${g.tipo !== 'grp' ? ' checked' : ''}><span><b>Evento independiente</b><small>Otra empresa o cliente: tiene su propia información, invitados, link y reporte.</small></span></label>
@@ -440,8 +442,9 @@ const CFG = (() => {
     else if(TAB === 'age') c.innerHTML = `<div class="sec"><h3>Agenda</h3><p class="hint">Actividades del evento en orden; aparecerán en el itinerario de cada invitado.</p>
       ${filas('age', '.9fr .6fr 2fr 1.4fr', (x, i) => `${inp(`age.${i}.f`, x.f, '', 'date')}${inp(`age.${i}.h`, x.h, '09:00', 'time')}${inp(`age.${i}.a`, x.a, 'Actividad')}${inp(`age.${i}.l`, x.l, 'Lugar o salón')}`)}
       <button type="button" class="add" data-add="age">＋ Agregar actividad</button></div>`;
-    else if(TAB === 'inv' && EV.fijo){ const P = padreDe(EV) || {}; c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Los invitados de <b>${esc(EV.grupo || D.gen.n)}</b> se manejan en Telemarketing: ahí se sube su Excel, se editan y se guardan los cambios.</p>
-      <a class="btn p sm" data-st href="${esc(P.tm || '/staff?tm=1')}">Abrir Telemarketing</a></div>`; c.querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} }); }
+    else if(TAB === 'inv' && enTlmk()){ const P = padreDe(EV) || {}, sev = (EV.base ? EV.base.g : String(EV.grupo || D.gen.n).replace(/^KO\s+/i, '')).toLowerCase();
+      c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Los invitados de <b>${esc(EV.grupo || D.gen.n)}</b> se manejan en Telemarketing: ahí se sube su Excel, se editan y se guardan los cambios.</p>
+      <a class="btn p sm" data-st href="${esc((P.tm || '/staff?tm=1') + ((P.tm || '').includes('?') ? '&' : '?') + 'sev=' + encodeURIComponent(sev))}">Abrir Telemarketing</a></div>`; c.querySelectorAll('[data-st]').forEach(a => a.onclick = () => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: PW, t: Date.now()})); }catch(e){} }); }
     else if(TAB === 'inv'){ const n = D.inv.filter(x => x.n).length;
       c.innerHTML = `<div class="sec"><h3>Invitados</h3><p class="hint">Sube el Excel de invitados o captúralos uno por uno. En <b>Detalle</b> están los datos de telemarketing y la agenda de cada invitado.</p>
       <label class="lugck" style="margin:0 0 10px"><input type="checkbox" id="cfg_sininv"${D.sinInv ? ' checked' : ''}><span><b>Aún no tengo la lista de invitados</b> · guardar el evento y cargarla después</span></label>

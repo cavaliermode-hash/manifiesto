@@ -86,11 +86,25 @@ async function hojas(buf){
   }
   return out;
 }
+/* Formato de invitados de la plataforma (plantilla_invitados.xlsx): NOMBRE (S) · APELLIDO PATERNO · APELLIDO MATERNO · … · SERVICIO · PERFIL · ESTACIONAMIENTO · COMENTARIOS */
+function plantilla(hs){
+  for(const w of hs) for(let r = 1; r <= Math.min(w.maxR, 15); r++){ const row = w.rows[r] || [], H = row.map(v => N(txt(v)));
+    const c = re => H.findIndex(h => re.test(h || '')); const cn = c(/^NOMBRE/), cap = c(/^APELLIDO PATERNO/);
+    if(cn < 0 || cap < 0) continue;
+    const cam = c(/^APELLIDO MATERNO/), cm = c(/^CORREO/), ct = c(/^CELULAR|^TELEFONO/), cs = c(/^SERVICIO/), cp = c(/^PERFIL/), ce = c(/^ESTACIONAMIENTO/), cc = c(/^COMENTARIOS/), ctt = c(/^TIPO DE TRASLADO/), cz = c(/^ZONA/);
+    const filas = [];
+    for(let i = r + 1; i <= w.maxR; i++){ const x = w.rows[i] || [], g = k => k >= 0 ? txt(x[k]) : '';
+      const n = [g(cn), g(cap), g(cam)].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(); if(!n) continue;
+      const sv = N(g(cs) + ' ' + g(ctt)), loc = /LOCAL/.test(sv), ter = /TERRESTRE/.test(sv);
+      filas.push({n: n.toUpperCase(), nk: N(n), st: 'PENDIENTE POR MANDAR LA INFORMACIÓN', rol: g(cp), tel: g(ct), mail: g(cm).toLowerCase(), hab: '', est: g(ce), com: g(cc), tras: loc ? 'LOCAL' : '', hs: '', pern: '', ext: '', seg: '', amb: '',
+        aer: loc || ter ? '' : 'POR DEFINIR', trt: ter ? 'SI REQUIERO' : '', rg: g(cz), cdr: '', eq: '', legs: {}, fixes: [], cl: '', ci: '', cr: '', tarifa: 0, iva: 0, otros: 0, total: 0}); }
+    if(filas.length) return filas; throw new Error('El Excel de invitados no tiene nombres debajo del encabezado.'); }
+  return null; }
 async function leerExcel(buf){
   const hs = (await hojas(buf)).sort((a, b) => (/concentrado/i.test(b.name) ? 1 : 0) - (/concentrado/i.test(a.name) ? 1 : 0));
   let ws = null, H = -1;
   for(const w of hs){ for(let r = 1; r <= Math.min(w.maxR, 40); r++){ const row = w.rows[r] || []; if(N(txt(row[1])) === 'NO.' && row.some(v => N(txt(v)) === 'ESTATUS')){ ws = w; H = r; break; } } if(ws) break; }
-  if(!ws) throw new Error('No encontré la tabla del concentrado (encabezado "No." y "ESTATUS").');
+  if(!ws){ const P = plantilla(hs); if(P) return P; throw new Error('No encontré la tabla del concentrado (encabezado "No." y "ESTATUS") ni el formato de invitados (NOMBRE (S), APELLIDO PATERNO…).'); }
   const cell = (r, c) => (ws.rows[r] || [])[c], nc = Math.max(...[H, H - 1].map(r => (ws.rows[r] || []).length));
   const head = [], lab = [];
   for(let c = 1; c <= nc; c++){ head[c] = N(txt(cell(H, c))); lab[c] = N(txt(cell(H - 1, c))); }

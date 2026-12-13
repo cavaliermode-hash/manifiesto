@@ -1245,6 +1245,10 @@ h2,.cday{font-weight:600!important}
 #cbody .cpdf button,#cbody .cpdf .cwa{background:#fff!important;border:1px solid rgba(23,26,23,.14)!important;color:#4D534D!important}
 #ctl .cfl{background:#fff!important;border-color:rgba(23,26,23,.10)!important;border-left:3px solid var(--green)!important}
 #ctl .cfh{background:#fff!important}
+.tmbar{display:flex!important;align-items:center;justify-content:space-between;width:100%;gap:10px}
+.tmsalir{display:inline-flex;align-items:center;gap:6px;color:#126B30!important;text-decoration:none;font:600 14px var(--body,system-ui);border:1.5px solid #126B30;border-radius:999px;padding:5px 12px;background:#fff;letter-spacing:0;text-transform:none}
+.tmsalir svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.tmsalir:hover{background:#E8F1EB}
+@media(max-width:600px){.tmsalir span{display:none}.tmsalir{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -1450,7 +1454,7 @@ if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) &
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
   const KOCOM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
-  const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Cerrar este apartado y volver al menú de eventos">← Salir y regresar a eventos</a>'; };
+  const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Regresar al menú de eventos">← Regresar a eventos</a>' + (KOCOM ? '<a href="/" class="tmsalir" onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" title="Salir de la plataforma" aria-label="Salir de la plataforma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Salir</span></a>' : ''); if(ey && KOCOM) ey.classList.add('tmbar'); };
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true;
     if(KOCOM){ document.title = 'Reporte del cliente · Kick Off 2027'; volver('/#panel'); /* el Reporte regresa al menú de eventos (Todos) si hay sesión de Staff; si no, a la página principal */
     const cs = document.querySelector('#rep .cs, .cs'); const t = document.querySelectorAll('h2.ct'); t.forEach(h => { if(/Reporte de telemarketing/.test(h.textContent)){ const p = h.nextElementSibling; if(p && p.classList.contains('cs')) p.textContent = 'Avance del registro, confirmaciones y presupuesto del evento, actualizado al momento. Toca un estatus para ver el detalle por invitado.'; } }); } }
@@ -3821,7 +3825,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 784;
+const APP_V = 785;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

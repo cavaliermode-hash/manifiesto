@@ -3826,7 +3826,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 790;
+const APP_V = 791;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4406,10 +4406,14 @@ const kHsTxt = (r, x, md) => { const a = kHsAmt(r), B = t => md ? `*${t}*` : `<b
   if(r.hsOk) return `Usted confirmó la ${B('habitación sencilla')} (sin compartir): ${B(kMx(a) + ' por noche')}, sin desayuno.` + (n > 1 ? ` ${B('MetLife')} cubre ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted le corresponde pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ` A usted le corresponde pagar la noche (${B(kMx(a))}).`)
     + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para cubrirla y confirmarla con el hotel.`);
   return `Su hospedaje está contemplado en ${B('habitación compartida')}. Si prefiere una ${B('habitación sencilla')} (sin compartir), la tarifa es de ${B(kMx(a) + ' por noche')} y no incluye desayuno.` + (n > 1 ? ` Con esta opción, ${B('MetLife')} cubrirá ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted solo le correspondería pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ``)
+    + (ev1 && kPA(r) ? ` En ${B('KO Agentes')} su habitación ya es ${B('sin compartir')}, sin costo.` : '')
     + (md ? '\n' : '<br>') + `${B('Le agradeceremos confirmarnos si desea solicitar la habitación sencilla')}, para gestionarla con anticipación ante el hotel.`; };
 /* monto que paga el invitado por la sencilla confirmada, una sola vez: "$6,396.80 (una noche)" */
 const kHsCargo = (r, x) => { const ev1 = kHsEv(r, x); if(ev1) x = {noches: ev1.n}; const p = Math.max((x.nev || x.noches || 2) - 1, 1); return kMx(kHsAmt(r) * p) + (p === 1 ? ' (una noche)' : ` (${p} noches)`); };
+const kPA = r => { const E = window.KO ? (KO.evsDe(r) || []).map(e => e.k) : []; return E.includes('promotores') && E.includes('agentes') && !r.loc; }; /* promotor que también va a Agentes */
 const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
+  /* Bases: en KO Promotores la habitación es compartida (sencilla con costo); en KO Agentes los promotores van sin compartir, sin costo */
+  if(kPA(r)) return `KO Promotores: ${r.hsOk ? `${B('sencilla')} (sin compartir), a solicitud suya` : `${B('compartida')}`} · KO Agentes: ${B('sin compartir')}, sin costo para usted.`;
   if(r.hsOk) return `${B('Sencilla')} (sin compartir), a solicitud suya.`;
   if(r.hab === 'sencilla') return `${B('Sencilla')} (sin compartir), reservada a su nombre para su estancia durante el evento.`;
   if(r.hab === 'compartida') return `${B('Compartida')}, de acuerdo con su registro.`;

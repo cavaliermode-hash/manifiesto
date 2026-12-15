@@ -3079,7 +3079,8 @@ function llegaDe(r){
 }
 const rolVer = rol => /^staff/i.test(rol || '') ? 'STAFF' + (/INSPECCI/i.test(rol) ? ' · VISITA DE INSPECCIÓN' : '') : String(rol || ''); // staff sin distinguir agencia o MetLife
 const TIPO_L = {vuelo:'Vuelo', local:'Local', terrestre:'Traslado terrestre', cuenta:'Terrestre por su cuenta'};
-const rolTag = (rol, r) => (rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '') + tipoTag(r);
+const fnTag = r => { const f = r && (r.fn || ((typeof DATA !== 'undefined' && DATA.find(d => d.n === r.n)) || {}).fn); return f ? `<span class="rtag fntag" title="Fecha de nacimiento">Nac. ${esc(f.split('-').reverse().join('/'))}</span>` : ''; };
+const rolTag = (rol, r) => (rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '') + tipoTag(r) + fnTag(r);
 const tipoTag = r => { if(!r) return ''; const t = r.tipo || ((typeof DATA !== 'undefined' && DATA.find(d => d.n === r.n)) || {}).tipo; return TIPO_L[t] ? `<span class="rtag ttag ttag-${t}">${TIPO_L[t]}</span>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ncp]'); if(!b) return; e.stopPropagation(); const n = b.dataset.ncp, ok = () => { b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 1400); };
   Promise.resolve().then(() => navigator.clipboard.writeText(n)).then(ok).catch(() => { const ta = document.createElement('textarea'); ta.value = n; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(err){} ta.remove(); }); });

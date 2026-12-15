@@ -100,6 +100,18 @@ function plantilla(hs){
         aer: loc || ter ? '' : 'POR DEFINIR', trt: ter ? 'SI REQUIERO' : '', rg: g(cz), cdr: '', eq: '', legs: {}, fixes: [], cl: '', ci: '', cr: '', tarifa: 0, iva: 0, otros: 0, total: 0}); }
     if(filas.length) return filas; throw new Error('El Excel de invitados no tiene nombres debajo del encabezado.'); }
   return null; }
+/* Fechas de nacimiento de la hoja de registro (NOMBRE(S) + APELLIDOS + FECHA DE NACIMIENTO): nombre canónico -> 'AAAA-MM-DD' */
+function nacimientos(hs){ const M = {};
+  for(const w of hs){ for(let r = 1; r <= Math.min(w.maxR, 10); r++){ const row = w.rows[r] || [], h = row.map(v => N(txt(v)));
+      const cf = h.findIndex(v => /^FECHA DE NACIMIENTO/.test(v)); if(cf < 0) continue;
+      const cn = h.findIndex(v => /^NOMBRE( ?\(S\))?$/.test(v)), cp = h.findIndex(v => /^APELLIDO PATERNO/.test(v)), cm = h.findIndex(v => /^APELLIDO MATERNO/.test(v)), cc = h.findIndex(v => /^NOMBRE COMPLETO/.test(v));
+      for(let i = r + 1; i <= w.maxR; i++){ const q = w.rows[i] || [], v = val(q[cf]); if(vacio(v)) continue;
+        let f = null; if(v instanceof Date || typeof v === 'number') f = fecha(v); else { const t = String(v).trim(), k = t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); f = k ? {f: `${k[3]}-${p2(+k[2])}-${p2(+k[1])}`} : fecha(t); }
+        if(!f || !/^(19|20)\d\d-/.test(f.f) || f.f.slice(0, 4) >= '2015') continue;
+        const nm = cn >= 0 ? [q[cn], q[cp], q[cm]].map(txt).join(' ') : txt(q[cc]).replace(/,/g, ' ');
+        if(N(nm).trim()) M[canonN(nm)] = f.f; }
+      break; } }
+  return M; }
 async function leerExcel(buf){
   const hs = (await hojas(buf)).sort((a, b) => (/concentrado/i.test(b.name) ? 1 : 0) - (/concentrado/i.test(a.name) ? 1 : 0));
   let ws = null, H = -1;
@@ -135,6 +147,7 @@ async function leerExcel(buf){
       tarifa: num(g(C.tar)), iva: num(g(C.iva)), otros: num(g(C.otr)), total: num(g(C.tot))});
   }
   if(!filas.length) throw new Error('El Excel no tiene invitados debajo del encabezado.');
+  const FN = nacimientos(hs); filas.forEach(e => { const f = FN[canonN(e.n)]; if(f) e.fn = f; });
   return filas;
 }
 
@@ -161,6 +174,7 @@ function comparar(xl, tel, rep, kox, evForzado){
   const E = kox[ev], cambios = [], avisos = [], nuevos = [], coms = []; let fix26 = 0;
   for(const e of xl){
     let x = byN.get(e.nk), y = repN.get(e.nk); const ch = [], nombre = tcase(e.n);
+    if(x && e.fn && x.fn !== e.fn){ ch.push(`Fecha de nacimiento: ${e.fn.split('-').reverse().join('/')}`); x.fn = e.fn; }
     /* columna "Asiste a KO Agentes" / "Asiste KO Promotores-Agentes": SÍ = va a los dos eventos (una sola carta con los dos hoteles) */
     const amb = /^S[IÍ]\b/.test(N(e.amb || '')), otro = ['promotores', 'agentes'].find(k => k !== ev && kox[k]); /* la columna "Asiste a ambos" es entre Promotores y Agentes */
     if(amb && x && !(x.ev || []).includes(ev)){ x.ev = (x.ev || []).concat(ev); if(y) y.ev = (y.ev || []).concat(ev); ch.push(`Asiste también a ${EVN[ev] || ev}`); }
@@ -257,7 +271,7 @@ async function armar(d, T, R, pw){
   const Cf = root.Cifra || require('./cifra.js'), k = T._k || {};
   if(!k.tel || !k.rep) throw new Error('Falta la configuración de cifrado. Pide a soporte que vuelva a publicar una vez desde su lado.');
   const pub = {};
-  for(const r of T.filas){ const c = canonN(r.n), id = await Cf.idDe(c); if(pub[id]) throw new Error('Nombre repetido: ' + r.n); pub[id] = await Cf.cifrar(r, c, 30000); }
+  for(const r of T.filas){ const c = canonN(r.n), id = await Cf.idDe(c); if(pub[id]) throw new Error('Nombre repetido: ' + r.n); const rp = Object.assign({}, r); delete rp.fn; pub[id] = await Cf.cifrar(rp, c, 30000); }
   const telPub = Object.assign({}, T); delete telPub._k;
   const n = new Date(Date.now() - 6 * 3600e3).toISOString();
   const out = Object.assign({}, d, {pub, tel: await Cf.cifrar(telPub, k.tel), rep: await Cf.cifrar(R, k.tel), repc: await Cf.cifrar(R, k.rep),

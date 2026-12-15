@@ -284,7 +284,7 @@ async function armar(d, T, R, pw){
 }
 
 /* ================= Segmentos desde GDS (Sabre / Amadeus) ================= */
-const AIRC = {AM: 'AEROMEXICO', Y4: 'VOLARIS', VB: 'VIVA AEROBUS', UA: 'UNITED', AA: 'AMERICAN', DL: 'DELTA', CM: 'COPA', AV: 'AVIANCA', IB: 'IBERIA'};
+const AIRC = {AM: 'AEROMEXICO', Y4: 'VOLARIS', VB: 'VIVA AEROBUS', MX: 'MEXICANA', GV: 'MAGNICHARTERS', YQ: 'TAR', A7: 'CALAFIA', ZV: 'AERUS', UA: 'UNITED', AA: 'AMERICAN AIRLINES', DL: 'DELTA', AS: 'ALASKA', WN: 'SOUTHWEST', B6: 'JETBLUE', NK: 'SPIRIT', F9: 'FRONTIER', AC: 'AIR CANADA', WS: 'WESTJET', CM: 'COPA', AV: 'AVIANCA', LA: 'LATAM', IB: 'IBERIA', UX: 'AIR EUROPA', AF: 'AIR FRANCE', KL: 'KLM', LH: 'LUFTHANSA', BA: 'BRITISH AIRWAYS', TK: 'TURKISH AIRLINES'};
 const MESG = {JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12};
 const hGds = t => { const m = String(t).match(/^(\d{1,2}?)(\d{2})([APN])?$/); if(!m) return ''; let h = +m[1] || 0; const mi = +m[2], ap = m[3];
   if(ap === 'P' && h < 12) h += 12; if(ap === 'A' && h === 12) h = 0; if(ap === 'N') h = 12; return h > 23 || mi > 59 ? '' : `${p2(h)}:${p2(mi)}`; };
@@ -383,7 +383,10 @@ async function publicar(){
 }
 
 /* ================= Editar invitado (manual) ================= */
-const AER = [['AEROMEXICO', 'Aeroméxico'], ['VOLARIS', 'Volaris'], ['VIVA AEROBUS', 'Viva Aerobus'], ['OTRA', 'Otra…']];
+/* Aerolíneas comerciales (nacionales e internacionales) + "Otra" para escribirla a mano. Sin aerolínea preseleccionada. */
+const AER_G = [['Nacionales', [['AEROMEXICO', 'Aeroméxico'], ['VOLARIS', 'Volaris'], ['VIVA AEROBUS', 'Viva Aerobus'], ['MEXICANA', 'Mexicana de Aviación'], ['MAGNICHARTERS', 'Magnicharters'], ['TAR', 'TAR Aerolíneas'], ['CALAFIA', 'Calafia Airlines'], ['AERUS', 'Aerus']]],
+  ['Internacionales', [['AMERICAN AIRLINES', 'American Airlines'], ['UNITED', 'United Airlines'], ['DELTA', 'Delta Air Lines'], ['ALASKA', 'Alaska Airlines'], ['SOUTHWEST', 'Southwest'], ['JETBLUE', 'JetBlue'], ['SPIRIT', 'Spirit'], ['FRONTIER', 'Frontier'], ['AIR CANADA', 'Air Canada'], ['WESTJET', 'WestJet'], ['COPA', 'Copa Airlines'], ['AVIANCA', 'Avianca'], ['LATAM', 'LATAM'], ['IBERIA', 'Iberia'], ['AIR EUROPA', 'Air Europa'], ['AIR FRANCE', 'Air France'], ['KLM', 'KLM'], ['LUFTHANSA', 'Lufthansa'], ['BRITISH AIRWAYS', 'British Airways'], ['TURKISH AIRLINES', 'Turkish Airlines']]]];
+const AER = AER_G.flatMap(g => g[1]).concat([['OTRA', 'Otra (escribir a mano)']]);
 const STS = () => { try{ /* global REP_ST */ return REP_ST.map(x => x[0]); }catch(e){ return ['PENDIENTE POR MANDAR LA INFORMACIÓN', 'PENDIENTE CONFIRMAR PARTICIPANTE O INVITADO', 'INDIVIDUAL EMITIDO OK', 'LOCAL CONFIRMADO', 'TERRESTRE CONFIRMADO', 'CANCELADO']; } };
 const TIPOS = [['vuelo', '✈️ Con vuelo'], ['vueter', '✈️🚐 Vuelo + traslado terrestre'], ['terrestre', '🚐 Traslado terrestre'], ['local', '📍 Local (vive en la ciudad)'], ['cuenta', '🚗 Llega por su cuenta (con hospedaje)']];
 let ED = null;
@@ -471,7 +474,7 @@ function edPick(q, ev){
   document.querySelectorAll('#kxl [data-ev]').forEach(b => b.onclick = () => edPick('', b.dataset.ev));
   document.querySelectorAll('#kxl .picker [data-n]').forEach(b => b.onclick = () => edForm(b.dataset.n));
 }
-const vSplit = v => { const s = N(v); const a = AER.find(([k]) => k !== 'OTRA' && s.startsWith(k)); return a ? {a: a[0], n: s.slice(a[0].length).trim(), o: ''} : {a: s ? 'OTRA' : 'AEROMEXICO', n: (s.match(/(\d+)\s*$/) || [])[1] || '', o: s.replace(/\s*\d+\s*$/, '')}; };
+const vSplit = v => { const s = N(v); const a = AER.filter(([k]) => k !== 'OTRA' && (s === k || s.startsWith(k + ' '))).sort((p, q) => q[0].length - p[0].length)[0]; return a ? {a: a[0], n: s.slice(a[0].length).trim(), o: ''} : {a: s && !/^\d+$/.test(s) ? 'OTRA' : '', n: (s.match(/(\d+)\s*$/) || [])[1] || '', o: s.replace(/\s*\d+\s*$/, '')}; };
 function segHTML(sg, i){
   const v = vSplit(sg.v || ''), TR = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return `<div class="seg" data-i="${i}"><div class="num">${i + 1}</div><div class="sgw">
@@ -481,7 +484,7 @@ function segHTML(sg, i){
     <label class="f">Origen<input data-k="o" value="${esc(sg.o || '')}" maxlength="3" style="text-transform:uppercase"></label>
     <label class="f">Llega<input data-k="l" value="${esc(sg.l || '')}" inputmode="numeric" maxlength="5"></label>
     <label class="f">Destino<input data-k="d" value="${esc(sg.d || '')}" maxlength="3" style="text-transform:uppercase"></label></div>
-    <div class="sg sg2"><label class="f">Aerolínea<select data-k="a">${AER.map(([k, t]) => `<option value="${k}" ${v.a === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div class="sg sg2"><label class="f">Aerolínea<select data-k="a"><option value="" ${v.a ? '' : 'selected'} disabled>Seleccionar aerolínea</option>${AER_G.map(([g, L]) => `<optgroup label="${g}">${L.map(([k, t]) => `<option value="${k}" ${v.a === k ? 'selected' : ''}>${t}</option>`).join('')}</optgroup>`).join('')}<option value="OTRA" ${v.a === 'OTRA' ? 'selected' : ''}>Otra (escribir a mano)</option></select></label>
     <label class="f" data-otra style="${v.a === 'OTRA' ? '' : 'visibility:hidden'}">Nombre de la aerolínea<input data-k="ao" value="${esc(v.o)}"></label>
     <label class="f">Vuelo<input data-k="n" value="${esc(v.n)}" inputmode="numeric"></label>
     <button type="button" class="gdsbtn sgb" data-sgb aria-expanded="false" title="Cargar este segmento desde el GDS">SEGMENTOS <b>GDS</b></button><button type="button" class="del" title="Quitar segmento" aria-label="Quitar segmento">${TR}</button></div></div></div>`;
@@ -633,6 +636,7 @@ function edLeer(){
     const segs = [...document.querySelectorAll('#kxl .seg')].map((sg, i) => { const g = k => (sg.querySelector(`[data-k=${k}]`) || {}).value || '';
       const dir = (sg.querySelector(`[name=tp${sg.dataset.i}]:checked`) || {}).value || 'ida', a = g('a'), aer = a === 'OTRA' ? N(g('ao')) : a;
       const sgm = {dir, f: g('f'), s: hora(g('s')), l: hora(g('l')), o: N(g('o')), d: N(g('d')), v: (aer + ' ' + g('n').replace(/\D/g, '')).trim()};
+      if(!a) throw new Error(`Segmento ${i + 1}: selecciona la aerolínea (o elige "Otra" y escríbela).`); if(a === 'OTRA' && !N(g('ao'))) throw new Error(`Segmento ${i + 1}: escribe el nombre de la aerolínea.`);
       const falta = ['f', 's', 'l', 'o', 'd'].filter(k => !sgm[k]); if(falta.length || !g('n')) throw new Error(`Segmento ${i + 1}: completa fecha, horas, origen, destino y número de vuelo.`);
       if(!/^[A-Z]{3}$/.test(sgm.o) || !/^[A-Z]{3}$/.test(sgm.d)) throw new Error(`Segmento ${i + 1}: origen y destino van con el código de 3 letras del aeropuerto (ej. GDL, MEX).`);
       return sgm; });

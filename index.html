@@ -3826,7 +3826,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 795;
+const APP_V = 796;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4442,7 +4442,7 @@ const kFuera = (r, x, md) => { if(!r || r.loc) return []; const B = md === true 
   if(lr && lr.f && lr.f > x.fin){ n = []; for(let f = x.fin; f < lr.f; f = sum(f, 1)) n.push(f); N.push(...n); txt.push(`${txt.length ? 'su regreso el' : 'Su regreso el'} ${B(dia(lr.f))}`); tr.push('su traslado al aeropuerto'); }
   if(!N.length) return [];
   const nn = N.length + (N.length === 1 ? ' noche' : ' noches'), fs = lista(N.map(kCorto).map(t => t.replace(/ ene$/, ''))) + ' ene', pl = txt.length > 1;
-  return [['Noches fuera del evento', `${txt.join(' y ')} ${pl ? 'quedan' : 'queda'} fuera de las fechas del evento y no ${pl ? 'corresponden' : 'corresponde'} a la ruta de su vuelo. ${B('MetLife')} cubre únicamente lo que está ${B('dentro de las fechas del evento')} o lo que se requiere ${B('por ruta')}: hospedaje del ${B(kCorto(x.ini).replace(/ ene$/, '') + ' al ' + kCorto(x.fin))}. ${N.length === 1 ? 'La noche del' : 'Las noches del'} ${B(fs)} (${nn}) y ${lista(tr)} ${B('corren por su cuenta')}. Si desea reservarlas en el hotel, confírmenos para cotizarle.`]]; };
+  return [['Noches fuera del evento', `${txt.join(' y ')} ${pl ? 'quedan' : 'queda'} fuera de las fechas del evento y no ${pl ? 'corresponden' : 'corresponde'} a la ruta de su vuelo. ${B('MetLife')} cubre únicamente lo que está ${B('dentro de las fechas del evento')} o lo que se requiere ${B('por ruta')}: hospedaje del ${B(kCorto(x.ini).replace(/ ene$/, '') + ' al ' + kCorto(x.fin))}. ${N.length === 1 ? 'La noche del' : 'Las noches del'} ${B(fs)} (${nn}) y ${lista(tr)} ${B('corren por su cuenta')}.`]]; };
 const kHosp = (r, e, x) => kHotRows(e, x, false).concat(kHab(r) ? [['Habitación', kHab(r)]] : []).concat(kFuera(r, x));
 const kNotas = r => (r.notas || []).filter(n => n.k === 'ko').map(n => n.t);
 /* INVITACIÓN (correo) */

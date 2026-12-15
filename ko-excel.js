@@ -53,7 +53,7 @@ function hora(v){
   let min;
   if(v instanceof Date) min = v.getUTCHours() * 60 + v.getUTCMinutes() + (v.getUTCSeconds() >= 30 ? 1 : 0);
   else if(typeof v === 'number') min = Math.round((v % 1) * 1440) % 1440;
-  else { const k = String(v).match(/(\d{1,2}):(\d{2})/); if(!k) return ''; min = +k[1] * 60 + +k[2]; }
+  else { const t = String(v).trim(), k = t.match(/(\d{1,2})\s*[:.h]\s*(\d{2})/) || t.match(/^(\d{1,2})(\d{2})$/); if(!k || +k[1] > 23 || +k[2] > 59) return ''; min = +k[1] * 60 + +k[2]; }
   min = (min + 1440) % 1440; return `${p2(Math.floor(min / 60))}:${p2(min % 60)}`;
 }
 const txt = v => { v = val(v); if(v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 10); return vacio(v) ? '' : String(v).replace(/\s+/g, ' ').trim(); };
@@ -434,12 +434,12 @@ async function nuevo(evSel){
   const evs = Object.keys(EVN), ev0 = evs.includes(evSel) ? evSel : evs[0], F = (id, t, h, sp) => `<label class="f"${sp ? ` style="grid-column:span ${sp}"` : ''}>${t}${h}</label>`, I = (id, ph, ty) => `<input id="${id}" placeholder="${ph || ''}"${ty ? ` type="${ty}"` : ''} autocomplete="off">`;
   pinta(`<div class="kxn" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">
     ${F('', 'Evento', `<select id="kn_ev">${evs.map(k => `<option value="${esc(k)}"${k === ev0 ? ' selected' : ''}>${esc(EVN[k])}</option>`).join('')}</select>`)}
-    ${F('', 'Nombre (s)', I('kn_n', 'Nombre(s)'))}${F('', 'Apellido paterno', I('kn_ap'))}${F('', 'Apellido materno', I('kn_am'))}
-    ${F('', 'Fecha de nacimiento', I('kn_fn', '', 'date'))}${F('', 'Correo electrónico', I('kn_m', 'correo@ejemplo.com', 'email'))}${F('', 'Celular', I('kn_t', '10 dígitos', 'tel'))}
+    ${F('', 'Nombre (s)', I('kn_n'))}${F('', 'Apellido paterno', I('kn_ap'))}${F('', 'Apellido materno', I('kn_am'))}
+    ${F('', 'Fecha de nacimiento', I('kn_fn', '', 'date'))}${F('', 'Correo electrónico', I('kn_m', '', 'email'))}${F('', 'Celular', I('kn_t', '', 'tel'))}
     ${F('', 'Medio de contacto', `<select id="kn_med"><option value="">—</option><option>WhatsApp</option><option>Llamada</option><option>Correo</option></select>`)}
     ${F('', 'Servicio', `<select id="kn_sv"><option value="VUELO">Vuelo</option><option value="TRASLADO">Traslado</option><option value="LOCAL">Local</option><option value="POR SU CUENTA">Por su cuenta</option></select>`)}
-    ${F('', 'Perfil', `<input id="kn_p" value="${ev0 === 'agentes' ? 'Agente' : ev0 === 'promotores' ? 'Promotor' : ''}">`)}${F('', 'Promotoría', I('kn_pro'))}${F('', 'Zona', I('kn_z', 'Ej. Metro conurbado'))}
-    ${F('', 'Tipo de traslado', I('kn_tt', 'Ej. Autobús, auto propio'))}${F('', 'Estacionamiento', `<select id="kn_e"><option value="">—</option><option>SI</option><option>NO</option></select>`)}
+    ${F('', 'Perfil', `<input id="kn_p" value="${ev0 === 'agentes' ? 'Agente' : ev0 === 'promotores' ? 'Promotor' : ''}">`)}${F('', 'Promotoría', I('kn_pro'))}${F('', 'Zona', I('kn_z'))}
+    ${F('', 'Tipo de traslado', I('kn_tt'))}${F('', 'Estacionamiento', `<select id="kn_e"><option value="">—</option><option>SI</option><option>NO</option></select>`)}
     ${F('', 'Comentarios', `<input id="kn_c">`, 2)}</div>
     <div id="kn_err" class="kxe" hidden></div><div class="kxr"><button type="button" class="kxp2" id="kn_x">Cancelar</button><button type="button" class="kxp1" id="kn_ok">Ver vista previa</button></div>`);
   const $i = id => document.getElementById(id); $i('kn_n').focus(); $i('kn_x').onclick = cerrar;
@@ -477,13 +477,13 @@ function segHTML(sg, i){
   return `<div class="seg" data-i="${i}"><div class="num">${i + 1}</div><div class="sgw">
     <div class="sg sg1"><div class="tp"><label><input type="radio" name="tp${i}" value="ida" ${sg.dir !== 'reg' ? 'checked' : ''}> Ida</label><label><input type="radio" name="tp${i}" value="reg" ${sg.dir === 'reg' ? 'checked' : ''}> Regreso</label></div>
     <label class="f">Fecha<input type="date" data-k="f" value="${esc(sg.f || '')}" min="2027-01-01" max="2027-12-31"></label>
-    <label class="f">Sale (0–24 h)<input data-k="s" value="${esc(sg.s || '')}" placeholder="07:35" inputmode="numeric" maxlength="5"></label>
-    <label class="f">Origen<input data-k="o" value="${esc(sg.o || '')}" placeholder="GDL" maxlength="3" style="text-transform:uppercase"></label>
-    <label class="f">Llega<input data-k="l" value="${esc(sg.l || '')}" placeholder="09:10" inputmode="numeric" maxlength="5"></label>
-    <label class="f">Destino<input data-k="d" value="${esc(sg.d || '')}" placeholder="MEX" maxlength="3" style="text-transform:uppercase"></label></div>
+    <label class="f">Sale (0–24 h)<input data-k="s" value="${esc(sg.s || '')}" inputmode="numeric" maxlength="5"></label>
+    <label class="f">Origen<input data-k="o" value="${esc(sg.o || '')}" maxlength="3" style="text-transform:uppercase"></label>
+    <label class="f">Llega<input data-k="l" value="${esc(sg.l || '')}" inputmode="numeric" maxlength="5"></label>
+    <label class="f">Destino<input data-k="d" value="${esc(sg.d || '')}" maxlength="3" style="text-transform:uppercase"></label></div>
     <div class="sg sg2"><label class="f">Aerolínea<select data-k="a">${AER.map(([k, t]) => `<option value="${k}" ${v.a === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <label class="f" data-otra style="${v.a === 'OTRA' ? '' : 'visibility:hidden'}">Nombre de la aerolínea<input data-k="ao" value="${esc(v.o)}" placeholder="Ej. UNITED"></label>
-    <label class="f">Vuelo<input data-k="n" value="${esc(v.n)}" placeholder="207" inputmode="numeric"></label>
+    <label class="f" data-otra style="${v.a === 'OTRA' ? '' : 'visibility:hidden'}">Nombre de la aerolínea<input data-k="ao" value="${esc(v.o)}"></label>
+    <label class="f">Vuelo<input data-k="n" value="${esc(v.n)}" inputmode="numeric"></label>
     <button type="button" class="gdsbtn sgb" data-sgb aria-expanded="false" title="Cargar este segmento desde el GDS">SEGMENTOS <b>GDS</b></button><button type="button" class="del" title="Quitar segmento" aria-label="Quitar segmento">${TR}</button></div></div></div>`;
 }
 function edForm(nombre, keep){
@@ -497,12 +497,12 @@ function edForm(nombre, keep){
   pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span></div>
   <div class="kxac" role="group" aria-label="Itinerario"><button type="button" class="kxab" id="a_env" title="Enviar la invitación con su itinerario por WhatsApp">${ICO.env}<span>Enviar itinerario</span></button><button type="button" class="kxab" id="a_wa" title="Copiar el texto del WhatsApp sin abrir WhatsApp">${ICO.wa}<span>Copiar para WhatsApp</span></button><button type="button" class="kxab" id="a_ml" title="Copiar el correo de invitación con formato">${ICO.ml}<span>Copiar para correo</span></button></div>
   <p class="kxm2" id="a_msg" style="margin:4px 0 0;min-height:18px;font-size:13px"></p>
-  <fieldset><legend>Datos de contacto</legend><div class="g g3"><label class="f">Correo electrónico<input id="e_mail" type="email" value="${esc(x._ct.mail)}" placeholder="correo@ejemplo.com" autocomplete="off"></label><label class="f">Celular<input id="e_tel" type="tel" value="${esc(x._ct.tel)}" placeholder="10 dígitos" inputmode="numeric" autocomplete="off"></label><label class="f">Fecha de nacimiento<input id="e_fn" type="date" value="${esc(x.fn || '')}"></label></div></fieldset>
+  <fieldset><legend>Datos de contacto</legend><div class="g g3"><label class="f">Correo electrónico<input id="e_mail" type="email" value="${esc(x._ct.mail)}" autocomplete="off"></label><label class="f">Celular<input id="e_tel" type="tel" value="${esc(x._ct.tel)}" inputmode="numeric" autocomplete="off"></label><label class="f">Fecha de nacimiento<input id="e_fn" type="date" value="${esc(x.fn || '')}"></label></div></fieldset>
   <div class="g g2"><label class="f">Estatus<select id="e_st">${STS().map(t => `<option ${N(t) === N(x.st) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
   <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">¿Cómo llega?</div><div class="chips" id="e_tipo">${TIPOS.map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${((x.tipo || 'vuelo') === 'vuelo' && x.vt ? 'vueter' : (x.tipo || 'vuelo')) === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div>
   <fieldset data-show="vuelo vueter"><legend>Segmentos de vuelo</legend>
     <div class="g g3"><label class="f">PNR (clave de reserva)<input id="e_cl" value="${esc(x.cl || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (llegada)<input id="e_ci" value="${esc(x.ci || '')}" style="text-transform:uppercase"></label><label class="f">Clave de aerolínea (regreso)<input id="e_cr" value="${esc(x.cr || '')}" style="text-transform:uppercase"></label></div>
-    <div class="gdsbar"><p class="hint" style="margin:0">El formato de la hora es de 0 a 24 h (ej. 07:35, 18:47). Máximo 2 segmentos de ida y 2 de regreso.</p><button type="button" class="gdsbtn" id="e_gds" aria-expanded="false" hidden>SEGMENTOS <b>GDS</b></button></div>
+    <div class="gdsbar"><p class="hint" style="margin:0">La hora va en formato de 0 a 24 h: puedes escribirla con o sin dos puntos (0750 o 07:50). Máximo 2 segmentos de ida y 2 de regreso.</p><button type="button" class="gdsbtn" id="e_gds" aria-expanded="false" hidden>SEGMENTOS <b>GDS</b></button></div>
     <div id="e_gdsp" class="gdsp" hidden><div class="gdsh"><b>SEGMENTOS</b><span id="e_gdsn" class="gdsn"></span></div>
       <textarea id="e_gdst" spellcheck="false" placeholder=" 1  AM 701 N 20JAN 3 HMOMEX DK1  0605 0945  20JAN  E  0 7M8 R\n 2  AM 714 N 21JAN 4 MEXHMO DK1  2135 2335  21JAN  E  0 7M8 R"></textarea>
       <p class="kxm2" style="font-size:13px;margin:6px 0">Pega el itinerario tal como sale de <b>Sabre o Amadeus</b> (se ignoran las líneas de código compartido y <code>SEE RTSVC</code>). Acepta horas con A / P (418P → 16:18) o de 24 horas (1615), estatus como SS1 o HK1, y llegadas al día siguiente (+1 o #).</p>
@@ -510,18 +510,18 @@ function edForm(nombre, keep){
       <div class="kxr" style="margin-top:8px"><button type="button" class="kxp1" id="e_gdsok" disabled>Usar estos segmentos</button><button type="button" class="kxp2" id="e_gdsx">Borrar y pegar otra</button></div></div>
     <div id="e_segs">${segs.map(segHTML).join('')}</div>
     <div class="kxr" style="justify-content:flex-end;margin-top:4px"><button type="button" class="kxp2" id="e_add">＋ Agregar segmento</button></div>
-    <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa ? mx(Y.tarifa) : ''}" inputmode="decimal" placeholder="$0.00" data-mxn></label><label class="f">IVA<input id="e_iva" value="${Y.iva ? mx(Y.iva) : ''}" inputmode="decimal" placeholder="$0.00" data-mxn></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros ? mx(Y.otros) : ''}" inputmode="decimal" placeholder="$0.00" data-mxn></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total ? mx(Y.total) : ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
+    <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa ? mx(Y.tarifa) : ''}" inputmode="decimal" data-mxn></label><label class="f">IVA<input id="e_iva" value="${Y.iva ? mx(Y.iva) : ''}" inputmode="decimal" data-mxn></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros ? mx(Y.otros) : ''}" inputmode="decimal" data-mxn></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total ? mx(Y.total) : ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
     <div class="g g2" style="margin-top:10px"><div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Equipaje documentado</div><div class="chips">${[['', 'Preguntar al invitado'], ['si', 'Sí, una maleta 25 kg'], ['no', 'No requiere']].map(([k, t]) => `<label><input type="radio" name="eq" value="${k}" ${(x.eq || '') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div>
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Pernocta por ruta (MetLife cubre hospedaje y traslados)</div><div class="chips"><label><input type="checkbox" id="e_pern" ${x.pr || x.pr2 ? 'checked' : ''}>Aplica según las fechas de sus vuelos</label></div>
-      <label class="f" style="margin-top:6px">Hotel de la noche extra al regreso (si es otro)<input id="e_ext" value="${esc(x.ext || '')}" placeholder="Hotel NH Terminal 2 (Aeropuerto CDMX)"></label></div></div>
+      <label class="f" style="margin-top:6px">Hotel de la noche extra al regreso (vacío = Hotel NH Terminal 2)<input id="e_ext" value="${esc(x.ext || '')}"></label></div></div>
   </fieldset>
-  <fieldset data-show="terrestre vueter"><legend>Traslado terrestre</legend><div class="g g2"><label class="f">Ciudad de origen<input id="e_cd" value="${esc(x.cd || '')}" placeholder="Ej. Metepec"></label><div class="kxm2" style="align-self:end">Si se deja vacía, la invitación le pide confirmar su ciudad de origen.<span class="vtn"><br><b>Vuelo + traslado:</b> aplica de su ciudad al aeropuerto (ida) y del aeropuerto a su ciudad (regreso), con las fechas de sus vuelos.</span></div></div></fieldset>
+  <fieldset data-show="terrestre vueter"><legend>Traslado terrestre</legend><div class="g g2"><label class="f">Ciudad de origen<input id="e_cd" value="${esc(x.cd || '')}"></label><div class="kxm2" style="align-self:end">Si se deja vacía, la invitación le pide confirmar su ciudad de origen.<span class="vtn"><br><b>Vuelo + traslado:</b> aplica de su ciudad al aeropuerto (ida) y del aeropuerto a su ciudad (regreso), con las fechas de sus vuelos.</span></div></div></fieldset>
   <fieldset data-show="local cuenta"><legend>Estacionamiento</legend><div class="chips"><label><input type="radio" name="est" value="1" ${x.est ? 'checked' : ''}>Incluido</label><label><input type="radio" name="est" value="0" ${x.est ? '' : 'checked'}>No aplica</label></div></fieldset>
   <fieldset data-show="vuelo vueter terrestre cuenta"><legend>Hospedaje</legend><div class="g g3">
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Habitación</div><div class="chips"><label><input type="radio" name="hab" value="compartida" ${x.hab !== 'nocomp' ? 'checked' : ''}>Compartida</label><label><input type="radio" name="hab" value="nocomp" ${x.hab === 'nocomp' ? 'checked' : ''}>Prefiere no compartir</label></div></div>
-    <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${mxn(hsA)}" inputmode="decimal" placeholder="Ej. $6,396.80"></label>
+    <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${mxn(hsA)}" inputmode="decimal"></label>
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Sencilla</div><div class="chips">${[['opc', 'Opcional'], ['ok', 'Confirmada (pago pendiente)'], ['pag', 'Pagada']].map(([k, t]) => `<label><input type="radio" name="hse" value="${k}" ${hsE === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div></fieldset>
-  <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs" placeholder="Ej. Las noches fuera de las fechas del evento corren por su cuenta.">${esc(notas)}</textarea></label>
+  <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
   <div id="e_err"></div>
   <div class="kxr"><button type="button" class="kxp1" id="e_pub">Guardar cambios</button><button type="button" class="kxp2" id="e_prev">Vista previa</button></div>
@@ -538,7 +538,7 @@ function edForm(nombre, keep){
   const wire = () => box.querySelectorAll('.seg').forEach((sg, i) => { sg.querySelector('.num').textContent = i + 1; sg.querySelector('.del').onclick = () => { sg.remove(); wire(); };
     sg.querySelector('[data-k=a]').onchange = e => sg.querySelector('[data-otra]').style.visibility = e.target.value === 'OTRA' ? 'visible' : 'hidden';
     sg.querySelector('[data-sgb]').onclick = () => sgGds(sg, i);
-    sg.querySelectorAll('[data-k=s],[data-k=l]').forEach(t => t.onblur = () => { const k = t.value.replace(/\D/g, ''); if(k.length >= 3){ const h = k.slice(0, k.length - 2), mm = k.slice(-2); t.value = p2(+h) + ':' + mm; } }); });
+    sg.querySelectorAll('[data-k=s],[data-k=l]').forEach(t => t.onblur = () => { const k = t.value.replace(/\D/g, ''); if(k.length >= 3 && k.length <= 4){ const h = +k.slice(0, k.length - 2), mm = k.slice(-2); t.value = h <= 23 && +mm <= 59 ? p2(h) + ':' + mm : t.value; } else if(k.length && k.length <= 2 && +k <= 23) t.value = p2(+k) + ':00'; }); });
   const XS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
   const sgGds = (sg, i) => { const old = $('kxsg'); if(old) old.remove();
     $('kxl').insertAdjacentHTML('beforeend', `<div id="kxsg" role="dialog" aria-modal="true" aria-label="Segmento ${i + 1} desde GDS"><div class="sgm">

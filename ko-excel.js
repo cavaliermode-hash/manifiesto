@@ -201,7 +201,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       if(!legEq(x[k], nl)){ ch.push(`${LEGN[k]}: ${legTxt(x[k])} → ${legTxt(nl)}`); x[k] = nl ? Object.assign({}, x[k] || {}, nl) : null; } }
     if(e.fixes.length) fix26++;
     { const A = x.ida || x.c1, B = x.reg || x.c2;
-      if((A || B) && x.tipo !== 'vuelo'){ ch.push(`Tipo: ${x.tipo || '—'} → vuelo`); x.tipo = 'vuelo'; x.vu = 1; x.pe = 1; delete x.loc; }
+      if((A || B) && x.tipo !== 'vuelo'){ ch.push(`Tipo: ${x.tipo || '—'} → vuelo`); x.tipo = 'vuelo'; x.vu = 1; x.pe = 1; delete x.loc; if(x.tc != null) delete x.tc; x.notas = (x.notas || []).filter(n => !(n.k === 'tr' && /^Traslado terrestre/.test(n.t || ''))); if(y){ y.tipo = 'vuelo'; y.cat = 'vuelo'; y.pern = true; } }
     }
     if(!x.ida && !x.c1 && !x.reg && !x.c2 && x.tipo === 'vuelo' && /EMITID/.test(N(x.st))) avisos.push(`${nombre}: está emitido pero no tiene vuelos en el Excel.`);
     /* claves */

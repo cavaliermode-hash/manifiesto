@@ -720,7 +720,8 @@ async function edPublicar(x, y, n){
       ED.rev = j2.rev; break;
     }
     pinta(`<div class="kxo"><b>Guardado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
-    document.getElementById('kxrl').onclick = () => location.reload();
+    document.getElementById('kxrl').textContent = 'Recargar y volver al invitado';
+    document.getElementById('kxrl').onclick = () => root.KOVOLVER ? root.KOVOLVER(x.n) : location.reload();
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
 }
 root.KOXL = {abrir, editar, nuevo};

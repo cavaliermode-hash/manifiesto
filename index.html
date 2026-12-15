@@ -3141,6 +3141,16 @@ function rolBar(){ const el = document.getElementById('rolbar'); if(!el) return;
   el.innerHTML = chip('', 'Todos', A.length) + orden.filter(k => !/^STAFF/.test(k)).map(k => chip(k, k, c[k])).join('') + (nSt ? chip('STAFF*', 'STAFF', nSt) : '')
     + `<button type="button" data-cvue="1" class="cvchip${CLA.vue ? ' on' : ''}" aria-pressed="${!!CLA.vue}" title="Mostrar solo quienes tienen vuelo o clave de reserva">✈️ CON VUELO O CLAVE <b>${nV}</b></button>`
     + (nD ? `<button type="button" data-cdec="1" class="cvchip cdec${CLA.dec ? ' on' : ''}" aria-pressed="${!!CLA.dec}" title="Invitados que declinaron la invitación (cancelados / no asisten)">❌ DECLINARON <b>${nD}</b></button>` : ''); }
+/* Después de guardar a un invitado: recarga y regresa al mismo evento, pestaña e invitado (vuelve a abrir su editor) */
+window.KOVOLVER = n => { try{ sessionStorage.setItem('kx-volver', JSON.stringify({n, sev: window.KOSEV ? window.KOSEV() : '', tab: (typeof CTL !== 'undefined' && CTL.tab) || '', t: Date.now()})); }catch(e){}
+  const q = new URLSearchParams(location.search); if(window.KOSEV) q.set('sev', window.KOSEV()); q.set('v', Date.now()); location.replace(location.pathname + '?' + q.toString()); };
+(() => { let V = null; try{ V = JSON.parse(sessionStorage.getItem('kx-volver') || 'null'); sessionStorage.removeItem('kx-volver'); }catch(e){} if(!V || !V.n || Date.now() - V.t > 120000) return;
+  let k = 0, tabOk = false; const it = setInterval(() => { if(++k > 80){ clearInterval(it); return; }
+    if(typeof DATA === 'undefined' || !DATA.length || !document.querySelector('[data-ned]')) return;
+    if(!tabOk){ tabOk = true; if(V.tab && typeof CTL !== 'undefined' && CTL.tab !== V.tab && typeof ctlTab === 'function'){ try{ ctlTab(V.tab); }catch(e){} return; } }
+    const i = DATA.findIndex(r => r.n === V.n); let b = i >= 0 && document.querySelector(`[data-ned="${i}"]`);
+    if(!b){ if(k < 30 || i < 0) return; b = document.createElement('span'); b.dataset.ned = i; b.hidden = true; document.body.appendChild(b); setTimeout(() => b.remove(), 3000); }
+    clearInterval(it); const tr = b.closest('tr') || b; tr.scrollIntoView({block: 'center'}); tr.style.transition = 'background 1.5s'; tr.style.background = '#E3F1E7'; setTimeout(() => tr.style.background = '', 2500); b.click(); }, 150); })();
 document.addEventListener('click', e => { const bt = e.target.closest('#kxlb,#kxeb,[data-ned],[data-kxl],[data-knew]'); if(!bt) return; const go = () => bt.dataset.knew != null ? window.KOXL.nuevo(window.KOSEV ? window.KOSEV() : '') : bt.dataset.ned != null ? window.KOXL.editar(DATA[+bt.dataset.ned].n) : bt.id === 'kxeb' ? window.KOXL.editar() : window.KOXL.abrir();
   if(window.KOXL) return go(); const sc = document.createElement('script'); sc.src = 'ko-excel.js?v=' + APP_V; sc.onload = go; sc.onerror = () => alert('No se pudo abrir el actualizador. Revisa tu conexión.'); document.head.appendChild(sc); });
 document.addEventListener('click', e => { const b = e.target.closest('#clafase [data-fase]'); if(!b) return; CLA.fase = b.dataset.fase; CLA.dec = false; CLA.rol = ''; claRender(); });
@@ -3827,7 +3837,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 797;
+const APP_V = 798;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

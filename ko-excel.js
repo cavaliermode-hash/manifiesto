@@ -382,6 +382,7 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 #kxl .seg .tp{display:flex;gap:10px;align-items:center;font-size:14px;padding-bottom:8px}#kxl .seg .del{background:#E5484D;border:0;color:#fff;padding:0;width:42px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px}
 #kxl .chips{display:flex;gap:8px;flex-wrap:wrap}#kxl .chips label{border:1.5px solid #D9E3DC;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}#kxl .chips input{margin:0}
 #kxl .chips label:has(input:checked){border-color:#0F5A2E;background:#E8F2EB;font-weight:600}
+#kxl .kxac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}#kxl .kxab{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border:1.5px solid #D9E3DC;border-radius:12px;background:#fff;color:#16301F;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}#kxl .kxab:hover{border-color:#0F5A2E;background:#F4FAF6}#kxl .kxab svg{color:#5C6B66}#kxl .kxab.ok{border-color:#0F5A2E;background:#E8F2EB}#kxl .kxab.ok svg{color:#0F5A2E}
 #kxl .hint{font-size:13px;color:#B7791F;font-weight:600;margin:4px 0 0}#kxl .pv{white-space:pre-wrap;background:#F4FAF6;border:1px solid #D9E3DC;border-radius:10px;padding:12px 14px;font-size:13.5px;max-height:420px;overflow:auto}
 #kxl .kxt{display:flex;gap:6px;margin-bottom:6px}#kxl .kxt button{font:600 13.5px inherit;padding:7px 12px;border-radius:999px;border:1.5px solid #D9E3DC;background:#fff;color:#16301F}#kxl .kxt button.on{background:#0F5A2E;border-color:#0F5A2E;color:#fff}
 #kxsg{position:fixed;inset:0;z-index:10000;background:rgba(12,40,24,.45);display:flex;align-items:flex-start;justify-content:center;padding:60px 12px;overflow:auto}
@@ -477,7 +478,12 @@ function edForm(nombre, keep){
   const segs = [['c1', 'ida'], ['ida', 'ida'], ['reg', 'reg'], ['c2', 'reg']].filter(([k]) => x[k]).map(([k, dir]) => Object.assign({dir}, x[k]));
   const ev = (x.ev || [])[0], E = (kox()[ev] || {}), notas = (x.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('\n\n');
   const hsA = amt(x.hs), hsE = x.hsPag ? 'pag' : x.hsOk ? 'ok' : 'opc', Y = ED.y;
+  if(!x._ct) x._ct = {tel: ((ED.T.tel || {})[x.n] || ''), mail: ((ED.T.mail || {})[x.n] || '')};
+  if(!keep) ED.ct0 = Object.assign({}, x._ct);
   pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span></div>
+  <div class="kxac" role="group" aria-label="Itinerario"><button type="button" class="kxab" id="a_env" title="Enviar la invitación con su itinerario por WhatsApp">${ICO.env}<span>Enviar itinerario</span></button><button type="button" class="kxab" id="a_wa" title="Copiar el texto del WhatsApp sin abrir WhatsApp">${ICO.wa}<span>Copiar para WhatsApp</span></button><button type="button" class="kxab" id="a_ml" title="Copiar el correo de invitación con formato">${ICO.ml}<span>Copiar para correo</span></button></div>
+  <p class="kxm2" id="a_msg" style="margin:4px 0 0;min-height:18px;font-size:13px"></p>
+  <fieldset><legend>Datos de contacto</legend><div class="g g3"><label class="f">Correo electrónico<input id="e_mail" type="email" value="${esc(x._ct.mail)}" placeholder="correo@ejemplo.com" autocomplete="off"></label><label class="f">Celular<input id="e_tel" type="tel" value="${esc(x._ct.tel)}" placeholder="10 dígitos" inputmode="numeric" autocomplete="off"></label><label class="f">Fecha de nacimiento<input id="e_fn" type="date" value="${esc(x.fn || '')}"></label></div></fieldset>
   <div class="g g2"><label class="f">Estatus<select id="e_st">${STS().map(t => `<option ${N(t) === N(x.st) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
   <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">¿Cómo llega?</div><div class="chips" id="e_tipo">${TIPOS.map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${((x.tipo || 'vuelo') === 'vuelo' && x.vt ? 'vueter' : (x.tipo || 'vuelo')) === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div>
   <fieldset data-show="vuelo vueter"><legend>Segmentos de vuelo</legend>
@@ -509,6 +515,7 @@ function edForm(nombre, keep){
   const $ = id => document.getElementById(id), box = $('e_segs');
   const showT = () => { const t = (document.querySelector('#kxl [name=tipo]:checked') || {}).value; document.querySelectorAll('#kxl fieldset[data-show]').forEach(f => f.style.display = f.dataset.show.split(' ').includes(t) ? '' : 'none'); document.querySelectorAll('#kxl .vtn').forEach(z => z.style.display = t === 'vueter' ? '' : 'none'); };
   document.querySelectorAll('#kxl [name=tipo]').forEach(r => r.onchange = showT); showT();
+  edAcciones(x);
   const tot = () => { const t = num($('e_tar').value) + num($('e_iva').value) + num($('e_otr').value); $('e_tot').value = t ? mx(t) : ''; };
   ['e_tar', 'e_iva', 'e_otr'].forEach(k => { const el = $(k); el.oninput = tot; /* formato MXN: al escribir se ve el número, al salir del campo se ve $6,420.00 */
     el.onfocus = () => { const n = num(el.value); el.value = n ? String(n) : ''; setTimeout(() => el.select(), 0); };
@@ -576,6 +583,32 @@ function edForm(nombre, keep){
       $('kxm').innerHTML = `Cambios: ${ch.map(esc).join(' · ')}`; edPublicar(x, y, ch.length);
     }catch(err){ $('e_err').innerHTML = `<div class="kxe">${esc(err.message)}</div>`; } };
 }
+/* Botones de itinerario dentro de Editar invitado: los mismos textos que los botones de la lista (información guardada) */
+const ICO = {env: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M8.5 9.5h7M8.5 12.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  ml: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+function edAcciones(x){
+  const $ = id => document.getElementById(id), msg = t => { const m = $('a_msg'); if(m) m.innerHTML = t; };
+  const fila = () => { try{ /* global DATA */ return DATA.find(r => r.n === x.n && !r.staff) || null; }catch(e){ return null; } };
+  const sinFila = () => msg('<span style="color:#B3261E">Guarda primero al invitado y recarga Staff para usar estos botones.</span>');
+  const marca = b => { b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1800); };
+  const copiaTxt = (t, ok) => { const f = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); ok(); }catch(e){} a.remove(); };
+    try{ navigator.clipboard.writeText(t).then(ok, f); }catch(e){ f(); } };
+  $('a_env').onclick = () => { const r = fila(); if(!r) return sinFila(); const tel = ($('e_tel').value || '').replace(/\D/g, '').slice(-10);
+    if(tel.length !== 10) return msg('<span style="color:#B3261E">Escribe un celular de 10 dígitos para enviar el itinerario.</span>');
+    let t = ''; try{ /* global invWa */ t = invWa(r); }catch(e){ return msg('<span style="color:#B3261E">No se pudo armar el texto de la invitación.</span>'); }
+    window.open(`https://wa.me/52${tel}?text=${encodeURIComponent(t)}`, '_blank', 'noopener'); marca($('a_env'));
+    msg(`Se abrió WhatsApp con la invitación de <b>${esc(tcase(x.n))}</b>.`); };
+  $('a_wa').onclick = () => { const r = fila(); if(!r) return sinFila(); let t = '';
+    try{ t = root.KO && root.KO.waSeg ? root.KO.waSeg(r) : invWa(r); }catch(e){ return msg('<span style="color:#B3261E">No se pudo armar el texto de WhatsApp.</span>'); }
+    copiaTxt(t, () => { marca($('a_wa')); msg(`<b>Texto de WhatsApp copiado</b> (${(t.length + (t.match(/\n/g) || []).length).toLocaleString('es-MX')} caracteres). Pégalo en el chat del invitado.`); }); };
+  $('a_ml').onclick = () => { const r = fila(); if(!r) return sinFila(); let asunto = ''; try{ /* global invAsunto */ asunto = invAsunto(r); }catch(e){}
+    const ok = () => { marca($('a_ml')); msg(`<b>Correo de invitación copiado con formato.</b> Pégalo en el cuerpo del correo.${asunto ? ` Asunto sugerido: <b>${esc(asunto)}</b>` : ''}`); };
+    let plano = ''; try{ /* global invTxt */ plano = invTxt(r); }catch(e){ return msg('<span style="color:#B3261E">No se pudo armar el correo de invitación.</span>'); }
+    try{ /* global vueloPropPNG, invHTML */ const html = Promise.resolve().then(() => vueloPropPNG(r)).catch(() => '').then(v => new Blob([invHTML(r, v)], {type: 'text/html'}));
+      navigator.clipboard.write([new ClipboardItem({'text/html': html, 'text/plain': new Blob([plano], {type: 'text/plain'})})]).then(ok, () => copiaTxt(plano, ok)); }
+    catch(e){ copiaTxt(plano, ok); } };
+}
 function edLeer(){
   const x = JSON.parse(JSON.stringify(ED.x)), y = JSON.parse(JSON.stringify(ED.y)), $ = id => document.getElementById(id), q = s => document.querySelector('#kxl ' + s);
   const ev = (x.ev || [])[0], E = kox()[ev] || {};
@@ -608,6 +641,10 @@ function edLeer(){
   const obs = $('e_obs').value.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
   x.notas = (x.notas || []).filter(n => n.k !== 'ko').concat(obs.map(t => ({k: 'ko', t})));
   x.com = $('e_com').value.trim();
+  const tel = ($('e_tel').value || '').replace(/\D/g, ''), mail = ($('e_mail').value || '').trim().toLowerCase(), fn = $('e_fn').value;
+  if(tel && tel.length < 10) throw new Error('El celular debe tener 10 dígitos.');
+  if(mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) throw new Error('Revisa el correo electrónico.');
+  x._ct = {tel: tel.slice(-10), mail}; if(fn) x.fn = fn; else delete x.fn;
   y.st = x.st; y.tipo = x.tipo;
   return {x, y};
 }
@@ -615,6 +652,10 @@ function edCambios(a, b, ya, yb){
   const ch = [], F = {st: 'Estatus', tipo: 'Cómo llega', cl: 'PNR', ci: 'Clave de aerolínea (llegada)', cr: 'Clave de aerolínea (regreso)', cd: 'Ciudad de origen', hab: 'Habitación', eq: 'Equipaje documentado', est: 'Estacionamiento', ext: 'Hotel de la noche extra', com: 'Comentario interno'};
   for(const k of ['c1', 'ida', 'reg', 'c2']) if(!legEq(a[k], b[k])) ch.push(`${LEGN[k]}: ${legTxt(a[k])} → ${legTxt(b[k])}`);
   for(const [k, t] of Object.entries(F)) if(String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k])) ch.push(`${t}: ${a[k] === '' || a[k] == null ? '—' : a[k]} → ${b[k] === '' || b[k] == null ? '—' : b[k]}`);
+  const c0 = ED.ct0 || {}, c1 = b._ct || c0;
+  if((c0.mail || '') !== (c1.mail || '')) ch.push(`Correo: ${c0.mail || '—'} → ${c1.mail || '—'}`);
+  if((c0.tel || '') !== (c1.tel || '')) ch.push(`Celular: ${c0.tel || '—'} → ${c1.tel || '—'}`);
+  if((a.fn || '') !== (b.fn || '')) ch.push(`Fecha de nacimiento: ${a.fn ? fcorta(a.fn) : '—'} → ${b.fn ? fcorta(b.fn) : '—'}`);
   if(!!a.vt !== !!b.vt) ch.push(`Traslado terrestre adicional (su ciudad ↔ aeropuerto): ${b.vt ? 'sí aplica' : 'no aplica'}`);
   if((a.pr || '') !== (b.pr || '') || (a.pr2 || '') !== (b.pr2 || '')) ch.push(`Pernocta por ruta: ${b.pr || b.pr2 ? [b.pr && 'llega ' + fcorta(b.pr), b.pr2 && 'regresa ' + fcorta(b.pr2)].filter(Boolean).join(' · ') : 'no aplica'}`);
   if(String(a.hs || '') !== String(b.hs || '') || !!a.hsOk !== !!b.hsOk || !!a.hsPag !== !!b.hsPag) ch.push(`Habitación sencilla: ${b.hs ? mx(amt(b.hs)) + ' por noche · ' + (b.hsPag ? 'pagada' : b.hsOk ? 'confirmada, pago pendiente' : 'opcional') : 'sin costo'}`);
@@ -652,7 +693,9 @@ async function edPublicar(x, y, n){
       const j = R.rep.filas.findIndex(r => N(r.n) === N(x.n)), yr = j >= 0 ? R.rep.filas[j] : {};
       if(d.rev !== ED.rev && ED.nuevo !== x.n && (!igual(T.filas[i], ED.orig) || CAMPOS.some(k => !igual(yr[k], (ED.origR || {})[k]))))
         throw new Error('Otra persona guardó cambios en este mismo invitado mientras editabas. Cierra y vuelve a abrirlo para ver lo más reciente.');
-      T.filas[i] = x;
+      const ct = x._ct, xs = Object.assign({}, x); delete xs._ct;
+      if(ct){ T.tel = T.tel || {}; T.mail = T.mail || {}; if(ct.tel) T.tel[x.n] = ct.tel; else delete T.tel[x.n]; if(ct.mail) T.mail[x.n] = ct.mail; else delete T.mail[x.n]; }
+      T.filas[i] = xs;
       if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
       catAll(T, R);
       out = await armar(d, T, R, pw); out.via = 'staff-manual';

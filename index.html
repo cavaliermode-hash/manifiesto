@@ -3480,7 +3480,7 @@ const Staff_MIN = 60, Staff_MS = Staff_MIN * 60000;
 const stfSes = () => { try{ const v = JSON.parse(sessionStorage.getItem('stf') || 'null'); return v && Date.now() - v.t < Staff_MS ? v : null; }catch(e){ return null; } };
 const stfSave = pw => { try{ sessionStorage.setItem('stf', JSON.stringify({pw: pw || (stfSes() || {}).pw || '', t: Date.now()})); }catch(e){} };
 const stfEnd = () => { try{ sessionStorage.removeItem('stf'); }catch(e){} TEL = {}; MAIL = {}; CFG = {}; DATA = DATA.filter(r => !r.staff); };
-async function stfTel(pw){ if(PACK && PACK.tel && !Object.keys(TEL).length){ try{ const c = await Cifra.descifrar(PACK.tel, pw); TEL = c.tel || {}; MAIL = c.mail || {}; CFG = c.cfg || {};
+async function stfTel(pw){ if(PACK && PACK.tel && !Object.keys(TEL).length){ try{ const c = await Cifra.descifrar(PACK.tel, pw); TEL = c.tel || {}; MAIL = c.mail || {}; CFG = c.cfg || {}; if(/(^|\.)manifiestodevuelos\.net$/i.test(location.hostname)){ CFG = Object.assign({}, CFG); delete CFG.ag; delete CFG.firma; } /* .net: sin la firma ni la agencia del .com en invitaciones y confirmaciones */
     if(c.filas){ DATA = c.filas; llegadaPrevia(DATA); init(); } // lista completa de invitados: solo con la contraseña Staff
     if(!SYNC.key) syncStart(pw + '|' + location.hostname.replace(/^www\./, '')); /* marcas de Check-in / No show iguales en todos los dispositivos */
     staffAdd(c.staff || []); }catch(e){ TEL = {}; MAIL = {}; } } }

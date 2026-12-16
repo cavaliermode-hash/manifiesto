@@ -37,6 +37,8 @@
   document.documentElement.classList.add('tema-net');
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap'; document.head.appendChild(l);
   var mc = document.querySelector('meta[name="theme-color"]'); if(mc) mc.content = '#E7068C';
+  /* ícono de la pestaña y del celular en magenta */
+  document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(function(k){ var h = k.getAttribute('href') || ''; if(!/-net\.png/.test(h)) k.setAttribute('href', h.replace(/(favicon|apple-touch-icon|icon-192|icon-512)\.png/, '$1-net.png')); });
   todo();
   document.addEventListener('DOMContentLoaded', function(){ todo(); });
   new MutationObserver(function(ms){ ms.forEach(function(m){

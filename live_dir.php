@@ -6,8 +6,8 @@ if (count(get_included_files()) === 1) { http_response_code(404); exit; }
 /* Dominio que atiende esta petición: cada dominio guarda y sirve su propia información con el mismo sistema. */
 function dom_key() { $h = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '')); return preg_match('/(^|\.)manifiestodevuelos\.net$/', $h) ? 'net' : 'com'; }
 function dom_ok() { $h = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '')); return preg_match('/(^|\.)manifiestodevuelos\.(com|net)$/', $h) || in_array($h, ['localhost', '127.0.0.1'], true); }
-/* Datos del evento de cada dominio en el repositorio: .com en eventos/com/, .net en eventos/net/ (si aún no existe, el data.json de la raíz). */
-function repo_data() { $d = dom_key(); $p = __DIR__ . "/eventos/$d/data.json"; return ($d === 'net' && !file_exists($p)) ? __DIR__ . '/data.json' : $p; }
+/* Datos del evento de cada dominio en el repositorio: .com en eventos/com/, .net en eventos/net/ (el .net arranca sin eventos). */
+function repo_data() { return __DIR__ . '/eventos/' . dom_key() . '/data.json'; }
 /* Carpeta de eventos capturados desde el Panel: la del .com se queda como estaba (eventos); el .net usa eventos-net. */
 function eventos_sub() { return dom_key() === 'net' ? 'eventos-net' : 'eventos'; }
 function live_rev($p) { if (!file_exists($p)) return 0; $j = json_decode(@file_get_contents($p), true); return is_array($j) ? (int)($j['rev'] ?? 0) : 0; }

@@ -306,6 +306,8 @@ const EVENTOS = [
   {n: 'Kick Off 2027 · KO WSG', slug: 'WSG2027', padre: 'KickOff2027', grupo: 'KO WSG', estado: 'prep', nota: 'Pendiente: información de invitados, vuelos y hospedaje.', sedes: [['WSG', 'Fechas y sede por confirmar']],
    h: '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a'}
 ];
+/* El .net es independiente del .com: usa el mismo sistema pero sin los eventos fijos del .com (arranca vacío; sus eventos se crean desde el Panel) */
+if(/(^|\.)manifiestodevuelos\.net$/i.test(location.hostname)) EVENTOS.length = 0;
 /* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
 const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
 const listo = e => !!(e.slug && !e.padre && !e.fijo && (e.av || 0) >= 3 && SRV.some(x => x.slug === e.slug)); /* evento nuevo ya guardado: se habilitan Telemarketing, Itinerarios y Reporte */

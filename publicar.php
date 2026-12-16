@@ -8,16 +8,18 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 
-const PUB_KEY_HASH = '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a';
+const PUB_KEY_HASH_COM = '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a';
+const PUB_KEY_HASH_NET = 'a994f918cf20258c7b6b8c94f533ff538d525d3b0b2403d749fb96d080747382'; /* el .net tiene su propia contraseña de Staff (aquí solo su huella) */
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
 
 require __DIR__ . '/live_dir.php';
 if (!dom_ok()) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com y manifiestodevuelos.net']);
 $dom = dom_key(); /* cada dominio publica y guarda su propia información */
+$keyHash = $dom === 'net' ? PUB_KEY_HASH_NET : PUB_KEY_HASH_COM;
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'Método no permitido']);
 
 $k = strtolower(trim($_SERVER['HTTP_X_KEY'] ?? ''));
-if ($k === '' || !hash_equals(PUB_KEY_HASH, hash('sha256', $k))) { sleep(2); out(403, ['error' => 'Contraseña incorrecta']); }
+if ($k === '' || !hash_equals($keyHash, hash('sha256', $k))) { sleep(2); out(403, ['error' => 'Contraseña incorrecta']); }
 
 $raw = file_get_contents('php://input');
 if ($raw === false || strlen($raw) < 100) out(400, ['error' => 'Datos vacíos']);

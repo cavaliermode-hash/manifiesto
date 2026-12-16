@@ -7,7 +7,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
 
-const STAFF_KEY_HASH = '4684b1298abc6d74b83862900aa926868b5381fe059b7b06e1dfd3874a27c94f';
+const STAFF_KEY_HASH_COM = '4684b1298abc6d74b83862900aa926868b5381fe059b7b06e1dfd3874a27c94f';
+const STAFF_KEY_HASH_NET = '9d520202863644bcddfcfb8229c1c924636063c953a1fa985c441dd67b8ec1b1'; /* llave de Staff del .net (solo su huella) */
 $host = strtolower($_SERVER['HTTP_HOST'] ?? '');
 $dom = preg_match('/(^|\.)manifiestodevuelos\.com$/', $host) ? 'com' : 'net';
 $dir = __DIR__ . '/_resp';
@@ -17,7 +18,7 @@ $file = "$dir/$dom.json";
 
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
 function leer($file) { if (!file_exists($file)) return []; $j = json_decode(@file_get_contents($file), true); return is_array($j) ? $j : []; }
-function staff_ok() { $k = $_SERVER['HTTP_X_KEY'] ?? ''; return $k !== '' && hash_equals(STAFF_KEY_HASH, hash('sha256', $k)); }
+function staff_ok() { global $dom; $k = $_SERVER['HTTP_X_KEY'] ?? ''; return $k !== '' && hash_equals($dom === 'net' ? STAFF_KEY_HASH_NET : STAFF_KEY_HASH_COM, hash('sha256', $k)); }
 function existe_id($id, $dom) { /* el identificador debe pertenecer a un invitado publicado en ese dominio */
   require_once __DIR__ . '/live_dir.php';
   $ps = [repo_data(), __DIR__ . "/_live/$dom.json", live_dir() . "/$dom.json"];

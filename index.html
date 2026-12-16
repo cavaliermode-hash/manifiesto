@@ -3823,7 +3823,7 @@ $('#ccopy').addEventListener('click', async () => { const t = ctlResumen();
 $('#cprint').addEventListener('click', () => window.print());
 /* .com /staff tiene su propia contraseña; /telemarketing y el .net conservan la del equipo */
 const STF_COM = STAFF && !TELEMK && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search));
-const RESET_H = STF_COM ? '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' : '08eefd8fb75d26d53d50caa85b482d550ce8122d405b632294102ddd4f0e6f35'; // contraseña del equipo Staff (se compara sin mayúsculas)
+const RESET_H = /(^|\.)manifiestodevuelos\.net$/i.test(location.hostname) ? 'a994f918cf20258c7b6b8c94f533ff538d525d3b0b2403d749fb96d080747382' /* Staff del .net: su propia contraseña */ : STF_COM ? '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' : '08eefd8fb75d26d53d50caa85b482d550ce8122d405b632294102ddd4f0e6f35'; // contraseña del equipo Staff (se compara sin mayúsculas)
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 $('#creset').addEventListener('click', async () => {
   const pw = await askPw('Para borrar las marcas de ' + (CTL.tab === 'lle' ? 'Llegadas' : 'Salidas') + ' escribe la contraseña:');

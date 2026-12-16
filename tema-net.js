@@ -26,7 +26,11 @@
       var v = conv(+r, +g, +b); return v ? (a ? 'rgba(' : 'rgb(') + v.map(Math.round).join(',') + (a || '') + ')' : m; });
     return t.replace(/"Barlow Condensed"/g, '"Poppins"').replace(/"Barlow"/g, '"Poppins"'); };
   var ATR = ['style', 'fill', 'stroke', 'stop-color', 'color', 'bgcolor'];
-  var hoja = function(s){ if(s.dataset.tn) return; var t = s.textContent, n = tr(t); if(n !== t) s.textContent = n; s.dataset.tn = '1'; };
+  /* Hojas de estilo: se cambian solo los VALORES de cada regla (nunca los selectores, p. ej. #acc o #add, que parecen colores) */
+  var reglas = function(L){ for(var i = 0; i < L.length; i++){ var r = L[i];
+    if(r.style) for(var j = 0; j < r.style.length; j++){ var k = r.style[j], v = r.style.getPropertyValue(k), n = tr(v); if(n !== v) r.style.setProperty(k, n, r.style.getPropertyPriority(k)); }
+    if(r.cssRules) reglas(r.cssRules); } };
+  var hoja = function(s){ if(s.dataset.tn || !s.sheet) return; try{ reglas(s.sheet.cssRules); s.dataset.tn = '1'; }catch(e){} };
   var elem = function(el){ for(var i = 0; i < ATR.length; i++){ var v = el.getAttribute(ATR[i]); if(v){ var n = tr(v); if(n !== v) el.setAttribute(ATR[i], n); } } };
   var SEL = 'style,[style],[fill],[stroke],[stop-color],[color],[bgcolor]';
   var todo = function(r){ (r || document).querySelectorAll(SEL).forEach(function(el){ if(el.tagName === 'STYLE') hoja(el); else elem(el); }); };

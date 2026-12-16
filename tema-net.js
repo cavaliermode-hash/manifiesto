@@ -1,5 +1,5 @@
-/* Tema del .net: misma plataforma que el .com con paleta magenta (color de referencia #E7068C) y tipografía Poppins.
-   Solo cambia colores y letra en este dominio; el .com no se toca. Para verlo en otro dominio: ?tema=net
+/* Tema del .net: misma plataforma, letra y diseño que el .com; solo cambia la paleta a magenta (color de referencia #E7068C).
+   El .com no se toca. Para verlo en otro dominio: ?tema=net
    Los verdes de la página pasan a magenta conservando su claridad; los principales tienen un tono fijo. */
 (function(){
   'use strict';
@@ -24,7 +24,7 @@
       return v ? '#' + hex(v[0]) + hex(v[1]) + hex(v[2]) : m; });
     t = t.replace(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(,[^)]*)?\)/g, function(m, r, g, b, a){
       var v = conv(+r, +g, +b); return v ? (a ? 'rgba(' : 'rgb(') + v.map(Math.round).join(',') + (a || '') + ')' : m; });
-    return t.replace(/"Barlow Condensed"/g, '"Poppins"').replace(/"Barlow"/g, '"Poppins"'); };
+    return t; };
   var ATR = ['style', 'fill', 'stroke', 'stop-color', 'color', 'bgcolor'];
   /* Hojas de estilo: se cambian solo los VALORES de cada regla (nunca los selectores, p. ej. #acc o #add, que parecen colores) */
   var reglas = function(L){ for(var i = 0; i < L.length; i++){ var r = L[i];
@@ -35,7 +35,6 @@
   var SEL = 'style,[style],[fill],[stroke],[stop-color],[color],[bgcolor]';
   var todo = function(r){ (r || document).querySelectorAll(SEL).forEach(function(el){ if(el.tagName === 'STYLE') hoja(el); else elem(el); }); };
   document.documentElement.classList.add('tema-net');
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap'; document.head.appendChild(l);
   var mc = document.querySelector('meta[name="theme-color"]'); if(mc) mc.content = '#E7068C';
   /* ícono de la pestaña y del celular en magenta */
   document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach(function(k){ var h = k.getAttribute('href') || ''; if(!/-net\.png/.test(h)) k.setAttribute('href', h.replace(/(favicon|apple-touch-icon|icon-192|icon-512)\.png/, '$1-net.png')); });

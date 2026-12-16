@@ -1,13 +1,15 @@
 <?php
-/* data.json del .com: sirve la versión más reciente entre la publicada desde el repositorio (eventos/com/data.json)
-   y la publicada desde /staff con "Actualizar desde Excel" (_live/com.json), comparando su número de revisión. */
+/* data.json de cada dominio (.com y .net, cada uno con su propia información): sirve la versión más reciente entre la del
+   repositorio (eventos/com/data.json o eventos/net/data.json) y la publicada desde /staff con "Actualizar desde Excel"
+   (com.json / net.json en la carpeta de datos), comparando su número de revisión. */
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-cache');
 header('X-Robots-Tag: noindex, nofollow');
-$repo = __DIR__ . '/eventos/com/data.json';
 require __DIR__ . '/live_dir.php';
-$live = live_dir() . '/com.json';
-if (live_rev(__DIR__ . '/_live/com.json') > live_rev($live)) $live = __DIR__ . '/_live/com.json';
+$dom = dom_key();
+$repo = repo_data();
+$live = live_dir() . "/$dom.json";
+if (live_rev(__DIR__ . "/_live/$dom.json") > live_rev($live)) $live = __DIR__ . "/_live/$dom.json";
 $r = @file_get_contents($repo);
 $l = file_exists($live) ? @file_get_contents($live) : false;
 if ($l !== false) {

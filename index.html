@@ -1446,15 +1446,15 @@ h2,.cday{font-weight:600!important}
 <div id="pwm" class="pwm" role="dialog" aria-modal="true" aria-labelledby="pwm-t" hidden></div>
 <script>
 /* Accesos internos (Staff y Reporte) solo en /staff: la página pública no muestra pestañas internas ni campos de acceso */
-const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
+const TELEMK = /\/telemarketing(\.html)?\/?$/i.test(location.pathname) && (/(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)); // /telemarketing (.com): lo mismo que Staff
 const KOTM = /\/[a-z0-9]+telemarketing\/?$/i.test(location.pathname); // /KickOff2027telemarketing: Telemarketing del evento (pide contraseña de Staff si no hay sesión)
 const STAFF = /\/staff(\.html)?\/?$/i.test(location.pathname) || TELEMK || KOTM;
 const REPORTE = /\/([a-z0-9]+)?reporte(\.html)?\/?$/i.test(location.pathname); // vista para el cliente: solo el Reporte (contraseña de Reporte), sin Staff ni datos de contacto
 /* .com: Staff y Telemarketing ya no se abren escribiendo la dirección; solo desde el botón Telemarketing del Panel de eventos (Entrar como Staff) */
-if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) && !/[?&](tm|app)=1/.test(location.search)) location.replace('/#staff');
+if(STAFF && !KOTM && /(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) && !/[?&](tm|app)=1/.test(location.search)) location.replace('/#staff');
 (function(){ const nav = document.querySelector('.tabs[role="tablist"]');
   if(!STAFF && !REPORTE){ if(nav) nav.hidden = true; return; }
-  const KOCOM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
+  const KOCOM = /(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
   const volver = (u = '/#panel') => { const ey = document.querySelector('header.board .eyebrow'); if(ey) ey.innerHTML = '<a ' + (u === '/#panel' ? '' : 'onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" ') + 'href="' + u + '" class="tmback" style="color:inherit;text-decoration:none" title="Regresar al menú de eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span>Regresar a eventos</span></a>' + (KOCOM ? '<a href="/" class="tmsalir" onclick="try{sessionStorage.removeItem(\'stf\')}catch(e){}" title="Salir de la plataforma" aria-label="Salir de la plataforma"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Salir</span></a>' : ''); if(ey && KOCOM) ey.classList.add('tmbar'); };
   if(REPORTE){ document.title = 'Reporte · ConoceMet'; document.body.classList.add('solorep', 'vctl'); if(nav) nav.hidden = true;
     if(KOCOM){ document.title = 'Reporte del cliente · Kick Off 2027'; volver('/#panel'); /* el Reporte regresa al menú de eventos (Todos) si hay sesión de Staff; si no, a la página principal */
@@ -3468,7 +3468,7 @@ function askPw(msg){
     const esc = e => { if(e.key === 'Escape') (document.documentElement.classList.contains('tmload') ? $('#pwm-c').onclick() : done(null)); };
     document.addEventListener('keydown', esc);
     f.onsubmit = async e => { e.preventDefault(); let v = i.value; if(window.Cifra && Cifra.staff){ const k = await Cifra.staff(v); if(k === '') v = '\u0000'; else if(k) v = k; } done(v); }; /* .com: contraseña nueva de Staff; la anterior ya no entra */
-    const sal = () => { const tm = document.documentElement.classList.contains('tmload'); done(null); if(tm || (REPORTE && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)))) location.href = '/#staff'; }; $('#pwm-c').onclick = sal; /* .com: Cancelar en el Reporte o en Telemarketing regresa al acceso de Staff */ /* .com: Cancelar en el Reporte regresa al menú de eventos */
+    const sal = () => { const tm = document.documentElement.classList.contains('tmload'); done(null); if(tm || (REPORTE && (/(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search)))) location.href = '/#staff'; }; $('#pwm-c').onclick = sal; /* .com: Cancelar en el Reporte o en Telemarketing regresa al acceso de Staff */ /* .com: Cancelar en el Reporte regresa al menú de eventos */
     m.onclick = e => { if(e.target === m && !document.documentElement.classList.contains('tmload')) done(null); };
   });
 }
@@ -3822,7 +3822,7 @@ $('#ccopy').addEventListener('click', async () => { const t = ctlResumen();
   $('#cmsg').textContent = 'Resumen copiado. Pégalo en WhatsApp.'; });
 $('#cprint').addEventListener('click', () => window.print());
 /* .com /staff tiene su propia contraseña; /telemarketing y el .net conservan la del equipo */
-const STF_COM = STAFF && !TELEMK && (/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search));
+const STF_COM = STAFF && !TELEMK && (/(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search));
 const RESET_H = STF_COM ? '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a' : '08eefd8fb75d26d53d50caa85b482d550ce8122d405b632294102ddd4f0e6f35'; // contraseña del equipo Staff (se compara sin mayúsculas)
 async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 $('#creset').addEventListener('click', async () => {
@@ -4021,7 +4021,7 @@ const I = {
   local:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/>',
   cuenta:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
   tot:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>'};
-const KOCOM_ = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
+const KOCOM_ = /(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
 const L = {cla:'Claves', lle:'Llegadas', sal:'Salidas', pyt:KOCOM_ ? 'Servicio' : 'Traslados', con:'Concentrado', nom:'Nombres', vuelo:'Vuelos', terrestre:'Terrestres', local:'Locales', cuenta:'Por su cuenta', tot:'Totales'};
 const T = {pyt: KOCOM_ ? 'Servicio y hospedaje' : 'Traslados y pernoctas'};
 const deco = () => document.querySelectorAll('nav.vsub [data-tab], #rep .rmode [data-rv]').forEach(b => { const k = b.dataset.tab || b.dataset.rv; if(b.dataset.sb === k || !I[k]) return; b.dataset.sb = k;
@@ -4032,7 +4032,7 @@ document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : g
 
 /* ===== Selector de eventos del .com (KO Promotores / KO Agentes) ===== */
 (() => {
-const ES_COM = /(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
+const ES_COM = /(^|\.)manifiestodevuelos\.(com|net)$/i.test(location.hostname) || /[?&]ko=1/.test(location.search);
 if(!ES_COM) return; const SEL = !REPORTE;
 const EVK = [
   {k:'promotores', n:'KO Promotores', d:'Lunes 18 y martes 19 de enero de 2027', c:'#126B30', sede:'Hotel Hyatt Regency Ciudad de México', dir:'Campos Elíseos 204, Polanco, Miguel Hidalgo, CDMX', ag:[
@@ -4330,7 +4330,7 @@ const koTxt = (r, e, md) => { const x = kXr(r, e), b = t => md ? `*${t}*` : t, L
     if(r.pe || r.vu || r.tc != null){ L.push('', `▸ ${b('HOSPEDAJE')}`, `• Hotel: ${e.sede}`, `• Check-in: ${x.ci}`, `• Check-out: ${x.co}`, `• Noches: ${x.noches}`); if(r.hs) L.push(`• ${r.hs}`); } }
   (r.notas || []).filter(n => n.k === 'ko').forEach(n => L.push('', n.t));
   if(e.ag){ L.push('', `▸ ${b('PROGRAMA DEL EVENTO')}`); e.ag.forEach(([dia, A, dc]) => { L.push(b(dia) + (dc ? ` (${dc})` : '')); A.forEach(([h, t]) => L.push(`• ${h} ${t}`)); }); L.push('Agenda sujeta a cambios.'); }
-  L.push('', `Consulte su itinerario en www.manifiestodevuelos.com/KickOff2027 con su nombre completo.`, '', `Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en ${b(e.n + ' 2027')}.`, '', (CFG && CFG.yo) || '', (CFG && CFG.firma) || '');
+  L.push('', `Consulte su itinerario en www.${location.hostname.replace(/^www\./, '') || 'manifiestodevuelos.com'}/KickOff2027 con su nombre completo.`, '', `Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en ${b(e.n + ' 2027')}.`, '', (CFG && CFG.yo) || '', (CFG && CFG.firma) || '');
   return L.join('\n').replace(/\n{3,}/g, '\n\n').trim(); };
 /* HTML para correo (estilos en línea, compatible con Outlook) */
 const koMail = (r, e) => { const x = kXr(r, e), F = 'font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#222', G = '#126B30';
@@ -4349,7 +4349,7 @@ const koMail = (r, e) => { const x = kXr(r, e), F = 'font-family:Calibri,Arial,s
   (r.notas || []).filter(n => n.k === 'ko').forEach(n => { h += p(`<i>${esc2(n.t)}</i>`); });
   if(e.ag){ h += `<tr><td style="padding:10px 0 4px"><p style="${F};font-weight:bold;color:${G};margin:0">Programa del evento</p></td></tr>`;
     e.ag.forEach(([dia, A, dc]) => { h += p(`<b>${dia}</b>${dc ? ` · ${dc}` : ''}<br>${A.map(([hh, t]) => `${hh} · ${t}`).join('<br>')}`); }); h += p('<i>Agenda sujeta a cambios.</i>'); }
-  h += p('&nbsp;') + p(`Puede consultar su itinerario en <b>www.manifiestodevuelos.com/KickOff2027</b> con su nombre completo.`) + p(`Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.`);
+  h += p('&nbsp;') + p(`Puede consultar su itinerario en <b>www.${location.hostname.replace(/^www\./, '') || 'manifiestodevuelos.com'}/KickOff2027</b> con su nombre completo.`) + p(`Quedamos a sus órdenes para cualquier duda. Será un gusto contar con su presencia en <b>${e.n} 2027</b>.`);
   h += p('&nbsp;') + p(`${esc2((CFG && CFG.yo) || '')}<br>${esc2((CFG && CFG.firma) || '')}`) + '</table>';
   return h; };
 /* Invitación y confirmación del .com con el MISMO diseño del .net (ConoceMet): Calibri 11, barras verdes, bloques amarillos,

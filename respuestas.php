@@ -19,7 +19,8 @@ function out($code, $data) { http_response_code($code); echo json_encode($data, 
 function leer($file) { if (!file_exists($file)) return []; $j = json_decode(@file_get_contents($file), true); return is_array($j) ? $j : []; }
 function staff_ok() { $k = $_SERVER['HTTP_X_KEY'] ?? ''; return $k !== '' && hash_equals(STAFF_KEY_HASH, hash('sha256', $k)); }
 function existe_id($id, $dom) { /* el identificador debe pertenecer a un invitado publicado en ese dominio */
-  $ps = $dom === 'com' ? [__DIR__ . '/eventos/com/data.json', __DIR__ . '/_live/com.json'] : [__DIR__ . '/data.json'];
+  require_once __DIR__ . '/live_dir.php';
+  $ps = [repo_data(), __DIR__ . "/_live/$dom.json", live_dir() . "/$dom.json"];
   foreach ($ps as $p) { $d = json_decode(@file_get_contents($p), true); if (is_array($d) && isset($d['pub'][$id])) return true; }
   return false; }
 

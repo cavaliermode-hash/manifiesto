@@ -12,11 +12,9 @@ header('X-Robots-Tag: noindex, nofollow');
 const PUB_KEY_HASH = '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a';
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 
-$host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
-if (!preg_match('/(^|\.)manifiestodevuelos\.com$/', $host) && !in_array($host, ['localhost', '127.0.0.1'], true)) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com']);
-
 require __DIR__ . '/live_dir.php';
-$dir = live_dir() . '/eventos'; /* fuera de la carpeta pública: no se borra al redistribuir */
+if (!dom_ok()) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com y manifiestodevuelos.net']);
+$dir = live_dir() . '/' . eventos_sub(); /* cada dominio con sus propios eventos */ /* fuera de la carpeta pública: no se borra al redistribuir */
 if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
 $okSlug = fn($s) => is_string($s) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $s);
 

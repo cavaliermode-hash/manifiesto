@@ -1,5 +1,5 @@
 <?php
-/* Publicación desde /staff del .com ("Actualizar desde Excel").
+/* Publicación desde /staff del .com y del .net (cada dominio con su propia información) ("Actualizar desde Excel").
    - Recibe data.json ya cifrado en el navegador (este servidor nunca ve los datos en claro).
    - Solo acepta la contraseña del Staff del .com (aquí solo está su huella SHA-256).
    - Guarda en _live/com.json (carpeta bloqueada al público y fuera del repositorio, así no se borra al redistribuir)
@@ -11,8 +11,9 @@ header('X-Robots-Tag: noindex, nofollow');
 const PUB_KEY_HASH = '7254478b8b44412ebb7f8748968f98f338154d2f3c23e71fc2dcf2e54df2ca3a';
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
 
-$host = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
-if (!preg_match('/(^|\.)manifiestodevuelos\.com$/', $host) && !in_array($host, ['localhost', '127.0.0.1'], true)) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com']);
+require __DIR__ . '/live_dir.php';
+if (!dom_ok()) out(403, ['error' => 'Disponible solo en manifiestodevuelos.com y manifiestodevuelos.net']);
+$dom = dom_key(); /* cada dominio publica y guarda su propia información */
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') out(405, ['error' => 'Método no permitido']);
 
 $k = strtolower(trim($_SERVER['HTTP_X_KEY'] ?? ''));
@@ -33,21 +34,20 @@ if (!is_int($d['rev'] ?? null) || !is_string($d['actualizado'] ?? null)) out(400
 $ok = ['actualizado', 'app', 'evento', 'tel', 'rep', 'pub', 'repc', 'tel_s', 'rep_s', 'rev', 'via'];
 foreach (array_keys($d) as $c) if (!in_array($c, $ok, true)) unset($d[$c]);
 
-require __DIR__ . '/live_dir.php';
 $dir = live_dir(); /* fuera de la carpeta pública: no se borra al redistribuir */
 if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
-$f = "$dir/com.json";
+$f = "$dir/$dom.json";
 /* candado: un guardado a la vez; y solo se acepta si se armó sobre la versión vigente (si no, 409 y el navegador vuelve a leer y combina) */
 $lk = @fopen("$dir/.lock", 'c');
 if (!$lk || !flock($lk, LOCK_EX)) out(503, ['error' => 'El servidor está ocupado, intenta de nuevo']);
 $revDe = function ($p) { if (!file_exists($p)) return 0; $j = json_decode(@file_get_contents($p), true); return is_array($j) ? (int)($j['rev'] ?? 0) : 0; };
-$cur = max($revDe($f), $revDe(__DIR__ . '/_live/com.json'), $revDe(__DIR__ . '/eventos/com/data.json'));
+$cur = max($revDe($f), $revDe(__DIR__ . "/_live/$dom.json"), $revDe(repo_data()));
 $base = $_SERVER['HTTP_X_BASE_REV'] ?? '';
 if ($base !== '' && (int)$base !== $cur) out(409, ['error' => 'Alguien más guardó cambios mientras trabajabas', 'conflicto' => 1, 'rev' => $cur]);
 if ($d['rev'] <= $cur) $d['rev'] = $cur + 1;
 if (file_exists($f)) {
-  @copy($f, "$dir/hist/com-" . date('Ymd-His') . '.json');
-  $h = glob("$dir/hist/com-*.json"); sort($h); while (count($h) > 30) @unlink(array_shift($h));
+  @copy($f, "$dir/hist/$dom-" . date('Ymd-His') . '.json');
+  $h = glob("$dir/hist/$dom-*.json"); sort($h); while (count($h) > 30) @unlink(array_shift($h));
 }
 $tmp = "$f.tmp" . getmypid();
 if (@file_put_contents($tmp, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) out(500, ['error' => 'No se pudo guardar en el servidor']);

@@ -7,16 +7,17 @@ RewriteEngine On
 # Forzar HTTPS
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# .com: el buscador de itinerarios de cada evento vive en /NombreDelEvento (Staff y Telemarketing no cambian).
-# La raíz es la plataforma para organizadores; un link de invitado con datos (?…) que llegue a la raíz va a la consulta del evento.
+# .com y .net: la raíz es la plataforma para organizadores, con el mismo sistema en los dos dominios y cada uno con su propia información.
+# El buscador de itinerarios de cada evento vive en /NombreDelEvento (hoy solo el .com: /KickOff2027).
+# En el .com, un link de invitado con datos (?…) que llegue a la raíz va a la consulta del evento.
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteCond %{QUERY_STRING} !^$
 RewriteCond %{QUERY_STRING} !^(v|utm_)
 RewriteRule ^$ /KickOff2027 [R=302,L]
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.(com|net)$ [NC]
 RewriteRule ^$ plataforma.html [L]
 # Reporte del cliente por evento: /KickOff2027reporte. El /reporte genérico ya no abre ningún evento: regresa a la portada.
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.(com|net)$ [NC]
 RewriteCond %{THE_REQUEST} \s/reporte(\.html)?/?[\s?] [NC]
 RewriteRule ^reporte(\.html)?/?$ / [R=302,NC,L]
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
@@ -32,8 +33,8 @@ RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteRule ^kickoff2027/+$ /KickOff2027 [R=301,NC,L]
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteRule ^kickoff2027$ index.html [NC,L]
-# Cada dominio tiene su propio evento: el .com lee sus datos de eventos/com/ o de lo publicado desde /staff (datos.php elige el más reciente; el .net usa los de la raíz)
-RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
+# Cada dominio tiene su propia información: datos.php sirve eventos/com/ o eventos/net/ (o lo publicado desde /staff en ese dominio, si es más reciente)
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.(com|net)$ [NC]
 RewriteRule ^data\.json$ datos.php [L]
 # /staff -> staff.html (y cualquier /pagina -> pagina.html si existe)
 RewriteCond %{REQUEST_FILENAME} !-f

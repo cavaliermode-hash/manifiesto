@@ -142,7 +142,9 @@ h3.emh{font:600 17px var(--body);color:var(--green);margin:16px 0 6px}table.emt 
 <main class="wrap" id="app"><p class="muted" style="padding:30px 0">Cargando…</p></main>
 <footer id="pie">No solicitamos contraseñas de otros servicios ni datos de pago · <a href="/privacidad.html">Aviso de privacidad</a> · <a href="/terminos.html">Términos y Condiciones</a></footer>
 <script>
-const Q = new URLSearchParams(location.search), SLUG = (Q.get('e') || '').replace(/[^A-Za-z0-9-]/g, ''), VISTA = Q.get('v') || '';
+/* Link por ruta, igual que en el .com: /Evento (invitados), /Eventoreporte (cliente) y /Eventotelemarketing (Staff). También acepta ?e=Evento&v=rep|tm */
+const Q = new URLSearchParams(location.search), RUTA = /^\/([A-Za-z0-9-]{2,40}?)(reporte|telemarketing)?\/?$/i.exec(location.pathname);
+const SLUG = (Q.get('e') || (RUTA ? RUTA[1] : '')).replace(/[^A-Za-z0-9-]/g, ''), VISTA = Q.get('v') || (RUTA && RUTA[2] ? (/^rep/i.test(RUTA[2]) ? 'rep' : 'tm') : '');
 const $ = id => document.getElementById(id), app = $('app');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const {tit, nrm, M} = EvPub;
@@ -155,11 +157,13 @@ const avisoCli = cli => { const c = String(cli || '').trim(); $('h_s').textConte
 const pie = (n, pars, cli) => { const L = [...new Set((pars || []).map(x => String(x || '').trim()).filter(Boolean))], lista = L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L.join(''), c = String(cli || '').trim();
   const q = `?ev=${encodeURIComponent(n || '')}&par=${encodeURIComponent(L.join('|'))}&cli=${encodeURIComponent(c)}`;
   $('pie').innerHTML = `Sitio informativo operado por la agencia de viajes que coordina el evento ${esc(n)}${lista ? ` (${esc(lista)})` : ''} para que sus invitados consulten su itinerario. No es un sitio oficial de ${c ? esc(c) : 'la empresa organizadora'} ni de ninguna aerolínea, y no solicita contraseñas de otros servicios ni datos de pago. · <a href="/privacidad.html${q}">Aviso de privacidad</a> · <a href="/terminos.html${q}">Términos y Condiciones</a>`; };
-const URL_INV = () => location.origin + '/evento.html?e=' + encodeURIComponent(SLUG);
+const URL_INV = () => location.origin + '/' + encodeURIComponent(SLUG);
 
 /* ---------------- Itinerarios (público) ---------------- */
 async function publico(){
-  let P; try{ const r = await fetch('/eventos.php?p=' + encodeURIComponent(SLUG), {cache: 'no-store'}); P = await r.json(); if(!r.ok) throw new Error(P.error || 'No encontrado'); }
+  let P; try{ const r = await fetch('/eventos.php?p=' + encodeURIComponent(SLUG), {cache: 'no-store'}); P = await r.json();
+    if(r.status === 404 && RUTA && !Q.get('e') && /no encontrado/i.test(P.error || '')){ location.replace(/(^|\.)manifiestodevuelos\.com$/i.test(location.hostname) ? '/KickOff2027' : '/'); return; } /* dirección que no es de ningún evento: igual que la página 404 */
+    if(!r.ok) throw new Error(P.error || 'No encontrado'); }
   catch(e){ app.innerHTML = `<div class="card" style="margin:30px 0"><h3>Itinerario no disponible</h3><p class="muted">${esc(e.message)}. Si eres organizador, entra al Panel y guarda el evento para publicarlo.</p></div>`; return; }
   const I = P.pub.info; document.title = `Itinerarios de viaje · ${I.n}`; avisoCli(I.cli); pie(I.n, [I.par, ...Object.values(P.pub.sub || {}).map(z => z.n)], I.cli);
   const sede = I.sedes[0] || {};

@@ -8,7 +8,7 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # .com y .net: la raíz es la plataforma para organizadores, con el mismo sistema en los dos dominios y cada uno con su propia información.
-# El buscador de itinerarios de cada evento vive en /NombreDelEvento (hoy solo el .com: /KickOff2027).
+# El buscador de itinerarios de cada evento vive en /NombreDelEvento (Kick Off fijo en el .com: /KickOff2027; los eventos de la Plataforma en ambos dominios).
 # En el .com, un link de invitado con datos (?…) que llegue a la raíz va a la consulta del evento.
 RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.com$ [NC]
 RewriteCond %{QUERY_STRING} !^$
@@ -41,6 +41,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
+# Eventos creados en la Plataforma (.com y .net): link por ruta con el nombre del evento
+#   /Evento -> itinerarios para invitados · /Eventoreporte -> reporte del cliente · /Eventotelemarketing -> Staff
+RewriteCond %{HTTP_HOST} (^|\.)manifiestodevuelos\.(com|net)$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^[A-Za-z0-9-]{2,60}/?$ evento.html [L]
 # No servir archivos internos del repositorio
 RewriteRule ^(\.git|README\.md|netlify\.toml|CNAME|_resp|_live|live_dir\.php) - [F,L]
 

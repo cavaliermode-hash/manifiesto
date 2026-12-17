@@ -19,16 +19,19 @@ $dir = live_dir() . '/' . eventos_sub(); /* cada dominio con sus propios eventos
 $keyHash = dom_key() === 'net' ? PUB_KEY_HASH_NET : PUB_KEY_HASH_COM; /* contraseña de Staff de este dominio */
 if (!is_dir("$dir/hist")) @mkdir("$dir/hist", 0750, true);
 $okSlug = fn($s) => is_string($s) && preg_match('/^[A-Za-z0-9-]{2,40}$/', $s);
+/* el link por ruta puede escribirse con otras mayúsculas (/lilly2027 = /Lilly2027): se busca el evento sin distinguirlas */
+$canon = function ($s) use ($dir, $okSlug) { if (!$okSlug($s) || file_exists("$dir/$s.json")) return $s;
+  foreach (glob("$dir/*.json") ?: [] as $f) { $b = basename($f, '.json'); if (strcasecmp($b, $s) === 0) return $b; } return $s; };
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
   if (isset($_GET['e'])) {
-    $s = $_GET['e'];
+    $s = $canon($_GET['e']);
     if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
     $j = json_decode(@file_get_contents("$dir/$s.json"), true);
     out(200, ['slug' => $s, 'enc' => $j['enc'] ?? null, 'rev' => $j['rev'] ?? 0]);
   }
   if (isset($_GET['p'])) { /* página pública del evento: información general + itinerarios cifrados por nombre */
-    $s = $_GET['p'];
+    $s = $canon($_GET['p']);
     if (!$okSlug($s) || !file_exists("$dir/$s.json")) out(404, ['error' => 'Evento no encontrado']);
     $j = json_decode(@file_get_contents("$dir/$s.json"), true);
     if (empty($j['pub'])) out(404, ['error' => 'Este evento aún no está publicado']);

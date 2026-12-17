@@ -313,7 +313,7 @@ if(/(^|\.)manifiestodevuelos\.net$/i.test(location.hostname)) EVENTOS.length = 0
 /* Un evento pasa a Pasados automáticamente al día siguiente de su fecha final (fin: 'AAAA-MM-DD') */
 const HOY = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
 const listo = e => !!(e.slug && !e.padre && !e.fijo && (e.av || 0) >= 3 && SRV.some(x => x.slug === e.slug)); /* evento nuevo ya guardado: se habilitan Telemarketing, Itinerarios y Reporte */
-const evLinks = e => { if(listo(e)){ const u = '/evento.html?e=' + encodeURIComponent(e.slug); e.tm = u + '&v=tm'; e.inv = u; e.rep = u + '&v=rep'; } return e; };
+const evLinks = e => { if(listo(e)){ const u = '/' + encodeURIComponent(e.slug); e.tm = u + 'telemarketing'; e.inv = u; e.rep = u + 'reporte'; } return e; }; /* links por ruta, como en el .com: /Evento, /Eventoreporte, /Eventotelemarketing */
 const est = e => e.fin && e.fin < HOY ? 'pas' : e.estado === 'prep' && !listo(e) ? 'prep' : 'act';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* Eventos públicos: los fijos en curso + los que el Staff va capturando (resumen público de eventos.php) */

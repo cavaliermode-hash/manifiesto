@@ -415,7 +415,7 @@ function cssEd(){ css(); if(document.getElementById('kxe-css')) return; const s 
 #kxl .gdst{border:1px solid #D9E3DC;border-radius:10px;overflow:hidden}#kxl .gdst>div{display:grid;grid-template-columns:90px 70px 1.4fr .6fr .6fr .6fr .7fr;gap:8px;padding:8px 12px;font-size:14px;align-items:center}#kxl .gdst>div:nth-child(odd){background:#F4F7F5}
 #kxl .gtag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;justify-self:start}#kxl .gtag.ida{background:#0F5A2E;color:#fff}#kxl .gtag.reg{background:#7A4B00;color:#fff}
 #kxl .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kxl .picker{max-height:340px;overflow:auto;border:1px solid #D9E3DC;border-radius:10px}#kxl .picker button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #EEF3F0;border-radius:0;background:#fff;color:#16301F;font-weight:500;text-align:left}
-#kxl .picker button:hover{background:#E8F2EB}#kxl .picker small{color:#5C6B66}
+#kxl .picker button:hover{background:#E8F2EB}#kxl .rutab{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #0F5C36;background:#fff;color:#0F5C36;border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}#kxl .rutab .rk{width:16px;height:16px;border-radius:50%;border:2px solid #0F5C36;display:inline-block}#kxl .rutab[aria-pressed=true]{background:#0F5C36;color:#fff}#kxl .rutab[aria-pressed=true] .rk{background:#fff;border-color:#fff;box-shadow:inset 0 0 0 3px #0F5C36}#kxl .picker small{color:#5C6B66}
 @media(max-width:820px){#kxl .sg1,#kxl .sg2{grid-template-columns:1fr 1fr}#kxl .sgb{grid-column:1/2}#kxl .sg1 .tp{grid-column:1/-1}#kxl .g3,#kxl .g4{grid-template-columns:1fr 1fr}#kxl .two{grid-template-columns:1fr}#kxl .seg{grid-template-columns:1fr}#kxl .seg .num{padding:0;text-align:left}}`;
   document.head.appendChild(s); }
 async function editar(nombre){
@@ -515,15 +515,18 @@ function edForm(nombre, keep){
     <div class="kxr" style="justify-content:flex-end;margin-top:4px"><button type="button" class="kxp2" id="e_add">＋ Agregar segmento</button></div>
     <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa ? mx(Y.tarifa) : ''}" inputmode="decimal" data-mxn></label><label class="f">IVA<input id="e_iva" value="${Y.iva ? mx(Y.iva) : ''}" inputmode="decimal" data-mxn></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros ? mx(Y.otros) : ''}" inputmode="decimal" data-mxn></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total ? mx(Y.total) : ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
     <div class="g g2" style="margin-top:10px"><div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Equipaje documentado</div><div class="chips">${[['', 'Preguntar al invitado'], ['si', 'Sí, una maleta 25 kg'], ['no', 'No requiere']].map(([k, t]) => `<label><input type="radio" name="eq" value="${k}" ${(x.eq || '') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div>
-    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Pernocta por ruta (MetLife cubre hospedaje y traslados)</div><div class="chips"><label><input type="checkbox" id="e_pern" ${x.pr || x.pr2 ? 'checked' : ''}>Aplica según las fechas de sus vuelos</label></div>
-      <label class="f" style="margin-top:6px">Hotel de la noche extra al regreso (vacío = Hotel NH Terminal 2)<input id="e_ext" value="${esc(x.ext || '')}"></label></div></div>
+</div>
   </fieldset>
   <fieldset data-show="terrestre vueter"><legend>Traslado terrestre</legend><div class="g g2"><label class="f">Ciudad de origen<input id="e_cd" value="${esc(x.cd || '')}"></label><div class="kxm2" style="align-self:end">Si se deja vacía, la invitación le pide confirmar su ciudad de origen.<span class="vtn"><br><b>Vuelo + traslado:</b> aplica de su ciudad al aeropuerto (ida) y del aeropuerto a su ciudad (regreso), con las fechas de sus vuelos.</span></div></div></fieldset>
   <fieldset data-show="local cuenta"><legend>Estacionamiento</legend><div class="chips"><label><input type="radio" name="est" value="1" ${x.est ? 'checked' : ''}>Incluido</label><label><input type="radio" name="est" value="0" ${x.est ? '' : 'checked'}>No aplica</label></div></fieldset>
   <fieldset data-show="vuelo vueter terrestre cuenta"><legend>Hospedaje</legend><div class="g g3">
     <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Habitación</div><div class="chips"><label><input type="radio" name="hab" value="compartida" ${x.hab !== 'nocomp' ? 'checked' : ''}>Compartida</label><label><input type="radio" name="hab" value="nocomp" ${x.hab === 'nocomp' ? 'checked' : ''}>Prefiere no compartir</label></div></div>
     <label class="f">Costo de habitación sencilla por noche<input id="e_hs" value="${mxn(hsA)}" inputmode="decimal"></label>
-    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Sencilla</div><div class="chips">${[['opc', 'Opcional'], ['ok', 'Confirmada (pago pendiente)'], ['pag', 'Pagada']].map(([k, t]) => `<label><input type="radio" name="hse" value="${k}" ${hsE === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div></fieldset>
+    <div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Sencilla</div><div class="chips">${[['opc', 'Opcional'], ['ok', 'Confirmada (pago pendiente)'], ['pag', 'Pagada']].map(([k, t]) => `<label><input type="radio" name="hse" value="${k}" ${hsE === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div></div>
+    <div class="ruta" style="margin-top:12px;padding-top:12px;border-top:1px solid #E1E8E3"><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Noches fuera de las fechas del evento</div>
+      <input type="checkbox" id="e_pern" hidden ${x.pr || x.pr2 ? 'checked' : ''}><button type="button" class="rutab" id="e_ruta" aria-pressed="${x.pr || x.pr2 ? 'true' : 'false'}"><span class="rk"></span>Por ruta</button>
+      <p class="kxm2" id="e_rutah" style="margin:6px 0 0;font-size:12.5px"></p>
+      <label class="f" id="e_extl" style="margin-top:6px">Hotel de la noche extra al regreso (vacío = Hotel NH Terminal 2)<input id="e_ext" value="${esc(x.ext || '')}"></label></div></fieldset>
   <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
   <div id="e_err"></div>
@@ -580,6 +583,16 @@ function edForm(nombre, keep){
       nuevos.forEach(z => { z.classList.add('sgfl'); setTimeout(() => z.classList.remove('sgfl'), 1600); }); };
     vista(); };
   wire();
+  /* Botón "Por ruta": si sus vuelos quedan fuera de las fechas del evento, MetLife cubre esas noches y traslados (pernocta por ruta); si no, la invitación indica que corren por su cuenta */
+  const rutaUp = () => { const on = $('e_pern').checked, K = kox(), EV = (x.ev || []).map(k => K[k]).filter(Boolean), ini = EV.map(e => e.ini).sort()[0] || E.ini, fin = EV.map(e => e.fin).sort().pop() || E.fin;
+    const F = [...box.querySelectorAll('.seg')].map(sg => ({d: (sg.querySelector(`[name=tp${sg.dataset.i}]:checked`) || {}).value || 'ida', f: (sg.querySelector('[data-k=f]') || {}).value || ''})).filter(z => z.f);
+    const antes = F.some(z => z.d === 'ida' && z.f < ini), despues = F.some(z => z.d === 'reg' && z.f > fin), fuera = antes || despues;
+    $('e_ruta').setAttribute('aria-pressed', on ? 'true' : 'false'); $('e_extl').style.display = on && despues ? '' : 'none';
+    $('e_rutah').innerHTML = !fuera ? (on ? '<b>Por ruta activado.</b> Sus vuelos están dentro de las fechas del evento, así que no cambia nada en la invitación.' : 'Sus vuelos están dentro de las fechas del evento.')
+      : on ? `<b>MetLife cubre</b> las noches y los traslados fuera de las fechas del evento por la ruta de su vuelo (${[antes && 'llega antes', despues && 'regresa después'].filter(Boolean).join(' y ')}). La invitación lo indica como <b>pernocta por ruta</b>.`
+      : `Sus vuelos ${[antes && 'llegan antes', despues && 'regresan después'].filter(Boolean).join(' y ')} de las fechas del evento. Sin "Por ruta", la invitación indica que esas noches y traslados <b>corren por su cuenta</b>.`; };
+  $('e_ruta').onclick = () => { $('e_pern').checked = !$('e_pern').checked; rutaUp(); };
+  box.addEventListener('change', rutaUp); box.addEventListener('input', e => { if(e.target.matches('[data-k=f]')) rutaUp(); }); rutaUp();
   $('e_add').onclick = () => { const n = box.querySelectorAll('.seg').length; const prev = box.querySelectorAll('.seg')[n - 1]; box.insertAdjacentHTML('beforeend', segHTML({dir: n >= 1 ? 'reg' : 'ida', f: '', o: prev ? prev.querySelector('[data-k=d]').value : '', d: prev ? prev.querySelector('[data-k=o]').value : ''}, n)); wire(); };
   { let G = [];
     const vista = () => { G = leerGds($('e_gdst').value); $('e_gdsn').textContent = G.length ? `${G.length} segmento${G.length === 1 ? '' : 's'}` : '';

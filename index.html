@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 801;
+const APP_V = 803;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4126,8 +4126,8 @@ const kXr = (r, e) => { const x = KOX[e.k], pre = r && r.pr && r.pr < x.ini, pos
   const D = f => new Date(f + 'T12:00:00'), dias = (a, b) => Math.round((D(b) - D(a)) / 864e5);
   const larga = f => { const d = D(f); return ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
   const y = Object.assign({}, x, {nev:x.noches, pn:[]});
-  if(pre){ y.noches += dias(r.pr, x.ini); y.ini = r.pr; y.ci = larga(r.pr); y.pn.push(r.pr); }
-  if(post){ y.noches += dias(x.fin, r.pr2); if(r.ext){ y.ext = r.ext; y.sf = x.fin; y.ne = dias(x.fin, r.pr2); } else y.pn.push(x.fin); y.fin = r.pr2; y.co = larga(r.pr2); }
+  if(pre){ y.noches += dias(r.pr, x.ini); y.ini = r.pr; y.ci = larga(r.pr); for(let f = r.pr; f < x.ini; f = new Date(new Date(f + 'T12:00:00').getTime() + 864e5).toISOString().slice(0, 10)) y.pn.push(f); }
+  if(post){ y.noches += dias(x.fin, r.pr2); if(r.ext){ y.ext = r.ext; y.sf = x.fin; y.ne = dias(x.fin, r.pr2); } else for(let f = x.fin; f < r.pr2; f = new Date(new Date(f + 'T12:00:00').getTime() + 864e5).toISOString().slice(0, 10)) y.pn.push(f); y.fin = r.pr2; y.co = larga(r.pr2); }
   return y; };
 const evento = k => { const e = EVK.find(x => x.k === k); if(!e) return elegir();
   w.innerHTML = hero('Kick Off 2027', e.n, e.d, 2) + `<div class="prox fade" style="animation-delay:.4s"><span class="chip">${e.n} <button type="button" data-cambiar="1">Cambiar evento</button></span>
@@ -4361,7 +4361,8 @@ const kTipo = r => r.loc || r.tipo === 'local' ? 'loc' : r.tipo === 'cuenta' ? '
 const kDia = f => { const d = new Date(f + 'T12:00:00'); return ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][d.getDay()] + ' ' + d.getDate() + ' de ' + ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]; };
 const kCorto = f => { const d = new Date(f + 'T12:00:00'); return d.getDate() + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]; };
 const kFechas = e => e.d.charAt(0).toLowerCase() + e.d.slice(1);
-const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches') + (x.nev ? ` (incluye pernocta del ${(x.pn || [x.ini]).map(kCorto).join(' y del ')} por la ruta de su vuelo)` : '');
+const kPnTxt = L => { const d = L.map(kCorto), m = d.map(t => t.replace(/^\d+ /, '')), u = m.every(t => t === m[0]); const n = u ? d.map(t => t.split(' ')[0]) : d; const j = n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1]; return (L.length === 1 ? 'pernocta del ' : 'pernocta de las noches del ') + j + (u && L.length ? ' ' + m[0] : ''); };
+const kNoches = x => x.noches + (x.noches === 1 ? ' noche' : ' noches') + (x.nev ? ` (incluye ${kPnTxt(x.pn || [x.ini])} por la ruta de su vuelo)` : '');
 const KBYE = (r, e) => (kTipo(r) === 'loc' ? 'Quedamos a sus órdenes para cualquier duda sobre su participación.' : 'Le deseamos un excelente viaje y quedamos a sus órdenes para cualquier duda sobre su itinerario.') + ` Será un gusto contar con su presencia en ${e.n} 2027.`;
 window.KO.bye = r => KBYE(r, evDe(r));
 const KMET = x => `Le recordamos que MetLife cubre únicamente las noches de hotel y los traslados terrestres dentro de las fechas del evento o los que se requieran por la ruta de su vuelo.`;
@@ -4435,11 +4436,11 @@ const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t =>
 /* Renglones de hospedaje: si la pernocta por ruta del regreso es en otro hotel (r.ext), se muestran los dos hoteles */
 const kHotRows = (e, x, md) => { const B = md === true ? t => `*${t}*` : md === 'txt' ? t => t : t => `<b>${t}</b>`, N = n => n + (n === 1 ? ' noche' : ' noches');
   if(e.amb && !x.ext){ const c = e.cambio, n1 = Math.round((new Date(c + 'T12:00:00') - new Date(x.ini + 'T12:00:00')) / 864e5), n2 = x.noches - n1, pre = x.pn && x.pn.length;
-    return [[e.sede + ' · KO Promotores', `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(c))} · ${N(n1)}${pre ? ` (incluye pernocta del ${x.pn.map(kCorto).join(' y del ')} por la ruta de su vuelo)` : ''}`],
+    return [[e.sede + ' · KO Promotores', `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(c))} · ${N(n1)}${pre ? ` (incluye ${kPnTxt(x.pn)} por la ruta de su vuelo)` : ''}`],
       [e.sedeF + ' · KO Agentes', `${B('Check in ' + kCorto(c))} · ${B('Check out ' + kCorto(x.fin))} · ${N(n2)}`]]; }
   if(!x.ext) return [[e.sede, `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(x.fin))} · ${kNoches(x)}`]];
   const n1 = x.noches - x.ne, pre = x.pn && x.pn.length;
-  return [[e.sede, `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(x.sf))} · ${N(n1)}${pre ? ` (incluye pernocta del ${x.pn.map(kCorto).join(' y del ')} por la ruta de su vuelo)` : ''}`],
+  return [[e.sede, `${B('Check in ' + kCorto(x.ini))} · ${B('Check out ' + kCorto(x.sf))} · ${N(n1)}${pre ? ` (incluye ${kPnTxt(x.pn)} por la ruta de su vuelo)` : ''}`],
     [x.ext, `${B('Check in ' + kCorto(x.sf))} · ${B('Check out ' + kCorto(x.fin))} · ${N(x.ne)} (pernocta por la ruta de su vuelo)`]]; };
 /* Equipaje documentado según el registro (r.eq): 'si' = se agrega una maleta; 'no' = no se menciona; sin dato = se pregunta */
 const kEq = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`;

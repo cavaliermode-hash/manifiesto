@@ -194,7 +194,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       else if(!t2 && x.tipo === 'vuelo' && sinAer) avisos.push(`${nombre}: el Excel no trae aeropuerto de salida ni datos para saber si es local o traslado terrestre (región ${e.rg || '—'}${cdT ? ', ' + cdT : ''}). Sigue "con vuelo"; revisa su tipo.`); }
     if(x && !(x.ev || []).includes(ev)){ avisos.push(`${nombre}: aparece en este Excel pero está publicado en otro evento (${(x.ev || []).join(', ')}). No se modificó.`); continue; }
     if(!x){
-      const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre'), cta = !vue && !loc && !ter && tSA === 'cuenta';
+      const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre'), cta = !vue && !loc && !ter && tSA === 'cuenta';
       x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: e.rg || '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: loc ? 'local' : ter ? 'terrestre' : cta ? 'cuenta' : 'vuelo', hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
       if(/^S/.test(N(e.est || ''))) x.est = 1; if(loc) Object.assign(x, {loc: 1, notas: [LOCAL_NOTE]}); else if(cta) Object.assign(x, {pe: 1, notas: []}, cdT ? {cd: cdT} : {}); else if(ter) Object.assign(x, {pe: 1, tc: '', notas: [TER_NOTE]}, cdT ? {cd: cdT} : {}); else Object.assign(x, {vu: 1, pe: 1});
       if(amb && otro) x.ev.push(otro);

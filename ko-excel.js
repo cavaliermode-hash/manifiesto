@@ -129,7 +129,7 @@ async function leerExcel(buf){
   const col = (re, from) => { for(let c = from || 1; c <= nc; c++) if(re.test(head[c])) return c; return 0; };
   const C = {st: col(/^ESTATUS$/), rol: col(/^ROL$/), n: col(/^NOMBRE$/), tel: col(/^TELEFONO/), mail: col(/^CORREO/),
     hab: col(/^COMPARTIR HABITACION/), est: col(/^ESTACIONAMIENTO$/), com: col(/^COMENTARIOS ADICIONALES/), tras: col(/^TRASLADO DE SU CIUDAD/), aer: col(/^AEROPUERTO SALIDA/), trt: col(/^TRASLADO TERRESTRE/), rg: col(/^REGION/), cdr: col(/^CIUDAD DONDE RADICAS/),
-    hs: col(/^HABITACION SENCILLA/), amb: col(/^ASISTE (A )?KO /), pern: col(/^PERNOCTA/), ext: col(/^EXTENSION/), seg: col(/^SEGUIMIENTO/),
+    svc: col(/^TIPO$/), hs: col(/^HABITACION SENCILLA/), amb: col(/^ASISTE (A )?KO /), pern: col(/^PERNOCTA/), ext: col(/^EXTENSION/), seg: col(/^SEGUIMIENTO/),
     pnr: col(/^PNR$/), cli: col(/^CLAVE DE AEROLINEA LLEGADA/), clr: col(/^CLAVE DE AEROLINEA REGRESO/),
     tar: col(/^TARIFA$/), iva: col(/^IVA$/), otr: col(/^OTROS/), tot: col(/^TOTAL$/)};
   C.eq = []; for(let c = 1; c <= nc; c++) if(/EQUIPAJE/.test(head[c])) C.eq.push(c);
@@ -147,7 +147,7 @@ async function leerExcel(buf){
       const f = fecha(g(c)); if(f && f.fix) fixes.push(k);
       legs[k] = {v: v.toUpperCase().replace(/\s+/g, ' '), f: f ? f.f : '', o: txt(g(c + 2)).toUpperCase(), d: txt(g(c + 3)).toUpperCase(), s: hora(g(c + 4)), l: hora(g(c + 5))}; }
     filas.push({n, nk: N(n), st: txt(g(C.st)).toUpperCase(), rol: txt(g(C.rol)), tel: txt(g(C.tel)), mail: txt(g(C.mail)).toLowerCase(),
-      hab: txt(g(C.hab)), est: txt(g(C.est)), com: txt(g(C.com)), tras: txt(g(C.tras)), hs: txt(g(C.hs)), pern: txt(g(C.pern)), ext: txt(g(C.ext)), seg: txt(g(C.seg)), amb: txt(g(C.amb)), aer: C.aer ? txt(g(C.aer)) : null, trt: txt(g(C.trt)), rg: txt(g(C.rg)), cdr: txt(g(C.cdr)),
+      svc: C.svc != null ? txt(g(C.svc)) : '', hab: txt(g(C.hab)), est: txt(g(C.est)), com: txt(g(C.com)), tras: txt(g(C.tras)), hs: txt(g(C.hs)), pern: txt(g(C.pern)), ext: txt(g(C.ext)), seg: txt(g(C.seg)), amb: txt(g(C.amb)), aer: C.aer ? txt(g(C.aer)) : null, trt: txt(g(C.trt)), rg: txt(g(C.rg)), cdr: txt(g(C.cdr)),
       eq: C.eq.map(c => txt(g(c))).find(Boolean) || '', legs, fixes,
       cl: txt(g(C.pnr)).toUpperCase(), ci: txt(g(C.cli)).toUpperCase(), cr: txt(g(C.clr)).toUpperCase(),
       tarifa: num(g(C.tar)), iva: num(g(C.iva)), otros: num(g(C.otr)), total: num(g(C.tot))});
@@ -187,10 +187,20 @@ function comparar(xl, tel, rep, kox, evForzado){
     /* Sin aeropuerto de salida en el Excel = no es vuelo: local (CDMX), traslado terrestre o por su cuenta, según estatus, comentarios y región.
        Solo cambia a quien está publicado "con vuelo" y todavía no tiene vuelos. */
     /* quien ya está como "llega por su cuenta" o local no recibe vuelos desde el Excel (se avisa para corregir el Excel) */
-    if(x && (x.tipo === 'cuenta' || x.loc) && Object.keys(e.legs).length){ avisos.push(`${nombre}: está como ${x.loc ? 'local' : '"llega por su cuenta"'} pero el Excel trae vuelos. No se cargaron; si sí viaja en avión, cambia su tipo en el editor.`); e.legs = {}; }
+    if(x && (x.tipo === 'cuenta' || x.loc) && Object.keys(e.legs).length && !/^VUELO/.test(N(e.svc || ''))){ avisos.push(`${nombre}: está como ${x.loc ? 'local' : '"llega por su cuenta"'} pero el Excel trae vuelos. No se cargaron; si sí viaja en avión, cambia su tipo en el editor.`); e.legs = {}; }
     const sinAer = e.aer !== null && !/[A-Z]{3}/.test(N(e.aer || '').replace(/^(NA|N\/A)$/, '')) && !Object.keys(e.legs).length;
     const tSA = sinAer ? tipoSinAer(e) : '', cdT = tcase(String(e.cdr || '').replace(/^(NA|N\/A|-)$/i, ''));
-    const sinVu = x && ![x.c1, x.ida, x.reg, x.c2].some(Boolean) && !Object.keys(e.legs).length;
+    /* Columna "TIPO" del concentrado (N en Promotores): fija el tipo de servicio — VUELO, TRASLADO TERRESTRE, LOCAL o POR SU CUENTA. NA = sin definir (no cambia). */
+    const svcT = (t => /^VUELO/.test(t) ? 'vuelo' : /TERRESTRE/.test(t) ? 'terrestre' : /^LOCAL/.test(t) ? 'local' : /CUENTA/.test(t) ? 'cuenta' : '')(N(e.svc || ''));
+    if(x && svcT && x.tipo !== svcT && (x.ev || []).includes(ev)){ const antes = {vuelo: 'con vuelo', terrestre: 'traslado terrestre', cuenta: 'llega por su cuenta', local: 'local'}[x.tipo] || x.tipo;
+      ch.push(`Tipo: ${antes} → ${{vuelo: 'con vuelo', terrestre: 'traslado terrestre' + (cdT ? ' desde ' + cdT : ''), cuenta: 'llega por su cuenta', local: 'local'}[svcT]} (columna TIPO)`);
+      delete x.loc; delete x.vu; delete x.tc; x.notas = (x.notas || []).filter(n => n.k !== 'tr' && n !== LOCAL_NOTE && !(n.k === LOCAL_NOTE.k && n.t === LOCAL_NOTE.t));
+      if(svcT === 'vuelo'){ x.tipo = 'vuelo'; x.vu = 1; x.pe = 1; }
+      else if(svcT === 'terrestre'){ x.tipo = 'terrestre'; x.pe = 1; x.tc = ''; if(cdT) x.cd = cdT; x.notas.push(TER_NOTE); }
+      else if(svcT === 'cuenta'){ x.tipo = 'cuenta'; x.pe = 1; }
+      else { x.tipo = 'local'; x.loc = 1; delete x.pe; x.hab = ''; x.notas.push(LOCAL_NOTE); }
+      if(y){ y.tipo = svcT; y.cat = svcT; y.pern = svcT === 'vuelo'; y.tras = svcT === 'terrestre'; } }
+    const sinVu = x && !svcT && ![x.c1, x.ida, x.reg, x.c2].some(Boolean) && !Object.keys(e.legs).length;
     if(x && (x.ev || []).includes(ev) && !x.loc && sinVu && (x.tipo === 'vuelo' ? (sinAer || /^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || ''))) : ['terrestre', 'cuenta'].includes(x.tipo))){
       const t2 = (sinAer || x.tipo !== 'vuelo') ? tipoSinAer(e) : (/^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || '')) ? 'local' : ''), antes = {vuelo: 'con vuelo', terrestre: 'traslado terrestre', cuenta: 'llega por su cuenta'}[x.tipo] || x.tipo;
       if(t2 === 'local'){ ch.push(`Tipo: ${antes} → local`); x.tipo = 'local'; x.loc = 1; delete x.vu; delete x.pe; x.hab = ''; x.notas = (x.notas || []).filter(n => n.k !== 'tr').concat(LOCAL_NOTE); if(y){ y.tipo = 'local'; y.cat = 'local'; y.pern = false; y.tras = false; } }
@@ -201,8 +211,9 @@ function comparar(xl, tel, rep, kox, evForzado){
     if(x && !(x.ev || []).includes(ev)){ avisos.push(`${nombre}: aparece en este Excel pero está publicado en otro evento (${(x.ev || []).join(', ')}). No se modificó.`); continue; }
     if(!x){
       const vue = Object.keys(e.legs).length > 0, loc = !vue && (/LOCAL/.test(N(e.st)) || /^LOCAL/.test(N(e.tras || '')) || /^LOCAL SOLO/.test(N(e.seg || '')) || tSA === 'local'), ter = !vue && !loc && (/TERRESTRE/.test(N(e.st)) || tSA === 'terrestre'), cta = !vue && !loc && !ter && tSA === 'cuenta';
-      x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: e.rg || '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: loc ? 'local' : ter ? 'terrestre' : cta ? 'cuenta' : 'vuelo', hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
-      if(/^S/.test(N(e.est || ''))) x.est = 1; if(loc) Object.assign(x, {loc: 1, notas: [LOCAL_NOTE]}); else if(cta) Object.assign(x, {pe: 1, notas: []}, cdT ? {cd: cdT} : {}); else if(ter) Object.assign(x, {pe: 1, tc: '', notas: [TER_NOTE]}, cdT ? {cd: cdT} : {}); else Object.assign(x, {vu: 1, pe: 1});
+      const tN = svcT || (loc ? 'local' : ter ? 'terrestre' : cta ? 'cuenta' : 'vuelo');
+      x = {n: e.nk, st: e.st, rol: ROL(e.rol), rg: e.rg || '', zn: '', ev: [ev], c1: null, ida: null, reg: null, c2: null, ci: '', cr: '', cl: '', tipo: tN, hab: '', obs: '', com: [e.com, e.seg].filter(Boolean).join(' · ')};
+      if(/^S/.test(N(e.est || ''))) x.est = 1; if(tN === 'local') Object.assign(x, {loc: 1, notas: [LOCAL_NOTE]}); else if(tN === 'cuenta') Object.assign(x, {pe: 1, notas: []}, cdT ? {cd: cdT} : {}); else if(tN === 'terrestre') Object.assign(x, {pe: 1, tc: '', notas: [TER_NOTE]}, cdT ? {cd: cdT} : {}); else Object.assign(x, {vu: 1, pe: 1});
       if(amb && otro) x.ev.push(otro);
       T.filas.push(x); byN.set(e.nk, x);
       if(e.tel){ T.tel = T.tel || {}; T.tel[e.nk] = e.tel.replace(/\D/g, '').slice(-10); }

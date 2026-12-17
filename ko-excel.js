@@ -693,7 +693,10 @@ function edPreview({x, y}){
       <div data-pvb="conf" hidden><span class="kxm2" style="font-size:12.5px">Itinerario con claves e información importante, como se copia para el correo de confirmación</span><div class="pv">${esc(cf || 'Sin confirmación disponible.')}</div></div></div></div>
     <div class="kxr"><button class="kxp1" id="e_pub" ${ch.length ? '' : 'disabled'}>Guardar</button><button class="kxp2" id="e_edit">Seguir editando</button></div><p class="kxm2" id="kxm" style="margin-top:8px"></p>`);
   document.querySelectorAll('#kxl .kxt [data-pv]').forEach(b => b.onclick = () => { document.querySelectorAll('#kxl .kxt [data-pv]').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('#kxl [data-pvb]').forEach(z => z.hidden = z.dataset.pvb !== b.dataset.pv); });
-  document.getElementById('e_edit').onclick = () => { ED.x = x; ED.y = y; edForm(x.n, x); };
+  const volver = () => { ED.x = x; ED.y = y; edForm(x.n, x); const xb = document.querySelector('#kxl .kxx'); if(xb){ xb.onclick = cerrar; xb.title = ''; xb.setAttribute('aria-label', 'Cerrar'); } };
+  document.getElementById('e_edit').onclick = volver;
+  /* En la vista previa, la × regresa a editar al mismo invitado (no cierra) */
+  const xb = document.querySelector('#kxl .kxx'); if(xb){ xb.onclick = volver; xb.title = 'Regresar a editar'; xb.setAttribute('aria-label', 'Regresar a editar'); }
   document.getElementById('e_pub').onclick = () => edPublicar(x, y, ch.length);
 }
 async function edPublicar(x, y, n){
@@ -725,6 +728,7 @@ async function edPublicar(x, y, n){
     }
     pinta(`<div class="kxo"><b>Guardado.</b> ${esc(tcase(x.n))}: ${n} cambio${n === 1 ? '' : 's'} · ${esc(out.actualizado)}.</div><div class="kxr"><button class="kxp1" id="kxrl">Recargar Staff</button></div>`);
     document.getElementById('kxrl').textContent = 'Recargar y volver al invitado';
+    { const xb = document.querySelector('#kxl .kxx'); if(xb){ xb.onclick = cerrar; xb.title = ''; xb.setAttribute('aria-label', 'Cerrar'); } }
     document.getElementById('kxrl').onclick = () => root.KOVOLVER ? root.KOVOLVER(x.n) : location.reload();
   }catch(err){ b.disabled = false; m.innerHTML = `<span style="color:#B3261E">${esc(err.message || String(err))}</span>`; }
 }

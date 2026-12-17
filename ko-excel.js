@@ -526,7 +526,7 @@ function edForm(nombre, keep){
     <div class="ruta" style="margin-top:12px;padding-top:12px;border-top:1px solid #E1E8E3"><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Noches fuera de las fechas del evento</div>
       <input type="checkbox" id="e_pern" hidden ${x.pr || x.pr2 ? 'checked' : ''}><button type="button" class="rutab" id="e_ruta" aria-pressed="${x.pr || x.pr2 ? 'true' : 'false'}"><span class="rk"></span>Por ruta</button>
       <p class="kxm2" id="e_rutah" style="margin:6px 0 0;font-size:12.5px"></p>
-      <label class="f" id="e_extl" style="margin-top:6px">Hotel de la noche extra al regreso (vacío = Hotel NH Terminal 2)<input id="e_ext" value="${esc(x.ext || '')}"></label></div></fieldset>
+      <label class="f" id="e_extl" style="margin-top:6px">Hotel de la 3ª noche en adelante (solo KO Agentes; vacío = Hotel NH T2 Aeropuerto)<input id="e_ext" value="${esc(x.ext || '')}"></label></div></fieldset>
   <fieldset><legend>Comentarios</legend><div class="g g2"><label class="f">Observación para el invitado (aparece en su invitación)<textarea id="e_obs">${esc(notas)}</textarea></label>
     <label class="f">Comentario interno (solo Staff)<textarea id="e_com">${esc(x.com || '')}</textarea></label></div></fieldset>
   <div id="e_err"></div>
@@ -587,7 +587,7 @@ function edForm(nombre, keep){
   const rutaUp = () => { const on = $('e_pern').checked, K = kox(), EV = (x.ev || []).map(k => K[k]).filter(Boolean), ini = EV.map(e => e.ini).sort()[0] || E.ini, fin = EV.map(e => e.fin).sort().pop() || E.fin;
     const F = [...box.querySelectorAll('.seg')].map(sg => ({d: (sg.querySelector(`[name=tp${sg.dataset.i}]:checked`) || {}).value || 'ida', f: (sg.querySelector('[data-k=f]') || {}).value || ''})).filter(z => z.f);
     const antes = F.some(z => z.d === 'ida' && z.f < ini), despues = F.some(z => z.d === 'reg' && z.f > fin), fuera = antes || despues;
-    $('e_ruta').setAttribute('aria-pressed', on ? 'true' : 'false'); $('e_extl').style.display = on && despues ? '' : 'none';
+    $('e_ruta').setAttribute('aria-pressed', on ? 'true' : 'false'); $('e_extl').style.display = on && despues && (x.ev || []).includes('agentes') ? '' : 'none';
     $('e_rutah').innerHTML = !fuera ? (on ? '<b>Por ruta activado.</b> Sus vuelos están dentro de las fechas del evento, así que no cambia nada en la invitación.' : 'Sus vuelos están dentro de las fechas del evento.')
       : on ? `<b>MetLife cubre</b> las noches y los traslados fuera de las fechas del evento por la ruta de su vuelo (${[antes && 'llega antes', despues && 'regresa después'].filter(Boolean).join(' y ')}). La invitación lo indica como <b>pernocta por ruta</b>.`
       : `Sus vuelos ${[antes && 'llegan antes', despues && 'regresan después'].filter(Boolean).join(' y ')} de las fechas del evento. Sin "Por ruta", la invitación indica que esas noches y traslados <b>corren por su cuenta</b>.`; };

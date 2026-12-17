@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 809;
+const APP_V = 810;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4642,7 +4642,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   window.KO.rev = () => REV; window.KO.revEv = () => EVK.find(e => e.k === REV);
 }
 /* Staff y /telemarketing del .com separados por evento: cada sección muestra solo los invitados del evento elegido */
-{ let SEV = (k => EVK.some(e => e.k === k) ? k : EVK[0].k)((new URLSearchParams(location.search).get('sev') || '').toLowerCase()), ALL = null; /* ?sev=wsg abre directo esa pestaña */ const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
+{ let SEV = (k => EVK.some(e => e.k === k) ? k : EVK[0].k)((new URLSearchParams(location.search).get('sev') || '').toLowerCase()), ALL = null; /* ?sev=wsg abre directo esa pestaña */ const evOf = x => (x.rp && x.rp.length ? x.rp : x.ev && x.ev.length ? x.ev : ['promotores']); /* rp: Excel donde aparece; cada evento muestra y cuenta solo a los suyos */
   const ct0 = ctlTab;
   window.KOSEV = () => SEV;
   window.KORENOM = () => { try{ if(!EVK.some(e => e.k === SEV)) SEV = EVK[0].k; if(typeof CTL !== 'undefined' && CTL.tab && (ALL || CTL.tab === 'rep')) ctlTab(CTL.tab); else if(typeof repRender === 'function' && document.querySelector('#rout .korev')) repRender(); }catch(e){} };

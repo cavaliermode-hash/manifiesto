@@ -211,7 +211,7 @@ function comparar(xl, tel, rep, kox, evForzado){
     }
     if(!y){ y = {n: x.n, st: x.st, rol: x.rol, zn: x.zn || '', tr: '', ep: '', pern: x.tipo === 'vuelo', tras: false, tarifa: 0, iva: 0, otros: 0, total: 0, ev: (x.ev || [ev]).slice(), tipo: x.tipo}; R.rep.filas.push(y); repN.set(e.nk, y); }
     /* en qué reportes (Excel) aparece: cada reporte cuenta solo a los invitados de su propio Excel */
-    if(!(y.rp || []).includes(ev)) y.rp = (y.rp || []).concat(ev);
+    if(!(y.rp || []).includes(ev)) y.rp = (y.rp || []).concat(ev); if(!(x.rp || []).includes(ev)) x.rp = (x.rp || []).concat(ev);
     if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${EVN[otro] || otro}`); }
     /* estatus */
     if(e.st && N(e.st) !== N(x.st)){ ch.push(`Estatus: ${x.st || '—'} → ${e.st}`); x.st = e.st; }

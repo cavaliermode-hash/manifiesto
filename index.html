@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 807;
+const APP_V = 808;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4630,7 +4630,9 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   repRender = function(){ if(!REP || !REP.filas) return rr0();
     if(!REP._all) REP._all = REP.filas; const all = REP._all;
     if(REV && !EVK.some(e => e.k === REV)) REV = EVK[0].k;
-    REP.filas = REV ? all.filter(x => evOf(x).includes(REV)) : all; rr0();
+    /* cada evento con los montos de su propio reporte (x.cs[evento]); sin desglose, quien va a varios eventos no suma el mismo boleto dos veces */
+    const csEv = x => { const c = x.cs ? (x.cs[REV] || {tarifa: 0, iva: 0, otros: 0, total: 0}) : evOf(x).length > 1 && evOf(x)[0] !== REV ? {tarifa: 0, iva: 0, otros: 0, total: 0} : null; return c ? Object.assign({}, x, c) : x; };
+    REP.filas = REV ? all.filter(x => evOf(x).includes(REV)).map(csEv) : all; rr0();
     const el = $('#rout'); if(!el) return; const cnt = k => all.filter(x => evOf(x).includes(k)).length, amb = all.filter(x => evOf(x).length > 1).length;
     if(!REV || !EVK.some(e => e.k === REV)) REV = EVK[0].k;
     const opts = EVK.map(e => [e.k, e.n + ' 2027', cnt(e.k), e.d]); /* todos los eventos y grupos del Panel, aunque aún no tengan invitados */

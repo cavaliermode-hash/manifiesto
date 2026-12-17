@@ -27,7 +27,7 @@
     const G = [];
     for(const x of (D.inv || [])){ if(!x.n || /CANCEL/i.test(x.st || '')) continue;
       const si = Math.max(0, sedes.findIndex(s => s.g && x.r && nrm(s.g) === nrm(x.r)));
-      const obj = {n: tit(x.n), r: x.r || '', c: x.c || '', m: x.m || 'vuelo', s: si, ag: x.ag || '', est: /^S/i.test(x.est || '') ? 1 : 0, st: x.st || '', cl: x.cl || '', ...(x.ll ? {ll: x.ll} : {}), ...(x.sa ? {sa: x.sa} : {}), ...(ev ? {ev} : {})};
+      const obj = {n: tit(x.n), r: x.r || '', c: x.c || '', m: x.m || 'vuelo', s: si, ag: x.ag || '', est: /^S/i.test(x.est || '') ? 1 : 0, st: x.st || '', cl: x.cl || '', ...(x.ru ? {ru: 1} : {}), ...(x.ll ? {ll: x.ll} : {}), ...(x.sa ? {sa: x.sa} : {}), ...(ev ? {ev} : {})};
       for(const v of variantes(x.n)) G.push({k: await clave(slug, v), e: await Cifra.cifrar(obj, slug + '|' + nrm(v), 2000)}); }
     G.sort((a, b) => a.k.localeCompare(b.k));
     return {info, g: G};

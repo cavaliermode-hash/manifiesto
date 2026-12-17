@@ -100,6 +100,12 @@ function plantilla(hs){
         aer: loc || ter ? '' : 'POR DEFINIR', trt: ter ? 'SI REQUIERO' : '', rg: g(cz), cdr: '', eq: '', legs: {}, fixes: [], cl: '', ci: '', cr: '', tarifa: 0, iva: 0, otros: 0, total: 0}); }
     if(filas.length) return filas; throw new Error('El Excel de invitados no tiene nombres debajo del encabezado.'); }
   return null; }
+/* Montos por evento: cada reporte (Promotores, Agentes, WSG) lleva los costos de su propio Excel (y.cs[ev]); el total de la persona es la suma */
+const CSK = ['tarifa', 'iva', 'otros', 'total'];
+const csDe = (y, ev) => { if(y.cs) return y.cs[ev] || {tarifa: 0, iva: 0, otros: 0, total: 0}; return (y.ev || []).length > 1 ? {tarifa: 0, iva: 0, otros: 0, total: 0} : {tarifa: +y.tarifa || 0, iva: +y.iva || 0, otros: +y.otros || 0, total: +y.total || 0}; };
+const csPon = (y, ev, v) => { if(!y.cs){ y.cs = {}; if(!((y.ev || []).length > 1) && (+y.total || 0)) y.cs[(y.ev || [ev])[0]] = {tarifa: +y.tarifa || 0, iva: +y.iva || 0, otros: +y.otros || 0, total: +y.total || 0}; }
+  y.cs[ev] = {tarifa: +v.tarifa || 0, iva: +v.iva || 0, otros: +v.otros || 0, total: +v.total || 0};
+  for(const k of CSK) y[k] = Math.round(Object.values(y.cs).reduce((a, c) => a + (+c[k] || 0), 0) * 100) / 100; };
 /* Fechas de nacimiento de la hoja de registro (NOMBRE(S) + APELLIDOS + FECHA DE NACIMIENTO): nombre canónico -> 'AAAA-MM-DD' */
 function nacimientos(hs){ const M = {};
   for(const w of hs){ for(let r = 1; r <= Math.min(w.maxR, 10); r++){ const row = w.rows[r] || [], h = row.map(v => N(txt(v)));
@@ -221,7 +227,7 @@ function comparar(xl, tel, rep, kox, evForzado){
     /* claves */
     for(const [k, t] of [['cl', 'Clave de reserva (PNR)'], ['ci', 'Clave de aerolínea (llegada)'], ['cr', 'Clave de aerolínea (regreso)']]){ const v = e[k] || ''; if(v !== (x[k] || '')){ ch.push(`${t}: ${x[k] || '—'} → ${v || '—'}`); x[k] = v; } }
     /* montos del boleto (Reporte) */
-    for(const [k, t] of [['tarifa', 'Tarifa'], ['iva', 'IVA'], ['otros', 'Otros imp. + TUA'], ['total', 'Total']]){ if(Math.abs((+y[k] || 0) - e[k]) > 0.005){ ch.push(`${t}: ${mx(y[k])} → ${mx(e[k])}`); y[k] = e[k]; } }
+    { const c0 = csDe(y, ev); let dif = false; for(const [k, t] of [['tarifa', 'Tarifa'], ['iva', 'IVA'], ['otros', 'Otros imp. + TUA'], ['total', 'Total']]){ if(Math.abs((+c0[k] || 0) - e[k]) > 0.005){ ch.push(`${t}: ${mx(c0[k])} → ${mx(e[k])}`); dif = true; } } if(dif || !y.cs) csPon(y, ev, e); }
     /* habitación */
     if(x.tipo !== 'local' && !x.loc){ const h = habDe(e.hab); if(h && h !== x.hab){ ch.push(`Habitación: ${x.hab === 'nocomp' ? 'sin compartir' : x.hab || '—'} → ${h === 'nocomp' ? 'sin compartir' : h}`); x.hab = h; } }
     { const a = amt(e.hs); if(a && a !== amt(x.hs)){ ch.push(`Habitación sencilla: ${x.hs ? mx(amt(x.hs)) : '—'} → ${mx(a)} por noche`); x.hs = e.hs; }
@@ -494,7 +500,7 @@ function edForm(nombre, keep){
   if(!keep){ ED.orig = JSON.parse(JSON.stringify(x)); ED.origR = JSON.parse(JSON.stringify(y)); ED.x = x; ED.y = JSON.parse(JSON.stringify(y)); }
   const segs = [['c1', 'ida'], ['ida', 'ida'], ['reg', 'reg'], ['c2', 'reg']].filter(([k]) => x[k]).map(([k, dir]) => Object.assign({dir}, x[k]));
   const ev = (x.ev || [])[0], E = (kox()[ev] || {}), notas = (x.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('\n\n');
-  const hsA = amt(x.hs), hsE = x.hsPag ? 'pag' : x.hsOk ? 'ok' : 'opc', Y = ED.y;
+  const hsA = amt(x.hs), hsE = x.hsPag ? 'pag' : x.hsOk ? 'ok' : 'opc'; ED.evC = root.KOSEV && (x.ev || []).includes(root.KOSEV()) ? root.KOSEV() : ev; const Y = csDe(ED.y || {}, ED.evC);
   if(!x._ct) x._ct = {tel: ((ED.T.tel || {})[x.n] || ''), mail: ((ED.T.mail || {})[x.n] || '')};
   if(!keep) ED.ct0 = Object.assign({}, x._ct);
   pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span>${x.fn ? `<span title="Fecha de nacimiento">Nac. ${esc(x.fn.split('-').reverse().join('/'))}</span>` : ''}</div>
@@ -513,6 +519,7 @@ function edForm(nombre, keep){
       <div class="kxr" style="margin-top:8px"><button type="button" class="kxp1" id="e_gdsok" disabled>Usar estos segmentos</button><button type="button" class="kxp2" id="e_gdsx">Borrar y pegar otra</button></div></div>
     <div id="e_segs">${segs.map(segHTML).join('')}</div>
     <div class="kxr" style="justify-content:flex-end;margin-top:4px"><button type="button" class="kxp2" id="e_add">＋ Agregar segmento</button></div>
+    ${(x.ev || []).length > 1 ? `<p class="kxm2" style="margin:10px 0 0;font-size:12.5px"><b>Costos del boleto para el reporte de ${esc(EVN[ED.evC] || ED.evC)}</b> · cada evento lleva los montos de su propio reporte.</p>` : ''}
     <div class="g g4" style="margin-top:10px"><label class="f">Tarifa base<input id="e_tar" value="${Y.tarifa ? mx(Y.tarifa) : ''}" inputmode="decimal" data-mxn></label><label class="f">IVA<input id="e_iva" value="${Y.iva ? mx(Y.iva) : ''}" inputmode="decimal" data-mxn></label><label class="f">Otros imp. + TUA<input id="e_otr" value="${Y.otros ? mx(Y.otros) : ''}" inputmode="decimal" data-mxn></label><label class="f">Total del boleto<input id="e_tot" value="${Y.total ? mx(Y.total) : ''}" readonly style="background:#F4FAF6;font-weight:700"></label></div>
     <div class="g g2" style="margin-top:10px"><div><div class="kxm2" style="margin:0 0 4px;font-size:12.5px;font-weight:600">Equipaje documentado</div><div class="chips">${[['', 'Preguntar al invitado'], ['si', 'Sí, una maleta 25 kg'], ['no', 'No requiere']].map(([k, t]) => `<label><input type="radio" name="eq" value="${k}" ${(x.eq || '') === k ? 'checked' : ''}>${t}</label>`).join('')}</div></div>
 </div>
@@ -658,7 +665,7 @@ function edLeer(){
     const L = s => s ? {v: s.v, f: s.f, o: s.o, d: s.d, s: s.s, l: s.l} : null;
     x.c1 = I.length === 2 ? L(I[0]) : null; x.ida = L(I[I.length - 1]); x.reg = L(Rg[0]); x.c2 = Rg.length === 2 ? L(Rg[1]) : null;
     x.cl = N($('e_cl').value); x.ci = N($('e_ci').value); x.cr = N($('e_cr').value);
-    y.tarifa = num($('e_tar').value); y.iva = num($('e_iva').value); y.otros = num($('e_otr').value); y.total = Math.round((y.tarifa + y.iva + y.otros) * 100) / 100;
+    { const t = num($('e_tar').value), i = num($('e_iva').value), o = num($('e_otr').value); csPon(y, ED.evC || (x.ev || [])[0], {tarifa: t, iva: i, otros: o, total: Math.round((t + i + o) * 100) / 100}); }
     const eq = (q('[name=eq]:checked') || {}).value || ''; if(eq) x.eq = eq; else delete x.eq;
     const A = x.ida || x.c1, B = x.reg || x.c2, pv = $('e_pern').checked, ext = $('e_ext').value.trim();
     if(pv && A && A.f < E.ini) x.pr = A.f; else delete x.pr; if(pv && B && B.f > E.fin) x.pr2 = B.f; else delete x.pr2;
@@ -691,7 +698,7 @@ function edCambios(a, b, ya, yb){
   if((a.pr || '') !== (b.pr || '') || (a.pr2 || '') !== (b.pr2 || '')) ch.push(`Pernocta por ruta: ${b.pr || b.pr2 ? [b.pr && 'llega ' + fcorta(b.pr), b.pr2 && 'regresa ' + fcorta(b.pr2)].filter(Boolean).join(' · ') : 'no aplica'}`);
   if(String(a.hs || '') !== String(b.hs || '') || !!a.hsOk !== !!b.hsOk || !!a.hsPag !== !!b.hsPag) ch.push(`Habitación sencilla: ${b.hs ? mx(amt(b.hs)) + ' por noche · ' + (b.hsPag ? 'pagada' : b.hsOk ? 'confirmada, pago pendiente' : 'opcional') : 'sin costo'}`);
   const na = (a.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('|'), nb = (b.notas || []).filter(n => n.k === 'ko').map(n => n.t).join('|'); if(na !== nb) ch.push('Observación para el invitado actualizada');
-  for(const [k, t] of [['tarifa', 'Tarifa'], ['iva', 'IVA'], ['otros', 'Otros imp. + TUA'], ['total', 'Total']]) if(Math.abs((+ya[k] || 0) - (+yb[k] || 0)) > 0.005) ch.push(`${t}: ${mx(ya[k])} → ${mx(yb[k])}`);
+  { const ca = csDe(ya || {}, ED.evC), cb = csDe(yb || {}, ED.evC); for(const [k, t] of [['tarifa', 'Tarifa'], ['iva', 'IVA'], ['otros', 'Otros imp. + TUA'], ['total', 'Total']]) if(Math.abs((+ca[k] || 0) - (+cb[k] || 0)) > 0.005) ch.push(`${t}${(ya && (ya.ev || []).length > 1) || (yb && (yb.ev || []).length > 1) ? ' (' + (EVN[ED.evC] || ED.evC) + ')' : ''}: ${mx(ca[k])} → ${mx(cb[k])}`); }
   return ch;
 }
 function edPreview({x, y}){
@@ -718,7 +725,7 @@ async function edPublicar(x, y, n){
   b.disabled = true; m.textContent = 'Guardando…';
   try{
     /* combina: vuelve a leer lo vigente y solo reemplaza a este invitado; si otra persona lo cambió a él mismo, se detiene */
-    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total'];
+    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total', 'cs'];
     let out;
     for(let intento = 0; ; intento++){
       const d = await datosFrescos();
@@ -730,7 +737,7 @@ async function edPublicar(x, y, n){
       const ct = x._ct, xs = Object.assign({}, x); delete xs._ct;
       if(ct){ T.tel = T.tel || {}; T.mail = T.mail || {}; if(ct.tel) T.tel[x.n] = ct.tel; else delete T.tel[x.n]; if(ct.mail) T.mail[x.n] = ct.mail; else delete T.mail[x.n]; }
       T.filas[i] = xs;
-      if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
+      if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}, y.cs ? {cs: y.cs} : {}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
       catAll(T, R);
       out = await armar(d, T, R, pw); out.via = 'staff-manual';
       const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw, 'X-Base-Rev': String(d.rev)}, body: JSON.stringify(out)});

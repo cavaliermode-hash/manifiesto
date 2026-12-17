@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/cifra.js"></script>
-<script src="/evento-pub.js"></script>
+<script src="/evento-pub.js?v=2"></script>
 <style>
 :root{--green:#126B30;--green-dark:#0C4F23;--green-soft:#E6F2EA;--bg:#F7FAF8;--ink:#16301F;--muted:#55705E;--line:#D3E4D8;--red:#B3261E;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -115,6 +115,7 @@ h3.sub{font:700 18px var(--display);margin:16px 0 6px}.lk{background:none;border
 dialog#dlg{border:0;border-radius:14px;padding:18px 20px;max-width:860px;width:calc(100% - 24px);box-shadow:0 24px 70px rgba(0,0,0,.25);color:var(--ink)}dialog#dlg::backdrop{background:rgba(12,40,24,.45)}
 #dlg .dh{display:flex;justify-content:space-between;align-items:center}#dlg h2{margin:0;font:700 22px var(--display);color:var(--green)}#dlg .dx{background:none;border:0;font-size:18px;cursor:pointer;color:var(--muted)}
 .eg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;margin-top:10px}.eg.e5{grid-template-columns:minmax(0,1fr) minmax(0,.75fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr)}.eg input{min-width:0;width:100%}.eg label{display:flex;flex-direction:column;gap:3px;font:600 12px var(--body);color:var(--muted)}.eg .w2{grid-column:span 2}.eg input,.eg select{padding:8px 9px;font-size:14px}
+.rutab{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}.rutab .rk{width:16px;height:16px;border-radius:50%;border:2px solid var(--green);display:inline-block}.rutab[aria-pressed=true]{background:var(--green);color:#fff}.rutab[aria-pressed=true] .rk{background:#fff;border-color:#fff;box-shadow:inset 0 0 0 3px var(--green)}
 .eh{display:flex;align-items:center;gap:6px;font:700 16px var(--display);color:var(--green-dark);margin:14px 0 0}.eh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
 .delb{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}button.nm{font:inherit;color:var(--ink);text-decoration:none;padding:0}button.nm:hover{text-decoration:underline;color:var(--green)}
 @media(max-width:700px){.eg,.eg.e5{grid-template-columns:1fr 1fr}.eg .w2{grid-column:span 2}}
@@ -179,6 +180,14 @@ async function publico(){
     if(!x){ m.className = 'msg bad'; m.textContent = nrm(q).split(' ').length < 2 ? 'Escribe al menos tu nombre y un apellido.' : 'No encontramos ese nombre. Revisa que esté como en tu registro (nombre y apellidos).'; return; }
     m.textContent = ''; $('out').innerHTML = itinerario(x, x.ev && P.pub.sub && P.pub.sub[x.ev] ? {...I, ...P.pub.sub[x.ev], n: I.n, par: P.pub.sub[x.ev].n} : I); $('out').scrollIntoView({behavior: 'smooth', block: 'start'}); };
 }
+/* Hospedaje del invitado: fechas del hotel y noches fuera del evento (por ruta = las cubre el cliente; si no, corren por su cuenta) */
+function hosp(x, s, I){ const ci = s.ci || I.ini, co = s.co || I.fin; if(!ci && !co) return '';
+  const lf = (x.ll || {}).f || '', sf = (x.sa || {}).f || '', antes = x.m === 'vuelo' && ci && lf && lf < ci, desp = x.m === 'vuelo' && co && sf && sf > co;
+  const sig = f => { const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }, N = []; if(antes) for(let f = lf; f < ci; f = sig(f)) N.push(f); if(desp) for(let f = co; f < sf; f = sig(f)) N.push(f);
+  const lista = N.map(f => fLarga(f)).join(', ').replace(/, ([^,]*)$/, ' y $1'), cli = I.cli || 'El cliente';
+  if(!N.length) return `<div>Check-in ${esc(fLarga(ci))} · check-out ${esc(fLarga(co))}</div>`;
+  if(x.ru) return `<div>Check-in ${esc(fLarga(antes ? lf : ci))} · check-out ${esc(fLarga(desp ? sf : co))}</div><div class="muted">Incluye pernocta ${N.length === 1 ? 'del' : 'de las noches del'} ${esc(lista)} por la ruta de su vuelo.</div>`;
+  return `<div>Check-in ${esc(fLarga(ci))} · check-out ${esc(fLarga(co))}</div><div style="margin-top:4px"><b>Noches fuera del evento:</b> ${N.length === 1 ? 'la noche del' : 'las noches del'} ${esc(lista)} y ${[antes && 'su traslado a la sede', desp && 'su traslado al aeropuerto'].filter(Boolean).join(' y ')} <b>corren por su cuenta</b>. ${esc(cli)} cubre únicamente lo que está dentro de las fechas del evento o lo que se requiere por ruta.</div>`; }
 function itinerario(x, I){
   const s = I.sedes[x.s] || I.sedes[0] || {}, loc = x.m === 'local';
   const como = {vuelo: 'Vuelo redondo desde su ciudad de origen. Su itinerario es una propuesta hasta la emisión del boleto; al confirmarse le compartiremos su clave de reserva.',
@@ -187,7 +196,7 @@ function itinerario(x, I){
   const age = I.age || [], dias = [...new Set(age.map(a => a.f))];
   return `<div class="card it" style="margin:16px auto 0;max-width:900px"><div class="k">Itinerario de</div><h3>${esc(x.n)}</h3><div class="muted">${esc(I.n)}${I.par ? ' · ' + esc(I.par) : ''} · ${esc(s.f || I.fch)}${x.r ? ' · ' + esc(x.r) : ''}</div>
     <div class="sec"><div class="k">Cómo llega</div><div class="big">${esc(MODO[x.m] || '')}${x.c ? ` <span class="muted" style="font:400 15px var(--body)">· desde ${esc(tit(x.c))}</span>` : ''}</div><div>${esc(como)}</div>${x.est ? '<div style="margin-top:4px"><b>Estacionamiento:</b> incluido</div>' : ''}${[['ll', 'Llegada', 'desde'], ['sa', 'Regreso', 'a']].map(([k, t, p]) => { const z = x[k]; return z && (z.f || z.v) ? `<div style="margin-top:4px"><b>${t}:</b> ${esc([fLarga(z.f), z.h ? z.h + ' h' : ''].filter(Boolean).join(', '))}${z.a || z.v ? ' · vuelo ' + esc([z.a, z.v].filter(Boolean).join(' ')) : ''}${(z.o || z.d) ? ` · ${p} ${esc(z.o || z.d)}` : ''}</div>` : ''; }).join('')}${x.cl ? `<div style="margin-top:4px"><b>Clave de reserva:</b> <span style="font:700 15px ui-monospace,Menlo,monospace">${esc(x.cl)}</span></div>` : ''}</div>
-    <div class="sec"><div class="k">Hospedaje</div>${loc ? '<div>No aplica hospedaje (participante local).</div>' : `<div class="big">${esc(s.h || 'Por confirmar')}</div>${s.dir ? `<div class="muted">${esc(s.dir)}</div>` : ''}${s.ci || s.co ? `<div>Check-in ${esc(fLarga(s.ci))} · check-out ${esc(fLarga(s.co))}</div>` : ''}`}</div>
+    <div class="sec"><div class="k">Hospedaje</div>${loc ? '<div>No aplica hospedaje (participante local).</div>' : `<div class="big">${esc(s.h || 'Por confirmar')}</div>${s.dir ? `<div class="muted">${esc(s.dir)}</div>` : ''}${hosp(x, s, I)}`}</div>
     ${x.ag ? `<div class="sec"><div class="k">Su agenda</div><div>${esc(x.ag)}</div></div>` : ''}
     ${age.length ? `<div class="sec"><div class="k">Agenda del evento</div><table class="ag">${dias.map(d => age.filter(a => a.f === d).map((a, i) => `<tr><td>${i ? '' : esc(fLarga(d))}</td><td style="white-space:nowrap">${esc(a.h)}</td><td>${esc(a.a)}${a.l ? ` <span class="muted">· ${esc(a.l)}</span>` : ''}</td></tr>`).join('')).join('')}</table></div>` : ''}
     ${I.con && I.con.length ? `<div class="sec"><div class="k">Qué incluye</div><ul>${I.con.map(c => `<li>${esc(c)}</li>`).join('')}</ul>${I.nota ? `<p class="muted" style="margin:8px 0 0">${esc(I.nota)}</p>` : ''}</div>` : I.nota ? `<div class="sec"><div class="k">Importante</div><div>${esc(I.nota)}</div></div>` : ''}
@@ -226,6 +235,7 @@ const EVS = () => REC;
 const REv = () => REC.find(r => r.slug === SEV) || MAIN();
 const nomEv = r => (r.D.gen && r.D.gen.n) || r.res.n || r.slug;
 const fchEv = r => { const g = r.D.gen || {}, m = MAIN().D.gen || {}; return EvPub.fRango(g.ini || m.ini, g.fin || m.fin); };
+const AER_L = ['Aeroméxico', 'Volaris', 'Viva Aerobus', 'Mexicana de Aviación', 'Magnicharters', 'TAR Aerolíneas', 'Calafia Airlines', 'Aerus', 'American Airlines', 'United Airlines', 'Delta Air Lines', 'Alaska Airlines', 'Southwest', 'JetBlue', 'Spirit', 'Frontier', 'Air Canada', 'WestJet', 'Copa Airlines', 'Avianca', 'LATAM', 'Iberia', 'Air Europa', 'Air France', 'KLM', 'Lufthansa', 'British Airways', 'Turkish Airlines'];
 const sedeEv = r => { const s = (r.D.sed || []).find(x => x.h) || (MAIN().D.sed || []).find(x => x.h) || {}; return s; };
 const est0 = x => { const s = x.st || EST[0]; if(s === 'Confirmado') return x.m === 'local' ? 'Local confirmado' : x.m === 'terrestre' || x.m === 'cuenta' ? 'Terrestre confirmado' : 'Emitido'; return EST.includes(s) ? s : EST[0]; };
 const conf = x => ['Emitido', 'Local confirmado', 'Terrestre confirmado'].includes(est0(x)), canc = x => /^Cancel/.test(est0(x));
@@ -405,19 +415,34 @@ const subirXL = soloNuevos => { const f = document.createElement('input'); f.typ
 /* ---------- Editar un invitado (tocar su nombre) ---------- */
 function editar(i){ const r = REv(), x = r.D.inv[i] || {n: '', m: 'vuelo', st: EST[0]}, nuevo = !r.D.inv[i], ll = x.ll || {}, sa = x.sa || {}; let d = $('dlg'); if(!d){ d = document.createElement('dialog'); d.id = 'dlg'; document.body.appendChild(d); }
   const I = (k, v, ph, t) => `<input data-e="${k}" value="${esc(v || '')}" placeholder="${esc(ph || '')}"${t ? ` type="${t}"` : ''}>`;
+  /* Aerolínea: sin preselección; lista de aerolíneas comerciales u "Otra" para escribirla a mano */
+  const AERSEL = (k, v) => { const val = String(v || '').trim(), hit = AER_L.find(a => nrm(a) === nrm(val)), otra = val && !hit;
+    return `<select data-e="${k}" data-aer><option value="" ${val ? '' : 'selected'} disabled>Seleccionar aerolínea</option><optgroup label="Nacionales">${AER_L.slice(0, 8).map(a => `<option${hit === a ? ' selected' : ''}>${a}</option>`).join('')}</optgroup><optgroup label="Internacionales">${AER_L.slice(8).map(a => `<option${hit === a ? ' selected' : ''}>${a}</option>`).join('')}</optgroup><option value="__otra"${otra ? ' selected' : ''}>Otra (escribir a mano)</option></select><input data-ao="${k}" value="${otra ? esc(val) : ''}" aria-label="Nombre de la aerolínea"${otra ? '' : ' hidden'} style="margin-top:6px">`; };
   d.innerHTML = `<div class="dh"><h2>${nuevo ? 'Agregar invitado' : esc(tit(x.n))}</h2><button type="button" class="dx" data-x>✕</button></div>
-    <div class="eg">${nuevo ? `<label>Nombre (s)${I('n1', '', 'Nombre(s)')}</label><label>Apellido paterno${I('n2')}</label><label>Apellido materno${I('n3')}</label>` : `<label class="w2">Nombre completo${I('n', x.n, 'Nombre y apellidos')}</label>`}<label>Fecha de nacimiento${I('fn', x.fn, '', 'date')}</label>
+    <div class="eg">${nuevo ? `<label>Nombre (s)${I('n1', '')}</label><label>Apellido paterno${I('n2')}</label><label>Apellido materno${I('n3')}</label>` : `<label class="w2">Nombre completo${I('n', x.n)}</label>`}<label>Fecha de nacimiento${I('fn', x.fn, '', 'date')}</label>
       <label>Correo electrónico${I('e', x.e, '', 'email')}</label><label>Celular${I('t', x.t, '', 'tel')}</label><label>Medio de contacto<select data-e="med"><option value="">—</option>${['WhatsApp', 'Llamada', 'Correo'].map(v => `<option${x.med === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
       <label>Servicio<select data-e="m">${Object.keys(MODO).map(k => `<option value="${k}"${x.m === k ? ' selected' : ''}>${MODO[k]}</option>`).join('')}</select></label>
-      <label>Perfil${I('r', x.r)}</label><label>Promotoría${I('pro', x.pro)}</label><label>Zona${I('c', x.c, 'Ciudad o zona')}</label><label>Tipo de traslado${I('tt', x.tt, 'Ej. autobús, auto propio')}</label>
+      <label>Perfil${I('r', x.r)}</label><label>Promotoría${I('pro', x.pro)}</label><label>Zona${I('c', x.c)}</label><label>Tipo de traslado${I('tt', x.tt)}</label>
       <label>Estacionamiento<select data-e="est"><option value="">—</option><option${x.est === 'SI' ? ' selected' : ''}>SI</option><option${x.est === 'NO' ? ' selected' : ''}>NO</option></select></label><label>Estatus<select data-e="st">${EST.map(s => `<option${est0(x) === s ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label>Clave de reserva${I('cl', x.cl)}</label>
       <label class="w2">Comentarios${I('com', x.com)}</label></div>
-    <div class="eh">${SV('lle')} Llegada</div><div class="eg e5"><label>Fecha${I('ll.f', ll.f, '', 'date')}</label><label>Hora${I('ll.h', ll.h, '', 'time')}</label><label>Aerolínea${I('ll.a', ll.a, 'Aeroméxico')}</label><label>Vuelo${I('ll.v', ll.v, 'AM 905')}</label><label>Origen${I('ll.o', ll.o, 'MTY')}</label></div>
-    <div class="eh">${SV('sal')} Salida</div><div class="eg e5"><label>Fecha${I('sa.f', sa.f, '', 'date')}</label><label>Hora${I('sa.h', sa.h, '', 'time')}</label><label>Aerolínea${I('sa.a', sa.a, 'Aeroméxico')}</label><label>Vuelo${I('sa.v', sa.v, 'AM 918')}</label><label>Destino${I('sa.d', sa.d, 'MTY')}</label></div>
-    <div class="eh">${SV('cla')} Boleto (para el presupuesto aéreo)</div><div class="eg"><label>Tarifa${I('$.t', (x.$ || {}).t, '0.00')}</label><label>IVA${I('$.i', (x.$ || {}).i, '0.00')}</label><label>Otros imp. + TUA${I('$.o', (x.$ || {}).o, '0.00')}</label><label>Total<input disabled value="${esc(costo(x).tot ? MXN(costo(x).tot) : '')}"></label></div>
+    <div class="eh">${SV('lle')} Llegada</div><div class="eg e5"><label>Fecha${I('ll.f', ll.f, '', 'date')}</label><label>Hora${I('ll.h', ll.h, '', 'time')}</label><label>Aerolínea${AERSEL('ll.a', ll.a)}</label><label>Vuelo${I('ll.v', ll.v)}</label><label>Origen${I('ll.o', ll.o)}</label></div>
+    <div class="eh">${SV('sal')} Salida</div><div class="eg e5"><label>Fecha${I('sa.f', sa.f, '', 'date')}</label><label>Hora${I('sa.h', sa.h, '', 'time')}</label><label>Aerolínea${AERSEL('sa.a', sa.a)}</label><label>Vuelo${I('sa.v', sa.v)}</label><label>Destino${I('sa.d', sa.d)}</label></div>
+    <div class="eh">${SV('pyt')} Hospedaje</div><div style="margin-top:8px"><div class="muted" style="font-size:12.5px;font-weight:600;margin-bottom:4px">Noches fuera de las fechas del evento</div><button type="button" class="rutab" id="eru" aria-pressed="${x.ru ? 'true' : 'false'}"><span class="rk"></span>Por ruta</button><p class="muted" id="eruh" style="margin:6px 0 0;font-size:12.5px"></p></div>
+    <div class="eh">${SV('cla')} Boleto (para el presupuesto aéreo)</div><div class="eg"><label>Tarifa${I('$.t', (x.$ || {}).t)}</label><label>IVA${I('$.i', (x.$ || {}).i)}</label><label>Otros imp. + TUA${I('$.o', (x.$ || {}).o)}</label><label>Total<input disabled value="${esc(costo(x).tot ? MXN(costo(x).tot) : '')}"></label></div>
     <div class="delb" style="margin-top:14px">${nuevo ? '' : '<button type="button" class="btn" id="edel" style="margin-right:auto;border-color:#B3261E;color:#B3261E">Quitar invitado</button>'}<button type="button" class="btn" data-x>Cancelar</button><button type="button" class="btn p" id="eok">Guardar cambios</button></div>`;
   d.querySelectorAll('[data-x]').forEach(b => b.onclick = () => d.close()); d.showModal();
+  d.querySelectorAll('[data-aer]').forEach(sl => sl.onchange = () => { const o = d.querySelector(`[data-ao="${sl.dataset.e}"]`); o.hidden = sl.value !== '__otra'; if(!o.hidden) o.focus(); });
+  let ru = !!x.ru; const s0 = sedeEv(r), ci0 = s0.ci || r.D.gen.ini || MAIN().D.gen.ini, co0 = s0.co || r.D.gen.fin || MAIN().D.gen.fin;
+  const ruUp = () => { const lf = (d.querySelector('[data-e="ll.f"]') || {}).value || '', sf = (d.querySelector('[data-e="sa.f"]') || {}).value || '', antes = ci0 && lf && lf < ci0, desp = co0 && sf && sf > co0;
+    $('eru').setAttribute('aria-pressed', ru ? 'true' : 'false');
+    $('eruh').innerHTML = !(antes || desp) ? (ru ? '<b>Por ruta activado.</b> Sus vuelos están dentro de las fechas del evento, así que no cambia nada en su itinerario.' : 'Sus vuelos están dentro de las fechas del evento.')
+      : ru ? `<b>El cliente cubre</b> las noches fuera de las fechas del evento por la ruta de su vuelo (${[antes && 'llega antes', desp && 'regresa después'].filter(Boolean).join(' y ')}). Su itinerario lo indica como <b>pernocta por ruta</b>.`
+      : `Sus vuelos ${[antes && 'llegan antes', desp && 'regresan después'].filter(Boolean).join(' y ')} de las fechas del evento. Sin "Por ruta", su itinerario indica que esas noches y traslados <b>corren por su cuenta</b>.`; };
+  $('eru').onclick = () => { ru = !ru; ruUp(); }; d.addEventListener('input', ruUp); d.addEventListener('change', ruUp); ruUp();
   $('eok').onclick = async () => { const v = {}; d.querySelectorAll('[data-e]').forEach(el => { const [a, b] = el.dataset.e.split('.'); const val = ['n', 'n1', 'n2', 'n3', 'cl', 'll.v', 'll.o', 'sa.v', 'sa.d'].includes(el.dataset.e) ? el.value.toUpperCase().trim() : el.value.trim(); if(b){ v[a] = v[a] || {}; v[a][b] = val; } else v[a] = val; });
+    for(const k of ['ll', 'sa']){ const sl = d.querySelector(`[data-e="${k}.a"]`), o = d.querySelector(`[data-ao="${k}.a"]`); if(v[k]){ v[k].a = sl.value === '__otra' ? o.value.trim() : (sl.value || ''); } }
+    if((v.ll || {}).v && !(v.ll || {}).a || (v.sa || {}).v && !(v.sa || {}).a){ toast('Selecciona la aerolínea (o elige "Otra" y escríbela)'); return; }
+    v.ru = ru ? 1 : 0;
     if(nuevo){ if(!v.n1 || !v.n2){ toast('Escribe el nombre y el apellido paterno'); return; } v.n = [v.n1, v.n2, v.n3].filter(Boolean).join(' '); delete v.n1; delete v.n2; delete v.n3; if(r.D.inv.some(z => nrm(z.n) === nrm(v.n))){ toast('Ese invitado ya está en la lista'); return; } }
     if(!v.n){ toast('Falta el nombre'); return; } v.n = nrm(v.n); ['ll', 'sa', '$'].forEach(k => { if(!Object.values(v[k] || {}).some(Boolean)) { delete v[k]; delete x[k]; } }); if(v.$) Object.keys(v.$).forEach(k => v.$[k] = v.$[k] ? num(v.$[k]) : '');
     if(nuevo) r.D.inv.push({con: [], ag: '', ...v}); else Object.assign(r.D.inv[i], v); marcar(r); d.close(); pinta(); await guardar(); };

@@ -497,7 +497,7 @@ function edForm(nombre, keep){
   const hsA = amt(x.hs), hsE = x.hsPag ? 'pag' : x.hsOk ? 'ok' : 'opc', Y = ED.y;
   if(!x._ct) x._ct = {tel: ((ED.T.tel || {})[x.n] || ''), mail: ((ED.T.mail || {})[x.n] || '')};
   if(!keep) ED.ct0 = Object.assign({}, x._ct);
-  pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span></div>
+  pinta(`<div class="kxs"><span>${esc(tcase(x.n))}</span><span>${esc(EVN[ev] || ev)}</span><span>${esc(x.rol || '')}</span>${x.fn ? `<span title="Fecha de nacimiento">Nac. ${esc(x.fn.split('-').reverse().join('/'))}</span>` : ''}</div>
   <div class="kxac" role="group" aria-label="Itinerario"><button type="button" class="kxab" id="a_env" title="Enviar la invitación con su itinerario por WhatsApp">${ICO.env}<span>Enviar itinerario</span></button><button type="button" class="kxab" id="a_wa" title="Copiar el texto del WhatsApp sin abrir WhatsApp">${ICO.wa}<span>Copiar para WhatsApp</span></button><button type="button" class="kxab" id="a_ml" title="Copiar el correo de invitación con formato">${ICO.ml}<span>Copiar para correo</span></button></div>
   <p class="kxm2" id="a_msg" style="margin:4px 0 0;min-height:18px;font-size:13px"></p>
   <fieldset><legend>Datos de contacto</legend><div class="g g3"><label class="f">Correo electrónico<input id="e_mail" type="email" value="${esc(x._ct.mail)}" autocomplete="off"></label><label class="f">Celular<input id="e_tel" type="tel" value="${esc(x._ct.tel)}" inputmode="numeric" autocomplete="off"></label><label class="f">Fecha de nacimiento<input id="e_fn" type="date" value="${esc(x.fn || '')}"></label></div></fieldset>

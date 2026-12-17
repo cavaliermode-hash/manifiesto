@@ -3081,7 +3081,7 @@ function llegaDe(r){
 const rolVer = rol => /^staff/i.test(rol || '') ? 'STAFF' + (/INSPECCI/i.test(rol) ? ' · VISITA DE INSPECCIÓN' : '') : String(rol || ''); // staff sin distinguir agencia o MetLife
 const TIPO_L = {vuelo:'Vuelo', local:'Local', terrestre:'Traslado terrestre', cuenta:'Terrestre por su cuenta'};
 const fnTag = r => { const f = r && (r.fn || ((typeof DATA !== 'undefined' && DATA.find(d => d.n === r.n)) || {}).fn); return f ? `<span class="rtag fntag" title="Fecha de nacimiento">Nac. ${esc(f.split('-').reverse().join('/'))}</span>` : ''; };
-const rolTag = (rol, r) => (rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '') + tipoTag(r) + fnTag(r);
+const rolTag = (rol, r) => (rol ? `<span class="rtag">${esc(rolVer(rol).toUpperCase())}</span>` : '') + tipoTag(r);
 const tipoTag = r => { if(!r) return ''; const t = r.tipo || ((typeof DATA !== 'undefined' && DATA.find(d => d.n === r.n)) || {}).tipo; return TIPO_L[t] ? `<span class="rtag ttag ttag-${t}">${TIPO_L[t]}</span>` : ''; };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ncp]'); if(!b) return; e.stopPropagation(); const n = b.dataset.ncp, ok = () => { b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 1400); };
   Promise.resolve().then(() => navigator.clipboard.writeText(n)).then(ok).catch(() => { const ta = document.createElement('textarea'); ta.value = n; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); ok(); }catch(err){} ta.remove(); }); });
@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 806;
+const APP_V = 807;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}

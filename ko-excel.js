@@ -210,6 +210,8 @@ function comparar(xl, tel, rep, kox, evForzado){
       nuevos.push(nombre); avisos.push(`${nombre}: invitado nuevo, se publicó como "${x.tipo === 'local' ? 'local' : x.tipo === 'terrestre' ? 'traslado terrestre' : x.tipo === 'cuenta' ? 'por su cuenta' : 'con vuelo'}". Revisa su tipo y su invitación.`);
     }
     if(!y){ y = {n: x.n, st: x.st, rol: x.rol, zn: x.zn || '', tr: '', ep: '', pern: x.tipo === 'vuelo', tras: false, tarifa: 0, iva: 0, otros: 0, total: 0, ev: (x.ev || [ev]).slice(), tipo: x.tipo}; R.rep.filas.push(y); repN.set(e.nk, y); }
+    /* en qué reportes (Excel) aparece: cada reporte cuenta solo a los invitados de su propio Excel */
+    if(!(y.rp || []).includes(ev)) y.rp = (y.rp || []).concat(ev);
     if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${EVN[otro] || otro}`); }
     /* estatus */
     if(e.st && N(e.st) !== N(x.st)){ ch.push(`Estatus: ${x.st || '—'} → ${e.st}`); x.st = e.st; }
@@ -725,7 +727,7 @@ async function edPublicar(x, y, n){
   b.disabled = true; m.textContent = 'Guardando…';
   try{
     /* combina: vuelve a leer lo vigente y solo reemplaza a este invitado; si otra persona lo cambió a él mismo, se detiene */
-    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total', 'cs'];
+    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total', 'cs', 'rp'];
     let out;
     for(let intento = 0; ; intento++){
       const d = await datosFrescos();
@@ -737,7 +739,7 @@ async function edPublicar(x, y, n){
       const ct = x._ct, xs = Object.assign({}, x); delete xs._ct;
       if(ct){ T.tel = T.tel || {}; T.mail = T.mail || {}; if(ct.tel) T.tel[x.n] = ct.tel; else delete T.tel[x.n]; if(ct.mail) T.mail[x.n] = ct.mail; else delete T.mail[x.n]; }
       T.filas[i] = xs;
-      if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}, y.cs ? {cs: y.cs} : {}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol}, y));
+      if(j >= 0) Object.assign(R.rep.filas[j], {st: y.st, tipo: y.tipo, tarifa: y.tarifa, iva: y.iva, otros: y.otros, total: y.total}, y.cs ? {cs: y.cs} : {}); else R.rep.filas.push(Object.assign({n: x.n, ev: x.ev, rol: x.rol, rp: [ED.evC || (x.ev || [])[0]]}, y));
       catAll(T, R);
       out = await armar(d, T, R, pw); out.via = 'staff-manual';
       const rq = await fetch('publicar.php', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Key': pw, 'X-Base-Rev': String(d.rev)}, body: JSON.stringify(out)});

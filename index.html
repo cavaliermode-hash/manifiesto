@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 808;
+const APP_V = 809;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4625,7 +4625,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   L.push('', 'Importante.- ' + (t === 'loc' ? `Le recordamos que su registro es el ${x.reg.charAt(0).toLowerCase() + x.reg.slice(1)} en el ${e.sede}.` : KMET(x)), '', KBYE(r, e), '', CFG.firma || '');
   return L.join('\n'); };
 /* Reporte del .com separado por evento: KO Promotores / KO Agentes, cada uno con sus nombres y totales (quien va a los dos aparece en cada evento) */
-{ let REV = 'promotores'; const evOf = x => (x.ev && x.ev.length ? x.ev : ['promotores']);
+{ let REV = 'promotores'; const evOf = x => (x.rp && x.rp.length ? x.rp : x.ev && x.ev.length ? x.ev : ['promotores']); /* rp: reportes (Excel) donde aparece; cada reporte cuenta solo a los suyos */
   const rr0 = repRender;
   repRender = function(){ if(!REP || !REP.filas) return rr0();
     if(!REP._all) REP._all = REP.filas; const all = REP._all;

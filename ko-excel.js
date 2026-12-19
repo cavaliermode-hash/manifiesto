@@ -225,7 +225,10 @@ function comparar(xl, tel, rep, kox, evForzado){
     if(!(y.rp || []).includes(ev)) y.rp = (y.rp || []).concat(ev); if(!(x.rp || []).includes(ev)) x.rp = (x.rp || []).concat(ev);
     if(amb && otro && !(x.ev || []).includes(otro)){ x.ev = (x.ev || []).concat(otro); y.ev = (y.ev || []).concat(otro).filter((v, i, a) => a.indexOf(v) === i); ch.push(`Asiste también a ${EVN[otro] || otro}`); }
     /* estatus */
-    if(e.st && N(e.st) !== N(x.st)){ ch.push(`Estatus: ${x.st || '—'} → ${e.st}`); x.st = e.st; }
+    /* estatus por evento (x.se[ev]): quien está en varios Excel conserva el estatus de cada reporte */
+    { const multi = (x.rp || []).length > 1, cur = multi ? ((x.se || {})[ev] || x.st) : x.st;
+      if(e.st && N(e.st) !== N(cur)){ ch.push(`Estatus${multi ? ' (' + ({promotores: 'KO Promotores', agentes: 'KO Agentes', wsg: 'KO WSG'}[ev] || ev) + ')' : ''}: ${cur || '—'} → ${e.st}`); if(!multi) x.st = e.st; }
+      if(e.st){ x.se = Object.assign({}, x.se, {[ev]: e.st}); if(y) y.se = Object.assign({}, y.se, {[ev]: e.st}); } }
     if(e.st) y.st = x.st;
     /* vuelos */
     const L = Object.assign({}, e.legs);
@@ -738,7 +741,7 @@ async function edPublicar(x, y, n){
   b.disabled = true; m.textContent = 'Guardando…';
   try{
     /* combina: vuelve a leer lo vigente y solo reemplaza a este invitado; si otra persona lo cambió a él mismo, se detiene */
-    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total', 'cs', 'rp'];
+    const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b), CAMPOS = ['st', 'tipo', 'tarifa', 'iva', 'otros', 'total', 'cs', 'rp', 'se'];
     let out;
     for(let intento = 0; ; intento++){
       const d = await datosFrescos();

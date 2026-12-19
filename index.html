@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 813;
+const APP_V = 814;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4638,7 +4638,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
     if(!REP._all) REP._all = REP.filas; const all = REP._all;
     if(REV && !EVK.some(e => e.k === REV)) REV = EVK[0].k;
     /* cada evento con los montos de su propio reporte (x.cs[evento]); sin desglose, quien va a varios eventos no suma el mismo boleto dos veces */
-    const csEv = x => { const c = x.cs ? (x.cs[REV] || {tarifa: 0, iva: 0, otros: 0, total: 0}) : evOf(x).length > 1 && evOf(x)[0] !== REV ? {tarifa: 0, iva: 0, otros: 0, total: 0} : null; return c ? Object.assign({}, x, c) : x; };
+    const csEv = x => { const c = x.cs ? (x.cs[REV] || {tarifa: 0, iva: 0, otros: 0, total: 0}) : evOf(x).length > 1 && evOf(x)[0] !== REV ? {tarifa: 0, iva: 0, otros: 0, total: 0} : null; const st = x.se && x.se[REV]; return c || st ? Object.assign({}, x, c || {}, st ? {st} : {}) : x; };
     REP.filas = REV ? all.filter(x => evOf(x).includes(REV)).map(csEv) : all; rr0();
     const el = $('#rout'); if(!el) return; const cnt = k => all.filter(x => evOf(x).includes(k)).length, amb = all.filter(x => evOf(x).length > 1).length;
     if(!REV || !EVK.some(e => e.k === REV)) REV = EVK[0].k;
@@ -4656,7 +4656,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
   ctlTab = function(t){
     if(!DATA._sev) ALL = DATA;
     const stf = t !== 'man' && t !== 'rep';
-    if(ALL){ DATA = stf ? ALL.filter(x => evOf(x).includes(SEV)) : ALL; DATA._sev = true; }
+    if(ALL){ ALL.forEach(x => { if(x.se && x.se[SEV]) x.st = x.se[SEV]; }); /* estatus del reporte de este evento */ DATA = stf ? ALL.filter(x => evOf(x).includes(SEV)) : ALL; DATA._sev = true; }
     ct0(t);
     let bar = document.getElementById('ksev');
     if(!bar){ bar = document.createElement('div'); bar.id = 'ksev'; bar.className = 'wrap ksev'; const s0 = document.getElementById('con'); s0.parentNode.insertBefore(bar, s0);

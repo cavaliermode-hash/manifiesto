@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 812;
+const APP_V = 813;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4432,6 +4432,10 @@ const kHsCargo = (r, x) => { const ev1 = kHsEv(r, x); if(ev1) x = {noches: ev1.n
 /* Local que pide habitación (r.hpag): MetLife no cubre hospedaje a locales; todas las noches del evento corren por su cuenta */
 const kLocHosp = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, x = KOX[e.k] || {}, m = String(r.hs || '').match(/\$\s?([\d,]+(?:\.\d+)?)/), a = m ? +m[1].replace(/,/g, '') : (KHS_EV[e.k] || 0), n = x.noches || 2, NUM = ['', 'una', 'dos', 'tres', 'cuatro'];
   return `Usted solicitó habitación en el ${B(e.sede)}: check in ${B(kCorto(x.ini))} · check out ${B(kCorto(x.fin))} (${n} ${n === 1 ? 'noche' : 'noches'}). Como participante local, ${B('MetLife')} no contempla hospedaje, por lo que ${n === 1 ? 'la noche corre' : `las ${NUM[n] || n} noches corren`} ${B('por su cuenta')}` + (a ? `: ${B(kMx(a) + ' por noche')}, sin desayuno · total ${B(kMx(a * n))}.` : '.') + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para confirmarla con el hotel.`); };
+/* Local en ambos eventos que pide habitación: Hyatt (Promotores) + Barceló (Agentes), todas las noches por su cuenta */
+const KHS_AG = 2230;
+const kLocHospAmb = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, P = KOX.promotores, A = KOX.agentes, np = P.noches || 2, na = A.noches || 1, tp = KHS_EV.promotores * np, ta = KHS_AG * na;
+  return `Usted solicitó habitación en el ${B(e.sede)} del ${B(kCorto(P.ini).replace(/ ene$/, '') + ' al ' + kCorto(P.fin))} (${np} noches, ${B(kMx(KHS_EV.promotores) + ' por noche')}) y en el ${B(e.sedeF)} del ${B(kCorto(A.ini).replace(/ ene$/, '') + ' al ' + kCorto(A.fin))} (${na} ${na === 1 ? 'noche' : 'noches'}, ${B(kMx(KHS_AG) + ' por noche')}). Como participante local, ${B('MetLife')} no contempla hospedaje, por lo que todas las noches corren ${B('por su cuenta')} · total ${B(kMx(tp + ta))}, sin desayuno.` + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para confirmarla con los hoteles.`); };
 const kPA = r => { const E = window.KO ? (KO.evsDe(r) || []).map(e => e.k) : []; return E.includes('promotores') && E.includes('agentes') && !r.loc; }; /* promotor que también va a Agentes */
 const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
   /* Bases: en KO Promotores la habitación es compartida (sencilla con costo); en KO Agentes los promotores van sin compartir, sin costo */
@@ -4482,7 +4486,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
   if(t === 'loc'){
     b += h2('Detalles de su participación');
     b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda del evento.'), 'padding-bottom:4px');
-    if(e.amb){ b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `Incluido los días del evento en el <b>${e.sede}</b> y el <b>${e.sedeF}</b>.` : 'No aplica.'], ['Hospedaje', '<b>No incluido</b> (participante local)']]); kAmbLoc(e, r).forEach(([t, R]) => { b += blk('📅', t, R); }); }
+    if(e.amb){ b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `Incluido los días del evento en el <b>${e.sede}</b> y el <b>${e.sedeF}</b>.` : 'No aplica.'], ['Hospedaje', '<b>No incluido</b> (participante local)']]); if(r.hpag) b += blk('🏨', 'Hospedaje a su cargo', [['', kLocHospAmb(r, e, false)]]); kAmbLoc(e, r).forEach(([t, R]) => { b += blk('📅', t, R); }); }
     else { b += blk('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `<b>Los días del evento</b> · ${e.sede}` : '<b>No aplica</b>'], ['Hospedaje', '<b>No aplica</b> (participante local)']]); if(r.hpag) b += blk('🏨', 'Hospedaje a su cargo', [['', kLocHosp(r, e, false)]]);
     b += blk('📅', 'Registro y horarios · ' + e.sede, kCitRows(e)); }
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
@@ -4567,7 +4571,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
     else L.push('', SEP, '📋 *DETALLES DE SU PARTICIPACIÓN*', SEP, '', 'A continuación, le presentamos los detalles que *MetLife* estará cubriendo con base en su registro y alineado a la agenda del evento.');
     if(seg && !e.amb) L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}*.` : 'no aplica.'}`, r.hpag ? '🏨 *HOSPEDAJE A SU CARGO:* ' + kLocHosp(r, e, true) : '🏨 *HOSPEDAJE:* no aplica (participante local).');
     else if(e.amb){ /* ambos eventos: estacionamiento primero y luego el registro de cada evento */
-      L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}* y el *${e.sedeF}*.` : 'no aplica.'}`, '🏨 *HOSPEDAJE:* no incluido (participante local).'); kAmbLoc(e, r, true).forEach(([t, R]) => sec('📅', t, R)); }
+      L.push('', `🅿️ *ESTACIONAMIENTO:* ${r.est ? `incluido los días del evento en el *${e.sede}* y el *${e.sedeF}*.` : 'no aplica.'}`, r.hpag ? '🏨 *HOSPEDAJE A SU CARGO:* ' + kLocHospAmb(r, e, true) : '🏨 *HOSPEDAJE:* no incluido (participante local).'); kAmbLoc(e, r, true).forEach(([t, R]) => sec('📅', t, R)); }
     else { sec('🅿️', 'MetLife estará cubriendo', [['Estacionamiento', r.est ? `*Los días del evento* · ${e.sede}` : '*No aplica*'], ['Hospedaje', '*No aplica* (participante local)']]); if(r.hpag) sec('🏨', 'Hospedaje a su cargo', [['', kLocHosp(r, e, true)]]); }
     if(!e.amb) sec('📅', 'Registro y horarios · ' + e.sede, kCitRows(e, true));
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);

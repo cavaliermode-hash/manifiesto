@@ -1488,7 +1488,7 @@ const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;',
 const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DIA = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 function fmtDate(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return s||''; const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3])); return `${DIA[d.getUTCDay()]} ${+m[3]} ${MES[m[2]-1]}`; }
-const AP = {ACA:'Acapulco',MEX:'Cd. de México',TIJ:'Tijuana',GDL:'Guadalajara',MTY:'Monterrey',HMO:'Hermosillo',LMM:'Los Mochis',TLC:'Toluca',PBC:'Puebla',NLU:'AIFA',CUN:'Cancún',SJD:'Los Cabos',MID:'Mérida',QRO:'Querétaro',BJX:'León',CUL:'Culiacán',MZT:'Mazatlán',VER:'Veracruz',OAX:'Oaxaca',VSA:'Villahermosa',CJS:'Cd. Juárez',CUU:'Chihuahua',TRC:'Torreón',SLP:'San Luis Potosí',AGU:'Aguascalientes',MXL:'Mexicali',PVR:'Puerto Vallarta'};
+const AP = {CLQ:'Colima',ACA:'Acapulco',MEX:'Cd. de México',TIJ:'Tijuana',GDL:'Guadalajara',MTY:'Monterrey',HMO:'Hermosillo',LMM:'Los Mochis',TLC:'Toluca',PBC:'Puebla',NLU:'AIFA',CUN:'Cancún',SJD:'Los Cabos',MID:'Mérida',QRO:'Querétaro',BJX:'León',CUL:'Culiacán',MZT:'Mazatlán',VER:'Veracruz',OAX:'Oaxaca',VSA:'Villahermosa',CJS:'Cd. Juárez',CUU:'Chihuahua',TRC:'Torreón',SLP:'San Luis Potosí',AGU:'Aguascalientes',MXL:'Mexicali',PVR:'Puerto Vallarta'};
 const legs = r => [r.c1,r.ida,r.reg,r.c2].filter(Boolean);
 const confirmed = r => /CONFIRM|EMITIDO|BLOQUEO.*OK/.test(r.st);
 const state = {sel:null, q:'', st:'', ida:'', reg:'', view:'pax', hits:new Map()};
@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 814;
+const APP_V = 815;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4421,14 +4421,14 @@ const kMx = n => '$' + n.toLocaleString('es-MX', {minimumFractionDigits: 2, maxi
 /* Invitado en varios eventos: la tarifa de sencilla aplica a la estancia del primer evento (su hotel), no a toda la estadía */
 const kHsEv = (r, x) => { if(!window.KO) return null; const E = KO.evsDe(r) || []; if(E.length < 2) return null; const e0 = E[0], x0 = e0 && KOX[e0.k]; return x0 ? {n: x0.noches || 2, e: e0} : null; };
 const kHsTxt = (r, x, md) => { const a = kHsAmt(r), B = t => md ? `*${t}*` : `<b>${t}</b>`; if(!a) return ''; const ev1 = kHsEv(r, x); if(ev1) x = {noches: ev1.n, lbl: ev1.e.n + (ev1.e.d ? ` (${String(ev1.e.d).replace(/ de \d{4}$/, '').replace(/^./, c => c.toLowerCase())})` : '')};
-  const n = x.noches || 2, p = Math.max((x.nev || n) - 1, 1), m = n - p /* la pernocta por ruta la cubre MetLife */, NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'], nn = k => NUM[k] || k;
+  const n = x.noches || 2, p = r.hsMc != null ? Math.max(n - r.hsMc, 1) : Math.max((x.nev || n) - 1, 1), m = n - p /* la pernocta por ruta la cubre MetLife */, NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'], nn = k => NUM[k] || k;
   if(r.hsOk) return `Usted confirmó la ${B('habitación sencilla')} (sin compartir): ${B(kMx(a) + ' por noche')}, sin desayuno.` + (n > 1 ? ` ${B('MetLife')} cubre ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted le corresponde pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ` A usted le corresponde pagar la noche (${B(kMx(a))}).`)
     + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para cubrirla y confirmarla con el hotel.`);
   return `Su hospedaje está contemplado en ${B('habitación compartida')}. Si prefiere una ${B('habitación sencilla')} (sin compartir), la tarifa es de ${B(kMx(a) + ' por noche')} y no incluye desayuno.` + (n > 1 ? ` Con esta opción, ${B('MetLife')} cubrirá ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted solo le correspondería pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ``)
     + (ev1 && kPA(r) ? ` En ${B('KO Agentes')} su habitación ya es ${B('sin compartir')}, sin costo.` : '')
     + (md ? '\n' : '<br>') + `${B('Le agradeceremos confirmarnos si desea solicitar la habitación sencilla')}, para gestionarla con anticipación ante el hotel.`; };
 /* monto que paga el invitado por la sencilla confirmada, una sola vez: "$6,396.80 (una noche)" */
-const kHsCargo = (r, x) => { const ev1 = kHsEv(r, x); if(ev1) x = {noches: ev1.n}; const p = Math.max((x.nev || x.noches || 2) - 1, 1); return kMx(kHsAmt(r) * p) + (p === 1 ? ' (una noche)' : ` (${p} noches)`); };
+const kHsCargo = (r, x) => { const ev1 = kHsEv(r, x); if(ev1) x = {noches: ev1.n}; const p = r.hsMc != null ? Math.max((x.noches || 2) - r.hsMc, 1) : Math.max((x.nev || x.noches || 2) - 1, 1); return kMx(kHsAmt(r) * p) + (p === 1 ? ' (una noche)' : ` (${p} noches)`); };
 /* Local que pide habitación (r.hpag): MetLife no cubre hospedaje a locales; todas las noches del evento corren por su cuenta */
 const kLocHosp = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, x = KOX[e.k] || {}, m = String(r.hs || '').match(/\$\s?([\d,]+(?:\.\d+)?)/), a = m ? +m[1].replace(/,/g, '') : (KHS_EV[e.k] || 0), n = x.noches || 2, NUM = ['', 'una', 'dos', 'tres', 'cuatro'];
   return `Usted solicitó habitación en el ${B(e.sede)}: check in ${B(kCorto(x.ini))} · check out ${B(kCorto(x.fin))} (${n} ${n === 1 ? 'noche' : 'noches'}). Como participante local, ${B('MetLife')} no contempla hospedaje, por lo que ${n === 1 ? 'la noche corre' : `las ${NUM[n] || n} noches corren`} ${B('por su cuenta')}` + (a ? `: ${B(kMx(a) + ' por noche')}, sin desayuno · total ${B(kMx(a * n))}.` : '.') + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para confirmarla con el hotel.`); };

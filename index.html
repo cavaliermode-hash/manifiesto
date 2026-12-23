@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 822;
+const APP_V = 823;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4424,6 +4424,8 @@ const kHsTxt = (r, x, md) => { const a = kHsAmt(r), B = t => md ? `*${t}*` : `<b
   const n = x.noches || 2, p = r.hsMc != null ? Math.max(n - r.hsMc, 1) : Math.max((x.nev || n) - 1, 1), m = n - p /* la pernocta por ruta la cubre MetLife */, NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco'], nn = k => NUM[k] || k;
   if(r.hsOk) return `Usted confirmó la ${B('habitación sencilla')} (sin compartir): ${B(kMx(a) + ' por noche')}, sin desayuno.` + (n > 1 ? ` ${B('MetLife')} cubre ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted le corresponde pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ` A usted le corresponde pagar la noche (${B(kMx(a))}).`)
     + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para cubrirla y confirmarla con el hotel.`);
+  if(r.hsReq) return `Con base en su registro, usted solicitó ${B('habitación sin compartir')}. La tarifa de la ${B('habitación sencilla')} es de ${B(kMx(a) + ' por noche')} y no incluye desayuno.` + (n > 1 ? ` ${B('MetLife')} cubre ${nn(m)} de las ${nn(n)} noches y a usted le correspondería pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ` Este costo sería a su cargo.`)
+    + (md ? '\n' : '<br>') + `${B('Le agradeceremos confirmarnos si mantiene la habitación sencilla con este costo')}; de lo contrario, se le considerará en ${B('habitación compartida')}.`;
   return `Su hospedaje está contemplado en ${B('habitación compartida')}. Si prefiere una ${B('habitación sencilla')} (sin compartir), la tarifa es de ${B(kMx(a) + ' por noche')} y no incluye desayuno.` + (n > 1 ? ` Con esta opción, ${B('MetLife')} cubrirá ${nn(m)} de las ${nn(n)} noches ${x.lbl ? 'de su estancia en ' + x.lbl : x.nev ? 'de su hospedaje' : 'del evento'} y a usted solo le correspondería pagar ${p === 1 ? 'una noche' : nn(p) + ' noches'} (${B(kMx(a * p))}).` : ``)
     + (ev1 && kPA(r) ? ` En ${B('KO Agentes')} su habitación ya es ${B('sin compartir')}, sin costo.` : '')
     + (md ? '\n' : '<br>') + `${B('Le agradeceremos confirmarnos si desea solicitar la habitación sencilla')}, para gestionarla con anticipación ante el hotel.`; };
@@ -4442,6 +4444,7 @@ const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t =>
   if(r.hsInc) return kPA(r) ? `${B('Sencilla')} (sin compartir) en ${B('ambos eventos')}, sin costo para usted.` : `${B('Sencilla')} (sin compartir), sin costo para usted.`;
   if(kPA(r)) return `KO Promotores: ${r.hsOk ? `${B('sencilla')} (sin compartir), a solicitud suya` : `${B('compartida')}`} · KO Agentes: ${B('sin compartir')}, sin costo para usted.`;
   if(r.hsOk) return `${B('Sencilla')} (sin compartir), a solicitud suya.`;
+  if(r.hsReq && kHsAmt(r)) return `${B('Sin compartir')}, a solicitud suya en su registro (con costo, ver abajo).`;
   if(r.hab === 'sencilla') return `${B('Sencilla')} (sin compartir), reservada a su nombre para su estancia durante el evento.`;
   if(r.hab === 'compartida') return `${B('Compartida')}, de acuerdo con su registro.`;
   if(r.hab === 'nocomp' || kHsAmt(r)) return `${B('Compartida')}, de acuerdo con el esquema del evento.`;
@@ -4511,7 +4514,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
       { const R = kVtRows(r, false, 'reg'); if(R) b += blk('🚐', 'Traslado terrestre del aeropuerto a su ciudad', R); } }
     b += blk('🏨', 'Hospedaje', kHosp(r, e, x));
     if(e.amb) b += verde('🚐 Traslado entre sedes · ' + kDia(e.cambio).replace(/^./, c => c.toUpperCase()), kEntre(e));
-    if(kHsAmt(r)) b += blk('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
+    if(kHsAmt(r)) b += blk('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : r.hsReq ? 'Habitación sin compartir (solicitada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
     if(t === 'ter') b += blk('🚐', 'Traslado terrestre de regreso a su ciudad de origen', [['Fecha', `<b>${x.co}</b>`], ['Punto de salida', `<b>${kSF(e)}</b>`], ['Destino', r.cd ? `<b>${r.cd}</b>` : 'Su ciudad de origen'], ['Horario', 'Se le confirmará <b>al cierre del registro</b> del evento.']]);
     kNotas(r).forEach(n => { b += blk('📍', 'Observación', [['', esc2(n), '#C62828']]); });
@@ -4598,7 +4601,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
       { const [tt, tx] = kTrTxt(r, x, true); L.push('', '🚐 *' + tt.toUpperCase() + '*', '', tx); } }
     sec('🏨', 'Hospedaje', kHotRows(e, x, true).concat(kHab(r, true) ? [['Habitación', kHab(r, true)]] : []).concat(kFuera(r, x, true)));
     if(e.amb) sec('🚐', 'Traslado entre sedes · ' + kDia(e.cambio), [['', kEntre(e, true)]]);
-    if(kHsAmt(r)) sec('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
+    if(kHsAmt(r)) sec('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : r.hsReq ? 'Habitación sin compartir (solicitada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);
     if(t === 'ter') sec('🚐', 'Traslado terrestre de regreso a su ciudad de origen', [['Fecha', `*${x.co}*`], ['Punto de salida', `*${kSF(e)}*`], ['Destino', r.cd ? `*${r.cd}*` : 'Su ciudad de origen'], ['Horario', 'Se le confirmará *al cierre del registro* del evento.']]);
     kNotas(r).forEach(n => sec('📍', 'Observación', [['', `*${n}*`]]));

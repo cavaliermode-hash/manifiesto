@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 818;
+const APP_V = 819;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4479,11 +4479,16 @@ const kVtRows = (r, md, cual) => { const v = kVt(r); if(!v) return null; const B
   const ap = 'Aeropuerto de ' + cityOf(cual === 'ida' ? l.o : l.d), cd = v.cd ? B(v.cd) : 'Su ciudad de origen';
   return cual === 'ida' ? [['Fecha', B(fmtDate(l.f))], ['Desde', cd], ['Hacia', B(ap)], ['Horario', `Se le confirmará ${B('al cierre del registro')}, con anticipación a la salida de su vuelo.`]]
     : [['Fecha', B(fmtDate(l.f))], ['Desde', B(ap)], ['Hacia', cd], ['Horario', `Se le confirmará ${B('al cierre del registro')}, de acuerdo con la llegada de su vuelo.`]]; };
+const kPdtTxt = (e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`;
+  return `En su registro no contamos con la información completa para preparar su itinerario. ¿Nos podría confirmar su ${B('ciudad de origen')} y las ${B('fechas')} que requiere (llegada y regreso)? Con ello le enviaremos la propuesta de su ${B('vuelo o traslado')} y su ${B('hospedaje')}.`; };
 const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} = H, x = kXr(r, e), t = kTipo(r), INK = H.INK, MUT = H.MUT;
   let b = p(`${T('Estimado(a)', MUT)} ${T(esc2(r.n.toUpperCase()), INK, 'bold')}`, 'padding-top:12px');
   const SEDE = `que se llevará a cabo el <b>${kFechas(e)}</b> en el <b>${e.sede}</b> (${e.dir}).`;
   b += p(T('Esperando se encuentre bien, reciba un cordial saludo' + (CFG.yo ? `, mi nombre es <b>${esc2(CFG.yo)}</b>.` : '.')), 'padding-top:4px');
   b += p(T((CFG.ag ? `Le escribo de <b>${esc2(CFG.ag)}</b> en representación de <b>MetLife</b>` : 'Le escribimos en representación de <b>MetLife</b>') + (e.amb ? ` para dar seguimiento a su participación en los eventos ${kAmbTxt(e)}.` : ` para dar seguimiento a su participación al evento <b>${e.n} 2027</b>, ` + SEDE)), 'padding-top:8px;padding-bottom:4px');
+  /* registro incompleto (r.pdt): se le pide su ciudad de origen y las fechas que requiere */
+  if(r.pdt){ b += h2('Información para su itinerario'); b += p(T(kPdtTxt(e, false)), 'padding-bottom:6px');
+    b += p(T('Si necesita más información o tiene preguntas específicas, no dude en ponerse en contacto.<br>Continúo a sus órdenes.<br>Saludos cordiales,')); return b; }
   if(t === 'loc'){
     b += h2('Detalles de su participación');
     b += p(T('A continuación, le presentamos los detalles que <b>MetLife</b> estará cubriendo con base en su registro y alineado a la agenda del evento.'), 'padding-bottom:4px');
@@ -4778,7 +4783,8 @@ const kWaAmbos = (r, base) => { const L = base.split('\n'), sec = (ini, fin) => 
   if(/Para proceder, responda/.test(base)) out.push('', 'Para proceder, responda: *"Estoy de acuerdo con el itinerario de vuelo, proceder con la compra"*.');
   else if(/confirmación de recepción/.test(base)) out.push('', '*Le agradecería una confirmación de recepción de este mensaje.*');
   return out.join('\n').replace(/\n{3,}/g, '\n\n'); };
-window.KO.waSeg = r => { if(kPA(r)) return kWaAmbos(r, kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n'))));
+window.KO.waSeg = r => { if(r.pdt){ const e = kEvs(r)[0]; return `Con gusto le comparto fechas y sede de *${e.n} 2027*: *${kFechas(e)}*, en el *${e.sede}*.\n\n` + kPdtTxt(e, true) + '\n\n*Quedo atento a su respuesta.*'; }
+  if(kPA(r)) return kWaAmbos(r, kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n'))));
   const t = kCorta(waSobrio(kEvs(r).map(e => koInvWa(r, e, true)).join('\n\n— — —\n\n')));
   if(kLen(t) <= K_MAX) return t; const m = kHotelMed(t); if(kLen(m) <= K_MAX) return m;
   const m2 = m.replace(/\n\n\*MetLife\* cubre solo noches y traslados dentro de las fechas indicadas o por ruta\./, ''); return kLen(m2) <= K_MAX ? m2 : kHotelCorto(t); };

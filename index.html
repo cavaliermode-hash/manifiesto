@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 820;
+const APP_V = 821;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4375,7 +4375,7 @@ const kHtml = () => { const MUT = '#5C6B80', INK = '#16301F', G = '#136c34';
   const T = (t, c = INK, w = 'normal', extra = '') => { const x = `<font color="${c}" face="Calibri" size="2"><span style="font-family:Calibri,Arial,sans-serif;font-size:11pt;font-weight:${w};color:${c};${extra}">${t}</span></font>`; return w === 'bold' ? `<b>${x}</b>` : x; };
   const p = (t, st = '') => `<tr><td style="font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.45;color:${INK};${st}">${t}</td></tr>`;
   const h2 = t => `<tr><td style="padding:16px 0 6px"><table cellpadding="0" cellspacing="0"><tr><td width="4" bgcolor="${G}" style="background:${G};width:4px">&nbsp;</td><td style="padding-left:8px">${T(t.toUpperCase(), G, 'bold', 'letter-spacing:.5px')}</td></tr></table></td></tr>`;
-  const rows = R => R.map(([k, v]) => !k ? `<tr><td colspan="2" style="padding:1px 0;line-height:1.4">${T(v)}</td></tr>` : `<tr><td valign="top" width="150" style="width:150px;padding:1px 8px 1px 0">${T(k, MUT, 'bold')}</td><td style="padding:1px 0;line-height:1.35">${T(v)}</td></tr>`).join('');
+  const rows = R => R.map(([k, v, c]) => !k ? `<tr><td colspan="2" style="padding:1px 0;line-height:1.4">${c ? T(v, c, 'bold') : T(v)}</td></tr>` : `<tr><td valign="top" width="150" style="width:150px;padding:1px 8px 1px 0">${T(k, MUT, 'bold')}</td><td style="padding:1px 0;line-height:1.35">${T(v)}</td></tr>`).join('');
   const blk = (ic, t, R) => `<tr><td style="padding:5px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFFFFF" style="background:#FFFFFF;border:1.5px solid #EBCB72;border-left:5px solid #E0A100;border-radius:8px;padding:6px 11px">${T(ic + ' ' + t.toUpperCase(), '#6B4A00', 'bold', 'letter-spacing:.5px')}<table cellpadding="0" cellspacing="0" style="margin-top:2px">${rows(R)}</table></td></tr></table></td></tr>`;
   const verde = (tit, txt) => `<tr><td style="padding:5px 0"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#E3F1E7" style="background:#E3F1E7;border:2px solid ${G};border-radius:8px;padding:8px 12px;line-height:1.4">${T(tit, G, 'bold')}${txt ? '<br>' + T(txt) : ''}</td></tr></table></td></tr>`;
   const imp = t => `<tr><td style="padding-top:12px"><table width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#FFF7E6" style="background:#FFF7E6;border-left:4px solid #E0A100;padding:10px 14px;line-height:1.4">${t}</td></tr></table></td></tr>`;
@@ -4400,7 +4400,7 @@ const kHtmlM = () => { const MUT = '#5C6B80', INK = '#16301F', G = '#136c34';
   const T = (t, c = INK, w = 'normal', extra = '') => { const x = `<span style="color:${c};font-weight:${w};${extra.replace(/font-size:[^;]+;?/g, '')}">${t}</span>`; return w === 'bold' ? `<b>${x}</b>` : x; };
   const p = (t, st = '') => `<tr><td class="kmp" style="${st.replace(/padding[^;]*;?/g, '')}">${t}</td></tr>`;
   const h2 = t => `<tr><td><p class="kmh2">${t}</p></td></tr>`;
-  const rows = R => R.map(([k, v]) => !k ? `<div class="kmr kmr1">${v}</div>` : String(k).length > 16 ? `<div class="kmr kmr1"><span class="kmls">${k}</span>${v}</div>` : `<div class="kmr"><span class="kml">${k}</span><span class="kmv">${v}</span></div>`).join('');
+  const rows = R => R.map(([k, v, c]) => !k ? `<div class="kmr kmr1">${c ? T(v, c, 'bold') : v}</div>` : String(k).length > 16 ? `<div class="kmr kmr1"><span class="kmls">${k}</span>${v}</div>` : `<div class="kmr"><span class="kml">${k}</span><span class="kmv">${v}</span></div>`).join('');
   const strip = t => String(t).replace(/^\S+\s/, '');
   const blk = (ic, t, R) => `<tr><td><div class="kmc kmb"><p class="kmt"><span class="kmi">${ic}</span>${t}</p>${rows(R)}</div></td></tr>`;
   const verde = (tit, txt) => { const m = String(tit).match(/^(\S+)\s(.*)$/); return `<tr><td><div class="kmc kmv2"><p class="kmt"><span class="kmi">${m ? m[1] : '•'}</span>${m ? m[2] : tit}</p>${txt ? `<div class="kmr kmr1">${txt}</div>` : ''}</div></td></tr>`; };
@@ -4514,7 +4514,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
     if(kHsAmt(r)) b += blk('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
     if(t === 'ter') b += blk('🚐', 'Traslado terrestre de regreso a su ciudad de origen', [['Fecha', `<b>${x.co}</b>`], ['Punto de salida', `<b>${kSF(e)}</b>`], ['Destino', r.cd ? `<b>${r.cd}</b>` : 'Su ciudad de origen'], ['Horario', 'Se le confirmará <b>al cierre del registro</b> del evento.']]);
-    kNotas(r).forEach(n => { b += blk('📍', 'Observación', [['', `<b><font color="#C62828"><span style="color:#C62828">${esc2(n)}</span></font></b>`]]); });
+    kNotas(r).forEach(n => { b += blk('📍', 'Observación', [['', esc2(n), '#C62828']]); });
     if(t === 'vue'){ b += imp(T('Importante.- ', INK, 'bold') + T('Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un <b>cargo por cambio</b> y posiblemente <b>diferencia de tarifa</b>, los cuales tendrán que ser cubiertos por su parte.') + '<br><br>' + T(esc2(KMET(x)).replace('MetLife', '<b>MetLife</b>')));
       b += p(T('Esperamos su validación respondiendo con la siguiente leyenda: <b>“Estoy de acuerdo con el itinerario de vuelo, proceder con la compra”</b>.'), 'padding-top:12px'); }
     else b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
@@ -4554,7 +4554,7 @@ const koConf = (r, e, web) => { const H = web === 'm' ? kHtmlM() : kHtml(), {T, 
     if(e.amb){ add(e.cambio, 3, blk('🛎️', 'Check-out del ' + e.sede, [['Fecha', `<b>${kDia(e.cambio).replace(/^./, c => c.toUpperCase())}</b>`]])); add(e.cambio, 3.2, verde('🚐 Traslado entre sedes', kEntre(e))); }
     add(x.fin, 4, blk('🛎️', 'Check-out del ' + kSF(e), [['Fecha', `<b>${x.co}</b>`]])); }
   add(x.ini, 2.5, blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]));
-  kNotas(r).forEach(n => add(x.ini, 2.8, blk('📍', 'Observación', [['', `<b><font color="#C62828"><span style="color:#C62828">${esc2(n)}</span></font></b>`]])));
+  kNotas(r).forEach(n => add(x.ini, 2.8, blk('📍', 'Observación', [['', esc2(n), '#C62828']])));
   E.sort((a, c) => a.f.localeCompare(c.f) || a.o - c.o); let fa = null;
   E.forEach(y => { if(y.f !== fa){ fa = y.f; b += dia(y.f); } b += y.h; });
   if(t === 'vue' && legs.length) b += p(T('Horarios de vuelo en hora local de cada aeropuerto.', MUT), 'font-size:9pt');

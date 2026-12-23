@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 816;
+const APP_V = 817;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4415,7 +4415,7 @@ const kHtmlM = () => { const MUT = '#5C6B80', INK = '#16301F', G = '#136c34';
   return {MUT, INK, G, T, p, h2, blk, verde, imp, dia, key, card, wrap}; };
 /* Tarifa de habitación sencilla por evento: aplica a quien indicó "no compartir" y aún no tiene costo capturado */
 const KHS_EV = {promotores: 6396.80};
-const kHsAmt = r => { const m = String(r.hs || '').match(/\$\s?([\d,]+(?:\.\d+)?)/); if(m) return +m[1].replace(/,/g, '');
+const kHsAmt = r => { if(r.hsInc) return 0; /* sencilla incluida: sin costo */ const m = String(r.hs || '').match(/\$\s?([\d,]+(?:\.\d+)?)/); if(m) return +m[1].replace(/,/g, '');
   if(r.hab !== 'nocomp' || r.loc || !window.KO) return 0; const e0 = (KO.evsDe(r) || [])[0]; return e0 && KHS_EV[e0.k] || 0; };
 const kMx = n => '$' + n.toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 /* Invitado en varios eventos: la tarifa de sencilla aplica a la estancia del primer evento (su hotel), no a toda la estadía */
@@ -4439,6 +4439,7 @@ const kLocHospAmb = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`
 const kPA = r => { const E = window.KO ? (KO.evsDe(r) || []).map(e => e.k) : []; return E.includes('promotores') && E.includes('agentes') && !r.loc; }; /* promotor que también va a Agentes */
 const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
   /* Bases: en KO Promotores la habitación es compartida (sencilla con costo); en KO Agentes los promotores van sin compartir, sin costo */
+  if(r.hsInc) return kPA(r) ? `${B('Sencilla')} (sin compartir) en ${B('ambos eventos')}, sin costo para usted.` : `${B('Sencilla')} (sin compartir), sin costo para usted.`;
   if(kPA(r)) return `KO Promotores: ${r.hsOk ? `${B('sencilla')} (sin compartir), a solicitud suya` : `${B('compartida')}`} · KO Agentes: ${B('sin compartir')}, sin costo para usted.`;
   if(r.hsOk) return `${B('Sencilla')} (sin compartir), a solicitud suya.`;
   if(r.hab === 'sencilla') return `${B('Sencilla')} (sin compartir), reservada a su nombre para su estancia durante el evento.`;
@@ -4763,8 +4764,9 @@ const kWaAmbos = (r, base) => { const L = base.split('\n'), sec = (ini, fin) => 
     `Con base en su registro, *MetLife* tiene considerado para usted:`, ''];
   if(vu.length || pend){ out.push('▸ *VUELOS*'); if(pend && !vu.some(l => l.trim())) out.push('• Su vuelo se encuentra en proceso de emisión.'); else out.push(...vu.map(l => l.replace(/^▸ /, '')).filter((l, i, q) => l.trim() || (q[i + 1] || '').trim())); out.push(''); }
   if(trH){ out.push(trH, ...tr.map(l => (/^•/.test(l) ? l : '• ' + l.trim()).replace('; el regreso al aeropuerto se informará *al concluir las sesiones*.', '. El regreso se informará al concluir las sesiones.')).filter(l => l.trim() !== '•')); out.push(''); }
+  if(r.tipo === 'cuenta') out.push('▸ *LLEGADA POR SU CUENTA*', `• Llega por su cuenta al *${corto(P.sede)}*; no requiere traslado.`, r.est ? '• *Estacionamiento:* incluido los días del evento.' : '', '');
   out.push('▸ *HOSPEDAJE*', `• *${corto(P.sede)}:* check in *${dd(xp.ini)}* · check out *${dd(xp.fin)}*`, `• *${corto(A.sede)}:* check in *${dd(xa.ini)}* · check out *${dd(xa.ext ? xa.sf : xa.fin)}*`); if(xa.ext) out.push(`• *${xa.ext.replace(/^Hotel /, '')}:* check in *${dd(xa.sf)}* · check out *${dd(xa.fin)}* (pernocta por ruta)`);
-  if(!a) out.push(`• *Habitación:* compartida en *${P.n}* · *sin compartir, sin costo* en *${A.n}*`);
+  if(!a) out.push(r.hsInc ? `• *Habitación:* ${kHab(r, true)}` : `• *Habitación:* compartida en *${P.n}* · *sin compartir, sin costo* en *${A.n}*`);
   kFuera(r, kXr(r, KAMB), true).forEach(([l, t]) => out.push(`• *${l}:* ${t}`));
   out.push('', '▸ *TRASLADO ENTRE SEDES*', `• Al concluir *${P.n}*, le trasladaremos del *${corto(P.sede)}* al *${corto(A.sede)}* para *${A.n}*. El horario se informará durante el evento.`, '');
   if(a){ const ev = {n: (xp.noches || 2)}, p = Math.max(ev.n - 1, 1);

@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 819;
+const APP_V = 820;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4514,7 +4514,7 @@ const koInv = (r, e) => { const H = kHtml(), {T, p, h2, blk, verde, imp, card} =
     if(kHsAmt(r)) b += blk('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, false)]]);
     b += blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]);
     if(t === 'ter') b += blk('🚐', 'Traslado terrestre de regreso a su ciudad de origen', [['Fecha', `<b>${x.co}</b>`], ['Punto de salida', `<b>${kSF(e)}</b>`], ['Destino', r.cd ? `<b>${r.cd}</b>` : 'Su ciudad de origen'], ['Horario', 'Se le confirmará <b>al cierre del registro</b> del evento.']]);
-    kNotas(r).forEach(n => { b += blk('📍', 'Observación', [['', `<b>${esc2(n)}</b>`]]); });
+    kNotas(r).forEach(n => { b += blk('📍', 'Observación', [['', `<b><font color="#C62828"><span style="color:#C62828">${esc2(n)}</span></font></b>`]]); });
     if(t === 'vue'){ b += imp(T('Importante.- ', INK, 'bold') + T('Si desea realizar algún cambio de fecha u horario posterior a su confirmación, esto generará un <b>cargo por cambio</b> y posiblemente <b>diferencia de tarifa</b>, los cuales tendrán que ser cubiertos por su parte.') + '<br><br>' + T(esc2(KMET(x)).replace('MetLife', '<b>MetLife</b>')));
       b += p(T('Esperamos su validación respondiendo con la siguiente leyenda: <b>“Estoy de acuerdo con el itinerario de vuelo, proceder con la compra”</b>.'), 'padding-top:12px'); }
     else b += imp(T('Le agradecería una confirmación de recepción de este mensaje.', INK, 'bold'));
@@ -4554,7 +4554,7 @@ const koConf = (r, e, web) => { const H = web === 'm' ? kHtmlM() : kHtml(), {T, 
     if(e.amb){ add(e.cambio, 3, blk('🛎️', 'Check-out del ' + e.sede, [['Fecha', `<b>${kDia(e.cambio).replace(/^./, c => c.toUpperCase())}</b>`]])); add(e.cambio, 3.2, verde('🚐 Traslado entre sedes', kEntre(e))); }
     add(x.fin, 4, blk('🛎️', 'Check-out del ' + kSF(e), [['Fecha', `<b>${x.co}</b>`]])); }
   add(x.ini, 2.5, blk('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '<b>Alimentos programados</b> de acuerdo con la agenda del evento.'], ['Código de vestimenta', `<b>${e.dc}</b>`]]));
-  kNotas(r).forEach(n => add(x.ini, 2.8, blk('📍', 'Observación', [['', `<b>${esc2(n)}</b>`]])));
+  kNotas(r).forEach(n => add(x.ini, 2.8, blk('📍', 'Observación', [['', `<b><font color="#C62828"><span style="color:#C62828">${esc2(n)}</span></font></b>`]])));
   E.sort((a, c) => a.f.localeCompare(c.f) || a.o - c.o); let fa = null;
   E.forEach(y => { if(y.f !== fa){ fa = y.f; b += dia(y.f); } b += y.h; });
   if(t === 'vue' && legs.length) b += p(T('Horarios de vuelo en hora local de cada aeropuerto.', MUT), 'font-size:9pt');

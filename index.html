@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 825;
+const APP_V = 826;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4778,7 +4778,7 @@ const kWaAmbos = (r, base) => { const L = base.split('\n'), sec = (ini, fin) => 
   kFuera(r, kXr(r, KAMB), true).forEach(([l, t]) => out.push(`• *${l}:* ${t}`));
   out.push('', '▸ *TRASLADO ENTRE SEDES*', `• Al concluir *${P.n}*, le trasladaremos del *${corto(P.sede)}* al *${corto(A.sede)}* para *${A.n}*. El horario se informará durante el evento.`, '');
   if(a){ const ev = {n: (xp.noches || 2)}, p = Math.max(ev.n - 1, 1);
-    out.push('▸ *HABITACIÓN SENCILLA (OPCIONAL)*', r.hsOk ? `• En *${P.n}* confirmó la *habitación sencilla*: *${kMx(a)} por noche*, sin desayuno. *MetLife cubre una de las dos noches* y a usted le corresponde pagar ${p === 1 ? 'una' : p} (*${kMx(a * p)}*).`
+    out.push(r.hsOk ? '▸ *HABITACIÓN SENCILLA (CONFIRMADA)*' : '▸ *HABITACIÓN SENCILLA (OPCIONAL)*', r.hsOk ? `• En *${P.n}* confirmó la *habitación sencilla*: *${kMx(a)} por noche*, sin desayuno. *MetLife cubre una de las dos noches* y a usted le corresponde pagar ${p === 1 ? 'una' : p} (*${kMx(a * p)}*).`
       : `• En *${P.n}* su hospedaje es en *habitación compartida*. Si prefiere *sin compartir*, la tarifa es de *${kMx(a)} por noche*, sin desayuno. *MetLife cubre una de las dos noches* y a usted solo le correspondería pagar ${p === 1 ? 'una' : p} (*${kMx(a * p)}*).`,
       `• En *${A.n}* su habitación ya es *sin compartir, sin costo*.`, r.hsOk ? (r.hsPag ? '*Pago recibido*, gracias.' : '*Le enviaremos el link de pago* para confirmarla con el hotel.') : '*Confírmenos si desea la habitación sencilla* para gestionarla a tiempo con el hotel.', ''); }
   out.push('▸ *DURANTE EL EVENTO*', '• *Alimentos programados* según la agenda.', `• *Código de vestimenta:* *${P.dc || 'Smart Casual'}*`, '',

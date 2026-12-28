@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 826;
+const APP_V = 827;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4113,7 +4113,7 @@ const kAmbTxt = (e, md) => { const B = md === true ? t => `*${t}*` : md === 'txt
 const kEntre = (e, md) => { const B = md === true ? t => `*${t}*` : md === 'txt' ? t => t : t => `<b>${t}</b>`; return `Al concluir ${B('KO Promotores')}, le trasladaremos del ${B(e.sede)} al ${B(e.sedeF)} para su participación en ${B('KO Agentes')}. El horario se dará a conocer durante el evento.`; };
 /* Traslados de vuelo: MetLife cubre solo los traslados dentro de las fechas del evento (o de la pernocta por ruta).
    Si llega antes, la llegada a la sede es por su cuenta y solo aplica el traslado de regreso; si regresa después, el regreso es por su cuenta. */
-const kTr = (r, x) => { const li = r.ida || r.c1, lr = r.reg || r.c2; return {ida: !li || li.f >= x.ini, reg: !lr || lr.f <= x.fin}; };
+const kTr = (r, x) => { const li = r.ida || r.c1, lr = r.reg || r.c2; return {ida: !li || li.f >= x.ini, reg: !r.regCta && (!lr || lr.f <= x.fin)}; }; /* r.regCta: traslado de regreso al aeropuerto por su cuenta */
 const kTrTxt = (r, x, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, k = kTr(r, x);
   if(k.ida && k.reg && x.ext) return ['Traslados incluidos', `A su llegada le esperaremos en la ${B('salida de vuelos nacionales')} con una ${B('pancarta con el logotipo del evento')}. Al concluir las sesiones, le trasladaremos del ${B('hotel sede')} al ${B(x.ext)} para su pernocta por ruta.`];
   if(k.ida && k.reg) return ['Traslado aeropuerto – hotel incluido', `Le esperaremos en la ${B('salida de vuelos nacionales')} con una ${B('pancarta con el logotipo del evento')}. El horario del ${B('traslado de regreso al aeropuerto')} se dará a conocer ${B('al concluir las sesiones del evento')}.`];

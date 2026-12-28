@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 824;
+const APP_V = 825;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4130,7 +4130,7 @@ const kXr = (r, e) => { const x = KOX[e.k], pre = r && r.pr && r.pr < x.ini, pos
   if(pre){ y.noches += dias(r.pr, x.ini); y.ini = r.pr; y.ci = larga(r.pr); for(let f = r.pr; f < x.ini; f = new Date(new Date(f + 'T12:00:00').getTime() + 864e5).toISOString().slice(0, 10)) y.pn.push(f); }
   /* Regreso después por ruta: KO Promotores = todas las noches en el hotel sede; KO Agentes = en el hotel sede hasta la 2a noche, y desde la 3a noche en el Hotel NH T2 Aeropuerto */
   if(post){ const sig = f => new Date(D(f).getTime() + 864e5).toISOString().slice(0, 10), np = dias(x.fin, r.pr2), ag = e.k === 'agentes' || e.k === 'ambos';
-    const base = e.k === 'ambos' ? dias(e.cambio || x.fin, x.fin) : y.noches, enSede = ag ? Math.max(0, Math.min(np, 2 - base)) : np, ne = np - enSede;
+    const base = e.k === 'ambos' ? dias(e.cambio || x.fin, x.fin) : y.noches, enSede = ag && !r.sede ? Math.max(0, Math.min(np, 2 - base)) : np /* r.sede: todas las noches en el hotel sede */, ne = np - enSede;
     y.noches += np; let f = x.fin; for(let k = 0; k < enSede; k++){ y.pn.push(f); f = sig(f); }
     if(ne > 0){ y.ext = r.ext || KNH; y.sf = f; y.ne = ne; } y.fin = r.pr2; y.co = larga(r.pr2); }
   return y; };

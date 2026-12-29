@@ -258,7 +258,7 @@ function comparar(xl, tel, rep, kox, evForzado){
       if(q && q !== x.eq){ ch.push(`Equipaje documentado: ${q === 'si' ? 'sí requiere maleta' : 'no requiere'}`); x.eq = q; } }
     /* pernocta por ruta y extensión de hotel */
     { const pv = !vacio(e.pern) && !/^NO\b/.test(N(e.pern)), xv = !vacio(e.ext) && !/^NO\b/.test(N(e.ext)), A = x.ida || x.c1, B = x.reg || x.c2;
-      const pr = pv && A && A.f && A.f < E.ini ? A.f : undefined, pr2 = (pv || xv) && B && B.f && B.f > E.fin ? B.f : undefined, ext = xv && pr2 ? extDe(e.ext) : undefined;
+      const pr = pv && A && A.f && A.f < E.ini ? A.f : undefined, pr2 = (pv || xv) && B && B.f && B.f > E.fin ? B.f : undefined, ext = xv && pr2 && !/^(APLICA|SI|SÍ)\b/.test(N(e.ext)) ? extDe(e.ext) : undefined;
       if(pr !== x.pr){ ch.push(pr ? `Pernocta por ruta: llega el ${fcorta(pr)} (hospedaje desde esa noche)` : 'Pernocta por ruta de llegada: se quitó'); if(pr) x.pr = pr; else delete x.pr; }
       if(pr2 !== x.pr2){ ch.push(pr2 ? `Pernocta por ruta: regresa el ${fcorta(pr2)} (hospedaje hasta ese día)` : 'Pernocta por ruta de regreso: se quitó'); if(pr2) x.pr2 = pr2; else delete x.pr2; }
       if(ext !== x.ext){ ch.push(ext ? `Hotel de la pernocta de regreso: ${ext}` : 'Hotel de extensión: se quitó'); if(ext) x.ext = ext; else delete x.ext; }

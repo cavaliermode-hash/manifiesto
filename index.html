@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 835;
+const APP_V = 836;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4477,6 +4477,7 @@ const kFuera = (r, x, md) => { if(!r || r.loc) return []; const B = md === true 
   if(lr && lr.f && lr.f > x.fin){ n = []; for(let f = x.fin; f < lr.f; f = sum(f, 1)) n.push(f); N.push(...n); txt.push(`${txt.length ? 'su regreso el' : 'Su regreso el'} ${B(dia(lr.f))}`); tr.push('su traslado al aeropuerto'); }
   if(!N.length) return [];
   const nn = N.length + (N.length === 1 ? ' noche' : ' noches'), fs = lista(N.map(kCorto).map(t => t.replace(/ ene$/, ''))) + ' ene', pl = txt.length > 1;
+  if(r.fcorto) return [['', `${txt.join(' y ')} ${B(pl ? 'quedan fuera de las fechas del evento' : 'queda fuera de las fechas del evento')}. ${B(N.length === 1 ? 'La noche del' : 'Las noches del')} ${fs} ${B('(' + nn + ')')} y ${B(lista(tr))} corren por su cuenta.`]]; /* r.fcorto: aviso corto */
   return [['Noches fuera del evento', `${txt.join(' y ')} ${pl ? 'quedan' : 'queda'} fuera de las fechas del evento y no ${pl ? 'corresponden' : 'corresponde'} a la ruta de su vuelo. ${B('MetLife')} cubre únicamente lo que está ${B('dentro de las fechas del evento')} o lo que se requiere ${B('por ruta')}: hospedaje del ${B(kCorto(x.ini).replace(/ ene$/, '') + ' al ' + kCorto(x.fin))}. ${N.length === 1 ? 'La noche del' : 'Las noches del'} ${B(fs)} (${nn}) y ${lista(tr)} ${B('corren por su cuenta')}.`]]; };
 /* r.cmp = {promotores:'Nombre', agentes:'Nombre'}: compañero(a) de habitación por evento */
 const kHabE = (r, e, md) => { const c = r.cmp && e && r.cmp[e.k]; if(!c) return kHab(r, md); const B = t => md ? `*${t}*` : `<b>${t}</b>`; return `${B('Compartida')} con ${B(md ? c : esc2(c))}.`; };
@@ -4637,7 +4638,7 @@ const koConfTxt = (r, e) => { const L = [], x = kXr(r, e), t = kTipo(r), legs = 
       else if(lr && kt.reg) add(lr.f, 4.5, ['🚐 TRASLADO HOTEL – AEROPUERTO', `Del ${kSF(e)} al aeropuerto. El horario se dará a conocer al concluir las sesiones del evento.`]);
       { const v = kVt(r); if(v && v.li) add(v.li.f, 0.5, ['🚐 TRASLADO TERRESTRE DE SU CIUDAD AL AEROPUERTO', `${v.cd ? 'Desde ' + v.cd : 'Desde su ciudad'} al Aeropuerto de ${cityOf(v.li.o)}. El punto de salida y el horario se le compartirán al cierre del registro, con anticipación a su vuelo.`]);
         if(v && v.lr) add(v.lr.f, 5.5, ['🚐 TRASLADO TERRESTRE DEL AEROPUERTO A SU CIUDAD', `Del Aeropuerto de ${cityOf(v.lr.d)} ${v.cd ? 'a ' + v.cd : 'a su ciudad'}, de acuerdo con la llegada de su vuelo. El horario se le compartirá al cierre del registro.`]); } }
-    add(x.ini, 2, ['🏨 HOSPEDAJE', ...kHotRows(e, x, 'txt').map(([l, t]) => `- ${l}: ${t}`)].concat(kHab(r, true) ? ['- Habitación: ' + kHab(r, true).replace(/\*/g, '')] : []).concat(kFuera(r, x, 'txt').map(([l, t]) => `- ${l}: ${t}`)).concat(kHsAmt(r) && r.hsOk ? [`- Habitación sencilla: confirmada, sin desayuno; a su cargo ${kHsCargo(r, x)}. ${r.hsPag ? 'Pago recibido.' : 'Pago pendiente: le enviaremos el link de pago.'}`] : kHsAmt(r) ? [`- Habitación sencilla: opcional, ${kMx(kHsAmt(r))} por noche sin desayuno; MetLife cubre ${x.nev ? 'la pernocta por ruta y una de las noches del evento' : 'una de las noches del evento'} y el resto sería por su parte (solo si la solicitó).`] : []));
+    add(x.ini, 2, ['🏨 HOSPEDAJE', ...kHotRows(e, x, 'txt').map(([l, t]) => `- ${l}: ${t}`)].concat(kHab(r, true) ? ['- Habitación: ' + kHab(r, true).replace(/\*/g, '')] : []).concat(kFuera(r, x, 'txt').map(([l, t]) => l ? `- ${l}: ${t}` : `- ${t}`)).concat(kHsAmt(r) && r.hsOk ? [`- Habitación sencilla: confirmada, sin desayuno; a su cargo ${kHsCargo(r, x)}. ${r.hsPag ? 'Pago recibido.' : 'Pago pendiente: le enviaremos el link de pago.'}`] : kHsAmt(r) ? [`- Habitación sencilla: opcional, ${kMx(kHsAmt(r))} por noche sin desayuno; MetLife cubre ${x.nev ? 'la pernocta por ruta y una de las noches del evento' : 'una de las noches del evento'} y el resto sería por su parte (solo si la solicitó).`] : []));
     if(e.amb){ add(e.cambio, 3, ['🛎️ CHECK-OUT DEL ' + e.sede.toUpperCase(), kDia(e.cambio)]); add(e.cambio, 3.2, ['🚐 TRASLADO ENTRE SEDES', kEntre(e, 'txt')]); }
     add(x.fin, 4, ['🛎️ CHECK-OUT DEL ' + kSF(e).toUpperCase(), x.co]); }
   add(x.ini, 2.5, ['🍽️ DURANTE EL EVENTO', '- Incluye: Alimentos programados de acuerdo con la agenda del evento.', `- Código de vestimenta: ${e.dc}`]);
@@ -4783,7 +4784,7 @@ const kWaAmbos = (r, base) => { const L = base.split('\n'), sec = (ini, fin) => 
   out.push('▸ *HOSPEDAJE*', `• *${corto(P.sede)}:* check in *${dd(xp.ini)}* · check out *${dd(xp.fin)}*`, `• *${corto(A.sede)}:* check in *${dd(xa.ini)}* · check out *${dd(xa.ext ? xa.sf : xa.fin)}*`); if(xa.ext) out.push(`• *${xa.ext.replace(/^Hotel /, '')}:* check in *${dd(xa.sf)}* · check out *${dd(xa.fin)}* (pernocta por ruta)`);
   if(r.cmp) out.push(`• *Habitación:* compartida en *${P.n}*${r.cmp.promotores ? ` con *${r.cmp.promotores}*` : ''} · compartida en *${A.n}*${r.cmp.agentes ? ` con *${r.cmp.agentes}*` : ''}`);
   else if(!a) out.push(r.hsInc ? `• *Habitación:* ${kHab(r, true)}` : `• *Habitación:* compartida en *${P.n}* · *sin compartir, sin costo* en *${A.n}*`);
-  kFuera(r, kXr(r, KAMB), true).forEach(([l, t]) => out.push(`• *${l}:* ${t}`));
+  kFuera(r, kXr(r, KAMB), true).forEach(([l, t]) => out.push(l ? `• *${l}:* ${t}` : `• ${t}`));
   out.push('', '▸ *TRASLADO ENTRE SEDES*', `• Al concluir *${P.n}*, le trasladaremos del *${corto(P.sede)}* al *${corto(A.sede)}* para *${A.n}*. El horario se informará durante el evento.`, '');
   if(a){ const ev = {n: (xp.noches || 2)}, p = Math.max(ev.n - 1, 1);
     out.push(r.hsOk ? '▸ *HABITACIÓN SENCILLA (CONFIRMADA)*' : '▸ *HABITACIÓN SENCILLA (OPCIONAL)*', r.hsOk ? `• En *${P.n}* confirmó la *habitación sencilla*: *${kMx(a)} por noche*, sin desayuno. *MetLife cubre una de las dos noches* y a usted le corresponde pagar ${p === 1 ? 'una' : p} (*${kMx(a * p)}*).`

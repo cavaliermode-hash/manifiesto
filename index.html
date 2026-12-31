@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 834;
+const APP_V = 835;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4446,6 +4446,7 @@ const kPA = r => { const E = window.KO ? (KO.evsDe(r) || []).map(e => e.k) : [];
 const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
   /* Bases: en KO Promotores la habitación es compartida (sencilla con costo); en KO Agentes los promotores van sin compartir, sin costo */
   if(r.hsInc) return kPA(r) ? `${B('Sencilla')} (sin compartir) en ${B('ambos eventos')}, sin costo para usted.` : `${B('Sencilla')} (sin compartir), sin costo para usted.`;
+  if(r.cmp && kPA(r)) { const E2 = t => md ? t : esc2(t); return `KO Promotores: ${B('compartida')}${r.cmp.promotores ? ` con ${B(E2(r.cmp.promotores))}` : ''} · KO Agentes: ${B('compartida')}${r.cmp.agentes ? ` con ${B(E2(r.cmp.agentes))}` : ''}.`; }
   if(kPA(r)) return `KO Promotores: ${r.hsOk ? `${B('sencilla')} (sin compartir), a solicitud suya` : `${B('compartida')}`} · KO Agentes: ${B('sin compartir')}, sin costo para usted.`;
   if(r.hsOk) return `${B('Sencilla')} (sin compartir), a solicitud suya.`;
   if(r.hsReq && kHsAmt(r)) return `${B('Sin compartir')}, a solicitud suya en su registro (con costo, ver abajo).`;
@@ -4477,7 +4478,9 @@ const kFuera = (r, x, md) => { if(!r || r.loc) return []; const B = md === true 
   if(!N.length) return [];
   const nn = N.length + (N.length === 1 ? ' noche' : ' noches'), fs = lista(N.map(kCorto).map(t => t.replace(/ ene$/, ''))) + ' ene', pl = txt.length > 1;
   return [['Noches fuera del evento', `${txt.join(' y ')} ${pl ? 'quedan' : 'queda'} fuera de las fechas del evento y no ${pl ? 'corresponden' : 'corresponde'} a la ruta de su vuelo. ${B('MetLife')} cubre únicamente lo que está ${B('dentro de las fechas del evento')} o lo que se requiere ${B('por ruta')}: hospedaje del ${B(kCorto(x.ini).replace(/ ene$/, '') + ' al ' + kCorto(x.fin))}. ${N.length === 1 ? 'La noche del' : 'Las noches del'} ${B(fs)} (${nn}) y ${lista(tr)} ${B('corren por su cuenta')}.`]]; };
-const kHosp = (r, e, x) => kHotRows(e, x, false).concat(kHab(r) ? [['Habitación', kHab(r)]] : []).concat(kFuera(r, x));
+/* r.cmp = {promotores:'Nombre', agentes:'Nombre'}: compañero(a) de habitación por evento */
+const kHabE = (r, e, md) => { const c = r.cmp && e && r.cmp[e.k]; if(!c) return kHab(r, md); const B = t => md ? `*${t}*` : `<b>${t}</b>`; return `${B('Compartida')} con ${B(md ? c : esc2(c))}.`; };
+const kHosp = (r, e, x) => kHotRows(e, x, false).concat(kHabE(r, e) ? [['Habitación', kHabE(r, e)]] : []).concat(kFuera(r, x));
 const kNotas = r => (r.notas || []).filter(n => n.k === 'ko').map(n => n.t);
 /* INVITACIÓN (correo) */
 /* Vuelo + traslado terrestre (su ciudad ↔ aeropuerto, ida y regreso) */
@@ -4603,7 +4606,7 @@ const koInvWa = (r, e, seg) => { const base = location.origin + location.pathnam
       if(lg.length && (r.ci || r.cr)) L.push('', `🔑 *Clave de reserva (ida y regreso):* ${r.ci || r.cr}`);
       sec('🧳', 'Su vuelo incluye', [['Boleto de avión', 'Clase *turista*'], ['Equipaje de mano', 'En cabina, máximo *15 kg*']].concat(kEq(r, true)));
       { const [tt, tx] = kTrTxt(r, x, true); L.push('', '🚐 *' + tt.toUpperCase() + '*', '', tx); } }
-    sec('🏨', 'Hospedaje', kHotRows(e, x, true).concat(kHab(r, true) ? [['Habitación', kHab(r, true)]] : []).concat(kFuera(r, x, true)));
+    sec('🏨', 'Hospedaje', kHotRows(e, x, true).concat(kHabE(r, e, true) ? [['Habitación', kHabE(r, e, true)]] : []).concat(kFuera(r, x, true)));
     if(e.amb) sec('🚐', 'Traslado entre sedes · ' + kDia(e.cambio), [['', kEntre(e, true)]]);
     if(kHsAmt(r)) sec('🛏️', r.hsOk ? 'Habitación sencilla (confirmada)' : r.hsReq ? 'Habitación sin compartir (solicitada)' : 'Habitación sencilla (opcional)', [['', kHsTxt(r, x, true)]]);
     sec('🍽️', 'Durante el evento · ' + kFechas(e).replace(/ de 2027$/, ''), [['Incluye', '*Alimentos programados* de acuerdo con la agenda del evento.'], ['Código de vestimenta', `*${e.dc}*`]]);
@@ -4778,7 +4781,8 @@ const kWaAmbos = (r, base) => { const L = base.split('\n'), sec = (ini, fin) => 
   if(trH){ out.push(trH, ...tr.map(l => (/^•/.test(l) ? l : '• ' + l.trim()).replace('; el regreso al aeropuerto se informará *al concluir las sesiones*.', '. El regreso se informará al concluir las sesiones.')).filter(l => l.trim() !== '•')); out.push(''); }
   if(r.tipo === 'cuenta') out.push('▸ *LLEGADA POR SU CUENTA*', `• ${/LOCAL/.test(r.st || '') ? 'Como participante *local*, llega' : 'Llega'} por su cuenta al *${corto(P.sede)}*; no requiere traslado.`, r.est ? '• *Estacionamiento:* incluido los días del evento.' : '', '');
   out.push('▸ *HOSPEDAJE*', `• *${corto(P.sede)}:* check in *${dd(xp.ini)}* · check out *${dd(xp.fin)}*`, `• *${corto(A.sede)}:* check in *${dd(xa.ini)}* · check out *${dd(xa.ext ? xa.sf : xa.fin)}*`); if(xa.ext) out.push(`• *${xa.ext.replace(/^Hotel /, '')}:* check in *${dd(xa.sf)}* · check out *${dd(xa.fin)}* (pernocta por ruta)`);
-  if(!a) out.push(r.hsInc ? `• *Habitación:* ${kHab(r, true)}` : `• *Habitación:* compartida en *${P.n}* · *sin compartir, sin costo* en *${A.n}*`);
+  if(r.cmp) out.push(`• *Habitación:* compartida en *${P.n}*${r.cmp.promotores ? ` con *${r.cmp.promotores}*` : ''} · compartida en *${A.n}*${r.cmp.agentes ? ` con *${r.cmp.agentes}*` : ''}`);
+  else if(!a) out.push(r.hsInc ? `• *Habitación:* ${kHab(r, true)}` : `• *Habitación:* compartida en *${P.n}* · *sin compartir, sin costo* en *${A.n}*`);
   kFuera(r, kXr(r, KAMB), true).forEach(([l, t]) => out.push(`• *${l}:* ${t}`));
   out.push('', '▸ *TRASLADO ENTRE SEDES*', `• Al concluir *${P.n}*, le trasladaremos del *${corto(P.sede)}* al *${corto(A.sede)}* para *${A.n}*. El horario se informará durante el evento.`, '');
   if(a){ const ev = {n: (xp.noches || 2)}, p = Math.max(ev.n - 1, 1);

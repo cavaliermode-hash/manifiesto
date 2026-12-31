@@ -3838,7 +3838,7 @@ $('#creset').addEventListener('click', async () => {
   window.addEventListener('resize', setH);
   if(window.ResizeObserver) new ResizeObserver(setH).observe(h); setH(); requestAnimationFrame(setH);
 })();
-const APP_V = 833;
+const APP_V = 834;
 const PIN_KEY = 'manifiesto-pin';
 const OPEN_PIN = 'abierto'; // acceso abierto: la página ya no pide PIN. Para volver a pedirlo, dejar vacío ('').
 try{ localStorage.removeItem(PIN_KEY); }catch(e){}
@@ -4438,7 +4438,9 @@ const kLocHosp = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, x
 /* Local en ambos eventos que pide habitación: Hyatt (Promotores) + Barceló (Agentes), todas las noches por su cuenta */
 const KHS_AG = 2230;
 const kLocHospAmb = (r, e, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, P = KOX.promotores, A = KOX.agentes, np = P.noches || 2, na = A.noches || 1, tp = KHS_EV.promotores * np, ta = KHS_AG * na;
-  if(r.hpag === 2) return `Como participante local, ${B('MetLife')} no contempla hospedaje. ${B('Si requiere hospedaje, indíquenos para gestionarlo')} (sujeto a disponibilidad): ${B(e.sede)} del ${B(kCorto(P.ini).replace(/ ene$/, '') + ' al ' + kCorto(P.fin))} (${np} noches, ${B(kMx(KHS_EV.promotores) + ' por noche')}) y ${B(e.sedeF)} del ${B(kCorto(A.ini).replace(/ ene$/, '') + ' al ' + kCorto(A.fin))} (${na} ${na === 1 ? 'noche' : 'noches'}, ${B(kMx(KHS_AG) + ' por noche')}) · total ${B(kMx(tp + ta))}, sin desayuno, a su cargo.`;
+  if(r.hpag === 2) { const ns = (ini, k) => Array.from({length: k}, (_, i) => { const d = new Date(ini + 'T12:00:00'); d.setDate(d.getDate() + i); return kCorto(d.toISOString().slice(0, 10)); });
+    const lp = ns(P.ini, np), la = ns(A.ini, na), y = t => t.length > 1 ? t.slice(0, -1).join(', ') + ' o ' + t[t.length - 1] : t[0];
+    return `Como participante local, ${B('MetLife')} no contempla hospedaje. ${B('Si requiere hospedaje, indíquenos qué noche(s) desea')} para gestionarlo (sujeto a disponibilidad), a su cargo: ${B(e.sede)}, noche del ${B(y(lp))} (${B(kMx(KHS_EV.promotores) + ' por noche')}) o ${B(e.sedeF)}, noche del ${B(y(la))} (${B(kMx(KHS_AG) + ' por noche')}). Tarifas sin desayuno.`; }
   return `Usted solicitó habitación en el ${B(e.sede)} del ${B(kCorto(P.ini).replace(/ ene$/, '') + ' al ' + kCorto(P.fin))} (${np} noches, ${B(kMx(KHS_EV.promotores) + ' por noche')}) y en el ${B(e.sedeF)} del ${B(kCorto(A.ini).replace(/ ene$/, '') + ' al ' + kCorto(A.fin))} (${na} ${na === 1 ? 'noche' : 'noches'}, ${B(kMx(KHS_AG) + ' por noche')}). Como participante local, ${B('MetLife')} no contempla hospedaje, por lo que todas las noches corren ${B('por su cuenta')} · total ${B(kMx(tp + ta))}, sin desayuno.` + (md ? '\n' : '<br>') + (r.hsPag ? `${B('Pago recibido')}, gracias.` : `${B('Le enviaremos el link de pago')} para confirmarla con los hoteles.`); };
 const kPA = r => { const E = window.KO ? (KO.evsDe(r) || []).map(e => e.k) : []; return E.includes('promotores') && E.includes('agentes') && !r.loc; }; /* promotor que también va a Agentes */
 const kHab = (r, md) => { const B = t => md ? `*${t}*` : `<b>${t}</b>`, E = t => md ? t : esc2(t);
